@@ -2,9 +2,10 @@
  * Tarjeta compacta de la PRÓXIMA rutina (Inicio), debajo de la rutina de hoy
  * cuando esta ya se completó:
  *
- *   (Jue 10)  Próxima rutina · mañana
- *             Pierna: cuádriceps y aductor
- *             8 ejercicios
+ *   Próxima rutina · mañana          ┌─────┐
+ *   Pierna: cuádriceps y aductor     │ Jue │
+ *   8 ejercicios                     │ 10  │
+ *                                    └─────┘
  *   [ ⏱ Disponible mañana ]        ← gris y bloqueado
  *
  * Va en gris y su botón no se puede pulsar: una rutina solo se empieza el
@@ -15,7 +16,7 @@ import { StyleSheet, View } from 'react-native';
 import { Boton } from '@/components/ui/boton';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
-import { NOMBRE_DIA } from '@/constants/dias';
+import { NOMBRE_DIA, NOMBRE_DIA_CORTO } from '@/constants/dias';
 import { Spacing } from '@/constants/theme';
 import { diaDeLaSemana, type RutinaProgramada } from '@/utils/rutina';
 
@@ -39,11 +40,6 @@ export function TarjetaProximaRutina({ proxima }: TarjetaProximaRutinaProps) {
   return (
     <Tarjeta style={styles.tarjeta}>
       <View style={styles.fila}>
-        <InsigniaDia
-          etiqueta={NOMBRE_DIA[diaDeLaSemana(fecha)]}
-          valor={String(fecha.getDate())}
-          variante="apagado"
-        />
         <View style={styles.contenido}>
           <ThemedText type="small" themeColor="textSecondary">
             Próxima rutina · {cuando}
@@ -55,6 +51,11 @@ export function TarjetaProximaRutina({ proxima }: TarjetaProximaRutinaProps) {
             {cantidad === 1 ? '1 ejercicio' : `${cantidad} ejercicios`}
           </ThemedText>
         </View>
+        <InsigniaDia
+          etiqueta={NOMBRE_DIA_CORTO[diaDeLaSemana(fecha)]}
+          valor={String(fecha.getDate())}
+          variante="apagado"
+        />
       </View>
 
       {/* Bloqueado: no se puede empezar antes de su día. */}
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: Spacing.three,
   },
   contenido: {
     flex: 1,

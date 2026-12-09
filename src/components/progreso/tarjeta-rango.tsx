@@ -9,6 +9,8 @@
  *   ◆E◆ ━━━━━━━━━━━━━━━━━━━━━━━━━━━ ◆D◆
  *   Faltan 500 XP. Completa rutinas para sumar XP.
  *
+ * La insignia grande va entre dos pesas (como una mancuerna) y arriba a la
+ * izquierda hay una franja corta del color del rango.
  * Tocar la insignia grande abre la pantalla Rangos (todos los rangos).
  * Los textos de XP y la barra usan el color del rango actual, y el fondo
  * lleva un degradado suave de ese color (de la esquina de arriba hacia abajo).
@@ -71,6 +73,9 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
         end={{ x: 0.8, y: 1 }}
         style={[StyleSheet.absoluteFill, styles.sinToques]}
       />
+      {/* Franja de color arriba a la izquierda */}
+      <View style={[styles.franja, { backgroundColor: color }]} />
+
       {/* Insignia grande y datos del rango actual */}
       <View style={styles.cabecera}>
         <Pressable
@@ -78,7 +83,11 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
           accessibilityLabel={`Rango ${actual.id}, ${INSIGNIA_RANGO[actual.id].nombre}. Ver todos los rangos`}
           onPress={() => router.push('/rangos')}
           style={({ pressed }) => [styles.insignia, pressed && styles.presionado]}>
-          <InsigniaRango rango={actual.id} tamano={96} />
+          <View style={styles.mancuerna}>
+            <Pesa color={color} lado="izquierda" />
+            <InsigniaRango rango={actual.id} tamano={96} />
+            <Pesa color={color} lado="derecha" />
+          </View>
           <ThemedText type="smallBold" style={[styles.verRangos, { color }]}>
             Ver rangos
           </ThemedText>
@@ -143,6 +152,23 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   );
 }
 
+/**
+ * Pesa de la mancuerna: un disco grande junto a la insignia y uno pequeño
+ * por fuera, unidos a la insignia por un trozo de barra.
+ */
+function Pesa({ color, lado }: { color: string; lado: 'izquierda' | 'derecha' }) {
+  const piezas = [
+    <View key="chico" style={[styles.discoChico, { backgroundColor: `${color}99` }]} />,
+    <View key="grande" style={[styles.discoGrande, { backgroundColor: color }]} />,
+    <View key="barra" style={[styles.barraPesa, { backgroundColor: color }]} />,
+  ];
+  return (
+    <View style={styles.pesa} accessible={false}>
+      {lado === 'izquierda' ? piezas : piezas.reverse()}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   tarjeta: {
     overflow: 'hidden',
@@ -156,8 +182,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
   },
+  franja: {
+    position: 'absolute',
+    top: 0,
+    left: Spacing.four,
+    width: 96,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+  },
   insignia: {
     alignItems: 'center',
+  },
+  mancuerna: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pesa: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  discoChico: {
+    width: 5,
+    height: 20,
+    borderRadius: 2,
+  },
+  discoGrande: {
+    width: 8,
+    height: 34,
+    borderRadius: 3,
+  },
+  barraPesa: {
+    width: 4,
+    height: 5,
   },
   verRangos: {
     fontSize: 12,

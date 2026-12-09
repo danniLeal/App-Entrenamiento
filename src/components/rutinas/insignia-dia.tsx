@@ -1,10 +1,15 @@
 /**
- * Columna izquierda de las tarjetas de rutina (como en el historial del diseño):
- * el nombre del día arriba y, debajo, un círculo con el número del mes o la
- * abreviatura del día.
- * - 'relleno': círculo morado, para HOY.
- * - 'borde': círculo con borde morado, para el resto.
- * - 'apagado': círculo gris, para una rutina que todavía no está disponible.
+ * Insignia del día: un cuadro redondeado con el día abreviado arriba y el
+ * número del mes debajo, en la esquina de las tarjetas de rutina:
+ *
+ *   ┌─────┐
+ *   │ Mié │
+ *   │  9  │
+ *   └─────┘
+ *
+ * - 'relleno': morado con texto blanco, para HOY.
+ * - 'borde': borde morado, para el resto.
+ * - 'apagado': gris, para una rutina que todavía no está disponible.
  */
 import { StyleSheet, View } from 'react-native';
 
@@ -12,6 +17,7 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 
 type InsigniaDiaProps = {
+  /** Día abreviado: "Mié" (ver NOMBRE_DIA_CORTO en constants/dias.ts). */
   etiqueta: string;
   valor: string;
   variante?: 'relleno' | 'borde' | 'apagado';
@@ -27,42 +33,41 @@ export function InsigniaDia({ etiqueta, valor, variante = 'borde' }: InsigniaDia
         : { fondo: 'transparent', borde: theme.accent, texto: theme.accent };
 
   return (
-    <View style={styles.columna}>
-      <ThemedText type="small" themeColor="textSecondary">
+    <View
+      accessible
+      accessibilityLabel={`${etiqueta} ${valor}`}
+      style={[
+        styles.cuadro,
+        { backgroundColor: colores.fondo, borderColor: colores.borde },
+        variante === 'relleno' && { boxShadow: `0 6px 16px ${theme.accentFill}55` },
+      ]}>
+      <ThemedText type="small" style={[styles.etiqueta, { color: colores.texto }]} numberOfLines={1}>
         {etiqueta}
       </ThemedText>
-      <View
-        style={[
-          styles.circulo,
-          { backgroundColor: colores.fondo, borderColor: colores.borde },
-        ]}>
-        <ThemedText
-          style={[styles.valor, { color: colores.texto }]}
-          numberOfLines={1}>
-          {valor}
-        </ThemedText>
-      </View>
+      <ThemedText style={[styles.valor, { color: colores.texto }]} numberOfLines={1}>
+        {valor}
+      </ThemedText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  columna: {
-    alignItems: 'center',
-    gap: 6,
-    width: 72,
-  },
-  circulo: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+  cuadro: {
+    width: 64,
+    minHeight: 68,
+    borderRadius: 14,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 6,
+  },
+  etiqueta: {
+    fontSize: 13,
+    lineHeight: 16,
   },
   valor: {
-    fontSize: 20,
-    lineHeight: 24,
+    fontSize: 24,
+    lineHeight: 28,
     fontWeight: 800,
   },
 });

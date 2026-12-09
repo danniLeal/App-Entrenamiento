@@ -22,6 +22,7 @@ const ICONOS = {
   candado: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   estrella: { ios: 'star.fill', android: 'star', web: 'star' },
   corona: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
+  rayo: { ios: 'bolt.fill', android: 'bolt', web: 'bolt' },
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

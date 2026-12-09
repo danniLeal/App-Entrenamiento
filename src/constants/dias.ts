@@ -24,3 +24,14 @@ export const NOMBRE_DIA: Record<DiaSemana, string> = {
   sabado: 'Sábado',
   domingo: 'Domingo',
 };
+
+/** Nombre abreviado, para espacios pequeños: la insignia del día ("Mié 9"). */
+export const NOMBRE_DIA_CORTO: Record<DiaSemana, string> = {
+  lunes: 'Lun',
+  martes: 'Mar',
+  miercoles: 'Mié',
+  jueves: 'Jue',
+  viernes: 'Vie',
+  sabado: 'Sáb',
+  domingo: 'Dom',
+};

@@ -246,3 +246,13 @@ Cuando se construyan, se añadirán aquí:
 - Importar con el alias `@/`: `import { Boton } from '@/components/ui/boton'`.
 - Colores siempre desde `useTheme()`, nunca escritos a mano en cada componente.
 - Instalar paquetes con `npx expo install <paquete>`, no con `npm install`: elige la versión compatible con el SDK.
+
+## Parte 15: nueva estética de Inicio ✅
+
+Inicio sigue una referencia visual nueva. La fuente y la barra de XP no cambiaron.
+
+- **Encabezado:** logo con dos barras inclinadas y la **racha** (⚡ "N días"), calculada en `utils/racha.ts`. Cuenta días seguidos con alguna rutina completada; hoy sin completar y los días sin rutina (domingo, días vacíos del plan) no la cortan.
+- **Tarjeta de rango:** franja de color arriba a la izquierda y la insignia entre dos pesas, como una mancuerna.
+- **Rutina de hoy** (`vista-previa-rutina.tsx`): "Rutina de hoy · N ejercicios", título, etiquetas de los grupos musculares, insignia del día a la derecha y lista de ejercicios unidos por una línea de puntos, con el objetivo corto en una pastilla ("3×12–15", `describirObjetivoCorto`).
+- **Insignia del día** (`insignia-dia.tsx`): ahora es un cuadro redondeado con el día abreviado dentro ("Mié 9", `NOMBRE_DIA_CORTO`).
+- **Botón** (`ui/boton.tsx`): opción `inclinado` (fondo en paralelogramo), usada en "Comenzar rutina".

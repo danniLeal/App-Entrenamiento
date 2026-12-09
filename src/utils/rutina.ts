@@ -92,6 +92,20 @@ export function describirObjetivo(objetivo: Objetivo): string | null {
   }
 }
 
+/** Versión corta, para etiquetas pequeñas: "3×12–15" · "1×máx" · "5 min". null si no hay nada. */
+export function describirObjetivoCorto(objetivo: Objetivo): string | null {
+  switch (objetivo.tipo) {
+    case 'repeticiones':
+      return `${objetivo.series}×${formatearIntervalo(objetivo.repeticiones)}`;
+    case 'maximas':
+      return `${objetivo.series}×máx`;
+    case 'tiempo':
+      return `${objetivo.minutos} min`;
+    case 'libre':
+      return null;
+  }
+}
+
 /** Qué hacer en UNA serie: "10–12 reps", "máximas repeticiones"... null si no aplica. */
 export function describirSerie(objetivo: Objetivo): string | null {
   switch (objetivo.tipo) {
