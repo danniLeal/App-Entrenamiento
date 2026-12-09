@@ -44,3 +44,6 @@ example
 
 # Datos externos descargados (se regeneran con npm run ejercicios:descargar)
 datos-externos/*/exercises.json
+
+# Copia anidada del repositorio de GitHub (no forma parte del proyecto)
+App-Entrenamiento/
