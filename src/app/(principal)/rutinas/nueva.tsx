@@ -5,11 +5,11 @@
  * 1. Formulario: nombre de la rutina y lista de ejercicios elegidos, cada uno
  *    con sus series y repeticiones (botones − y +).
  * 2. Catálogo: al pulsar "Añadir ejercicios" se muestra el catálogo con
- *    casillas; "Listo" vuelve al formulario.
+ *    casillas. "Listo" (si hay elegidos) o la flecha de atrás vuelven al formulario.
  *
  * Al guardar, se abre "Mi rutina" con la rutina guardada (en memoria por ahora).
  */
-import { router } from 'expo-router';
+import { router, usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -40,6 +40,10 @@ export default function CrearRutinaScreen() {
   const [titulo, setTitulo] = useState('');
   const [elegidos, setElegidos] = useState<EjercicioElegido[]>([]);
   const [eligiendo, setEligiendo] = useState(false);
+
+  // En el catálogo, la flecha de atrás (o el botón atrás del teléfono) vuelve
+  // al formulario en vez de salir de la pantalla y perder lo escrito.
+  usePreventRemove(eligiendo, () => setEligiendo(false));
 
   const idsElegidos = new Set(elegidos.map((e) => e.ejercicio.id));
 
@@ -84,15 +88,13 @@ export default function CrearRutinaScreen() {
   if (eligiendo) {
     return (
       <Pantalla>
-        <Boton
-          titulo={
-            elegidos.length === 0
-              ? 'Volver'
-              : `Listo · ${elegidos.length} ${elegidos.length === 1 ? 'elegido' : 'elegidos'}`
-          }
-          icono="check"
-          onPress={() => setEligiendo(false)}
-        />
+        {elegidos.length > 0 && (
+          <Boton
+            titulo={`Listo · ${elegidos.length} ${elegidos.length === 1 ? 'elegido' : 'elegidos'}`}
+            icono="check"
+            onPress={() => setEligiendo(false)}
+          />
+        )}
         <CatalogoEjercicios onElegir={alternar} elegidos={idsElegidos} />
       </Pantalla>
     );
