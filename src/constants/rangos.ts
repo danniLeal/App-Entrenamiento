@@ -16,18 +16,98 @@ export const RANGOS: readonly Rango[] = [
 ];
 
 /**
- * Aspecto de la insignia de cada rango.
- * - nombre: título que acompaña a la letra.
- * - relleno: color del rombo. Sube de lavanda suave (E) a violeta profundo (A).
- * - acento: color del anillo exterior y de la letra; dorado solo en S.
+ * Aspecto de cada rango. Cada uno tiene su color, en una escala que va de
+ * tonos fríos a cálidos alrededor del morado de la app:
  *
- * La letra es grande y gruesa, así que basta con un contraste de 3:1 (texto grande, WCAG).
+ *   E pizarra · D turquesa · C azul · B violeta (el morado de RankUp) · A fucsia · S dorado
+ *
+ * - nombre: título que acompaña a la letra.
+ * - relleno: color medio del rango (rombo de la insignia y cabecera de Rangos).
+ * - brillo / profundo: tono más claro y más oscuro, para los degradados.
+ * - letra: color de la letra dentro del rombo (dorada solo en S).
+ * - texto: color del rango para textos, barras y anillos. Hay uno para modo
+ *   claro (más oscuro) y otro para modo oscuro (más claro), para que siempre se lea.
+ * - lema: frase corta que describe el rango (pantalla Rangos).
+ *
+ * Contraste comprobado: la letra sobre el rombo y los textos sobre el fondo
+ * superan 4,5:1 en los dos modos.
  */
-export const INSIGNIA_RANGO: Record<RangoId, { nombre: string; relleno: string; acento: string }> = {
-  E: { nombre: 'Novato', relleno: '#8B7BB8', acento: '#FFFFFF' },
-  D: { nombre: 'Aprendiz', relleno: '#7C5CD6', acento: '#FFFFFF' },
-  C: { nombre: 'Constante', relleno: '#6D3FE0', acento: '#FFFFFF' },
-  B: { nombre: 'Disciplinado', relleno: '#5B21B6', acento: '#FFFFFF' },
-  A: { nombre: 'Élite', relleno: '#4C1D95', acento: '#FFFFFF' },
-  S: { nombre: 'Leyenda', relleno: '#2E1065', acento: '#F5C542' },
+export const INSIGNIA_RANGO: Record<
+  RangoId,
+  {
+    nombre: string;
+    relleno: string;
+    brillo: string;
+    profundo: string;
+    letra: string;
+    texto: { claro: string; oscuro: string };
+    lema: string;
+  }
+> = {
+  E: {
+    nombre: 'Novato',
+    relleno: '#64748B',
+    brillo: '#7C8BA1',
+    profundo: '#334155',
+    letra: '#FFFFFF',
+    texto: { claro: '#475569', oscuro: '#94A3B8' },
+    lema: 'Das tus primeros pasos.',
+  },
+  D: {
+    nombre: 'Aprendiz',
+    relleno: '#0F766E',
+    brillo: '#0D9488',
+    profundo: '#134E4A',
+    letra: '#FFFFFF',
+    texto: { claro: '#0F766E', oscuro: '#2DD4BF' },
+    lema: 'Ya conoces la rutina.',
+  },
+  C: {
+    nombre: 'Constante',
+    relleno: '#1D4ED8',
+    brillo: '#3B82F6',
+    profundo: '#1E3A8A',
+    letra: '#FFFFFF',
+    texto: { claro: '#1D4ED8', oscuro: '#60A5FA' },
+    lema: 'Entrenar ya es parte de tu semana.',
+  },
+  B: {
+    nombre: 'Disciplinado',
+    relleno: '#6D28D9',
+    brillo: '#8B5CF6',
+    profundo: '#4C1D95',
+    letra: '#FFFFFF',
+    texto: { claro: '#6D28D9', oscuro: '#B59CFF' },
+    lema: 'Cumples aunque no tengas ganas.',
+  },
+  A: {
+    nombre: 'Élite',
+    relleno: '#A21CAF',
+    brillo: '#C026D3',
+    profundo: '#701A75',
+    letra: '#FFFFFF',
+    texto: { claro: '#A21CAF', oscuro: '#E879F9' },
+    lema: 'Pocos llegan hasta aquí.',
+  },
+  S: {
+    nombre: 'Leyenda',
+    relleno: '#2E1065',
+    brillo: '#4C1D95',
+    profundo: '#1A0B3D',
+    letra: '#F5C542',
+    texto: { claro: '#A16207', oscuro: '#F5C542' },
+    lema: 'El rango más alto de RankUp.',
+  },
 };
+
+/** Color del rango para textos, barras y anillos, según el modo de color. */
+export function colorRango(rango: RangoId, esquema: 'light' | 'dark'): string {
+  const { texto } = INSIGNIA_RANGO[rango];
+  return esquema === 'dark' ? texto.oscuro : texto.claro;
+}
+
+/**
+ * Rangos con diseño especial en la pantalla Rangos: A (Élite) con brillo
+ * fucsia y S (Leyenda) con tarjeta oscura y dorada.
+ */
+export const RANGOS_ESPECIALES: readonly RangoId[] = ['A', 'S'];

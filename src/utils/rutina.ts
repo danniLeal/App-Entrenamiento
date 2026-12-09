@@ -2,18 +2,11 @@
  * Funciones puras para trabajar con rutinas: saber qué día es hoy
  * y convertir los datos de un ejercicio en texto legible.
  */
-import type { GrupoId } from '@/constants/grupos';
 import type { DiaSemana, Intervalo, Objetivo, Rutina } from '@/types/rutina';
 
 /** Rutina que toca un día concreto, o undefined si ese día es de descanso. */
 export function rutinaDelDia(rutinas: readonly Rutina[], dia: DiaSemana): Rutina | undefined {
   return rutinas.find((rutina) => rutina.dia === dia);
-}
-
-/** Rutinas de una sección (Brazo, Espalda...): primero las de día fijo, luego las variantes. */
-export function rutinasDelGrupo(rutinas: readonly Rutina[], grupo: GrupoId): Rutina[] {
-  const delGrupo = rutinas.filter((rutina) => rutina.grupos.includes(grupo));
-  return [...delGrupo.filter((r) => r.dia !== null), ...delGrupo.filter((r) => r.dia === null)];
 }
 
 /** getDay() de JavaScript devuelve 0 para domingo, 1 para lunes, etc. */

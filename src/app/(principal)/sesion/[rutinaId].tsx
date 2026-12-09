@@ -25,7 +25,7 @@ import { ThemedText } from '@/components/ui/themed-text';
 import { DESCANSO_SEG } from '@/constants/entrenamiento';
 import { XP_POR_RUTINA } from '@/constants/xp';
 import { useProgreso } from '@/context/progreso';
-import { RUTINAS } from '@/data/rutina-basica';
+import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useAhora } from '@/hooks/use-ahora';
 import { useTheme } from '@/hooks/use-theme';
 import { NOMBRE_DIA } from '@/constants/dias';
@@ -39,9 +39,25 @@ import {
 } from '@/utils/sesion';
 
 export default function SesionScreen() {
+  // Las rutinas propias se leen del dispositivo al abrir la app. Hasta que
+  // terminen de cargar no se sabe si la rutina existe, así que se espera:
+  // la sesión empieza con los ejercicios correctos, no con una lista vacía.
+  const { cargando } = useRutinasUsuario();
+  if (cargando) {
+    return (
+      <Pantalla>
+        <ThemedText themeColor="textSecondary">Cargando rutina…</ThemedText>
+      </Pantalla>
+    );
+  }
+  return <Sesion />;
+}
+
+function Sesion() {
   const theme = useTheme();
   const { rutinaId } = useLocalSearchParams<{ rutinaId: string }>();
-  const rutina = RUTINAS.find((r) => r.id === rutinaId);
+  // Busca entre las rutinas del PDF y las creadas por el usuario.
+  const rutina = useRutinasUsuario().buscarRutina(rutinaId);
 
   // estado = situación actual de la sesión · despachar = enviar una acción para cambiarla.
   const [estado, despachar] = useReducer(reducirSesion, rutina?.ejercicios ?? [], crearSesion);

@@ -15,6 +15,13 @@ const ICONOS = {
   play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
   flecha: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   reloj: { ios: 'timer', android: 'timer', web: 'timer' },
+  mas: { ios: 'plus', android: 'add', web: 'add' },
+  menos: { ios: 'minus', android: 'remove', web: 'remove' },
+  buscar: { ios: 'magnifyingglass', android: 'search', web: 'search' },
+  papelera: { ios: 'trash', android: 'delete', web: 'delete' },
+  candado: { ios: 'lock.fill', android: 'lock', web: 'lock' },
+  estrella: { ios: 'star.fill', android: 'star', web: 'star' },
+  corona: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

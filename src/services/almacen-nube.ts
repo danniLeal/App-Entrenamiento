@@ -1,0 +1,151 @@
+/**
+ * Almacén en la NUBE: guarda los datos en las tablas de Supabase
+ * (definidas en supabase/esquema.sql). Se usa con la sesión iniciada.
+ *
+ * Las tablas usan nombres en snake_case (usuario_id, referencia_id...), como
+ * es costumbre en SQL; aquí se convierten a los nombres de la app y viceversa.
+ * La base de datos rellena usuario_id sola con el usuario de la sesión, y sus
+ * reglas impiden leer o escribir datos de otro usuario.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import type { MovimientoXP, RutinaCompletada } from '@/types/progreso';
+
+import {
+  esCompletadaValida,
+  esMovimientoValido,
+  esRutinaValida,
+  limpiarAjustes,
+  type Almacen,
+} from './almacen';
+
+/** Convierte la respuesta de Supabase en error de JavaScript si falló. */
+function comprobar<T>({ data, error }: { data: T; error: { message: string } | null }): T {
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): Almacen {
+  return {
+    id: `nube:${usuarioId}`,
+    usuarioId,
+
+    async cargarRutinas() {
+      const filas = comprobar(
+        await supabase
+          .from('rutinas_propias')
+          .select('id, titulo, grupos, ejercicios')
+          .order('creada_en'),
+      );
+      return (filas ?? []).map((f) => ({ ...f, dia: null })).filter(esRutinaValida);
+    },
+
+    async guardarRutina({ id, titulo, grupos, ejercicios }) {
+      comprobar(
+        await supabase
+          .from('rutinas_propias')
+          .upsert({ id, titulo, grupos, ejercicios }, { onConflict: 'usuario_id,id', ignoreDuplicates: true }),
+      );
+    },
+
+    async eliminarRutina(id) {
+      comprobar(await supabase.from('rutinas_propias').delete().eq('id', id));
+    },
+
+    async cargarProgreso() {
+      const movimientos = comprobar(
+        await supabase
+          .from('movimientos_xp')
+          .select('id, cantidad, motivo, referencia_id, otorgado_en')
+          .order('otorgado_en'),
+      );
+      const completadas = comprobar(
+        await supabase
+          .from('rutinas_completadas')
+          .select('rutina_id, sesion_id, fecha, completada_en')
+          .order('completada_en'),
+      );
+      return {
+        movimientos: (movimientos ?? [])
+          .map(
+            (f): MovimientoXP => ({
+              id: f.id,
+              usuarioId,
+              cantidad: f.cantidad,
+              motivo: f.motivo,
+              referenciaId: f.referencia_id,
+              otorgadoEn: f.otorgado_en,
+            }),
+          )
+          .filter(esMovimientoValido),
+        completadas: (completadas ?? [])
+          .map(
+            (f): RutinaCompletada => ({
+              rutinaId: f.rutina_id,
+              sesionId: f.sesion_id,
+              fecha: f.fecha,
+              completadaEn: f.completada_en,
+            }),
+          )
+          .filter(esCompletadaValida),
+      };
+    },
+
+    // ignoreDuplicates: si ese premio ya está guardado, no se repite (ni da error).
+    async guardarMovimiento({ id, cantidad, motivo, referenciaId, otorgadoEn }) {
+      comprobar(
+        await supabase.from('movimientos_xp').upsert(
+          { id, cantidad, motivo, referencia_id: referenciaId, otorgado_en: otorgadoEn },
+          { onConflict: 'usuario_id,id', ignoreDuplicates: true },
+        ),
+      );
+    },
+
+    async guardarCompletada({ rutinaId, sesionId, fecha, completadaEn }) {
+      comprobar(
+        await supabase.from('rutinas_completadas').upsert(
+          { rutina_id: rutinaId, sesion_id: sesionId, fecha, completada_en: completadaEn },
+          { onConflict: 'usuario_id,sesion_id', ignoreDuplicates: true },
+        ),
+      );
+    },
+
+    // Una sola fila por usuario; maybeSingle() devuelve null si aún no tiene ajustes.
+    async cargarAjustes() {
+      const fila = comprobar(
+        await supabase.from('ajustes_usuario').select('tema').maybeSingle(),
+      );
+      return limpiarAjustes(fila ?? {});
+    },
+
+    // upsert: crea la fila la primera vez y la actualiza las siguientes.
+    async guardarAjustes(ajustes) {
+      const { tema = null } = limpiarAjustes(ajustes);
+      comprobar(
+        await supabase
+          .from('ajustes_usuario')
+          .upsert({ tema, actualizado_en: new Date().toISOString() }, { onConflict: 'usuario_id' }),
+      );
+    },
+  };
+}
+
+/**
+ * Pasa los datos guardados sin cuenta a la cuenta recién iniciada.
+ * Si algo falla, lanza un error y los datos locales NO se borran.
+ */
+export async function pasarDatosANube(origen: Almacen, destino: Almacen): Promise<void> {
+  const [rutinas, { movimientos, completadas }] = await Promise.all([
+    origen.cargarRutinas(),
+    origen.cargarProgreso(),
+  ]);
+  for (const rutina of rutinas) await destino.guardarRutina(rutina);
+  for (const movimiento of movimientos) await destino.guardarMovimiento(movimiento);
+  for (const completada of completadas) await destino.guardarCompletada(completada);
+  // Ajustes: los de la cuenta mandan. Solo se suben los del dispositivo si
+  // la cuenta todavía no tiene (por ejemplo, recién creada).
+  const [locales, deLaCuenta] = await Promise.all([origen.cargarAjustes(), destino.cargarAjustes()]);
+  if (deLaCuenta.tema === undefined && locales.tema !== undefined) {
+    await destino.guardarAjustes(locales);
+  }
+}

@@ -31,6 +31,26 @@ export function obtenerRango(xp: number): Rango {
   return actual;
 }
 
+export type EstadoRango = 'alcanzado' | 'actual' | 'bloqueado';
+
+/**
+ * Situación de un rango para quien tiene esa XP:
+ * - alcanzado: ya lo superó (está en un rango más alto).
+ * - actual: es su rango ahora.
+ * - bloqueado: todavía no tiene la XP necesaria.
+ */
+export function estadoRango(rango: Rango, xp: number): EstadoRango {
+  const actual = obtenerRango(xp);
+  if (rango.id === actual.id) return 'actual';
+  return normalizarXp(xp) >= rango.xpMinima ? 'alcanzado' : 'bloqueado';
+}
+
+/** XP hasta la que llega un rango (la mínima del siguiente menos 1), o null en el último. */
+export function xpMaximaDe(rango: Rango): number | null {
+  const siguiente = RANGOS[RANGOS.findIndex((r) => r.id === rango.id) + 1];
+  return siguiente ? siguiente.xpMinima - 1 : null;
+}
+
 /** Devuelve el rango actual, el siguiente y cuánto falta para alcanzarlo. */
 export function calcularProgresoRango(xp: number): ProgresoRango {
   const valor = normalizarXp(xp);

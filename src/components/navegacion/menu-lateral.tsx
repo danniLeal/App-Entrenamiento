@@ -1,8 +1,8 @@
 /**
  * Contenido del menú lateral:
  * - Encabezado con el nombre de la app y el botón ✕ para cerrar.
- * - Enlace a Inicio.
- * - Rutinas por grupo muscular: una fila por grupo que abre su sección.
+ * - Enlaces a Inicio, Crear rutina, Mi rutina (las guardadas), Explorar ejercicios
+ *   y Mi cuenta (muestra el nombre si hay sesión iniciada).
  * - Apariencia: modo Claro / Oscuro.
  * - Secciones que aún no existen, marcadas como "Próximamente".
  */
@@ -14,17 +14,24 @@ import { BotonIcono } from '@/components/ui/boton-icono';
 import { Icono } from '@/components/ui/icono';
 import { SelectorTema } from '@/components/ui/selector-tema';
 import { ThemedText } from '@/components/ui/themed-text';
-import { GRUPOS } from '@/constants/grupos';
 import { Radius, Spacing } from '@/constants/theme';
-import { RUTINAS } from '@/data/rutina-basica';
+import { useCuenta } from '@/context/cuenta';
 import { useTheme } from '@/hooks/use-theme';
-import { rutinasDelGrupo } from '@/utils/rutina';
 
 /** Secciones todavía no construidas. */
-const PROXIMAMENTE = ['Crear rutinas', 'Progreso', 'Perfil', 'Explorar ejercicios'];
+const PROXIMAMENTE = ['Progreso', 'Perfil'];
+
+/** Secciones con pantalla propia, debajo de Inicio. */
+const SECCIONES = [
+  { titulo: 'Crear rutina', detalle: 'Nueva', ruta: '/rutinas/nueva' },
+  { titulo: 'Mi rutina', detalle: 'Guardadas', ruta: '/rutinas' },
+  { titulo: 'Explorar ejercicios', detalle: 'Catálogo', ruta: '/ejercicios' },
+  { titulo: 'Mi cuenta', detalle: 'Crear cuenta', ruta: '/cuenta' },
+] as const;
 
 export function MenuLateral({ navigation }: DrawerContentComponentProps) {
   const theme = useTheme();
+  const { usuario } = useCuenta();
 
   return (
     <DrawerContentScrollView
@@ -37,7 +44,7 @@ export function MenuLateral({ navigation }: DrawerContentComponentProps) {
         <BotonIcono icono="cerrar" etiqueta="Cerrar menú" onPress={() => navigation.closeDrawer()} />
       </View>
 
-      {/* Enlace a Inicio, resaltado porque es la única sección disponible. */}
+      {/* Enlace a Inicio, resaltado: es la pantalla principal. */}
       <Pressable
         accessibilityRole="link"
         onPress={() => {
@@ -55,38 +62,31 @@ export function MenuLateral({ navigation }: DrawerContentComponentProps) {
         <Icono nombre="flecha" color={theme.accent} tamano={18} />
       </Pressable>
 
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.subtitulo}>
-        Rutinas por grupo muscular
-      </ThemedText>
-      {GRUPOS.map((grupo) => {
-        const cantidad = rutinasDelGrupo(RUTINAS, grupo.id).length;
-        return (
-          <Pressable
-            key={grupo.id}
-            accessibilityRole="link"
-            accessibilityLabel={`${grupo.nombre}, ${cantidad} rutinas`}
-            onPress={() => {
-              navigation.closeDrawer();
-              router.push({ pathname: '/grupo/[id]', params: { id: grupo.id } });
-            }}
-            style={({ pressed }) => [
-              styles.enlace,
-              styles.enlaceGrupo,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-              pressed && styles.presionado,
-            ]}>
-            <ThemedText type="smallBold" style={styles.textoEnlace}>
-              {grupo.nombre}
+      {SECCIONES.map((seccion) => (
+        <Pressable
+          key={seccion.ruta}
+          accessibilityRole="link"
+          onPress={() => {
+            navigation.closeDrawer();
+            router.push(seccion.ruta);
+          }}
+          style={({ pressed }) => [
+            styles.enlace,
+            styles.enlaceGrupo,
+            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+            pressed && styles.presionado,
+          ]}>
+          <ThemedText type="smallBold" style={styles.textoEnlace}>
+            {seccion.titulo}
+          </ThemedText>
+          <View style={styles.derecha}>
+            <ThemedText type="small" themeColor="textSecondary">
+              {seccion.ruta === '/cuenta' && usuario ? usuario.nombre : seccion.detalle}
             </ThemedText>
-            <View style={styles.derecha}>
-              <ThemedText type="small" themeColor="textSecondary">
-                {cantidad === 1 ? '1 rutina' : `${cantidad} rutinas`}
-              </ThemedText>
-              <Icono nombre="flecha" color={theme.textSecondary} tamano={18} />
-            </View>
-          </Pressable>
-        );
-      })}
+            <Icono nombre="flecha" color={theme.textSecondary} tamano={18} />
+          </View>
+        </Pressable>
+      ))}
 
       <ThemedText type="smallBold" themeColor="textSecondary" style={styles.subtitulo}>
         Apariencia

@@ -138,12 +138,103 @@ Estilo inspirado en un panel de fitness oscuro, con los colores de RankUp (morad
 - **`menu-lateral.tsx`:** nueva sección "Rutinas por grupo muscular", entre Inicio y Apariencia. Cada fila muestra el grupo y cuántas rutinas tiene; al tocarla se cierra el menú y se abre la sección.
 - **Inicio** ya no muestra los chips de grupos musculares, para dejarla más limpia.
 
+## Parte 9: catálogo de ejercicios y crear rutina ✅
+
+```
+datos-externos/traducciones-es.json     ← qué ejercicios entran, su nombre en español y su equipo
+scripts/generar-catalogo.mjs            ← npm run ejercicios:generar
+src/
+  types/ejercicio.ts                    ← forma de un ejercicio del catálogo (nivel, equipo, grupo...)
+  constants/ejercicios.ts               ← textos de niveles, equipos y categorías
+  data/catalogo-ejercicios.ts           ← GENERADO: 109 ejercicios de peso corporal en español
+  utils/ejercicios.ts                   ← buscar y filtrar (sin tildes, también en inglés)
+  context/rutinas-usuario.tsx           ← rutinas propias ("Mi rutina"), en memoria; buscarRutina() une PDF + propias
+  components/ui/campo-texto.tsx         ← campo de texto con los colores del tema
+  components/ui/contador.tsx            ← − número + (series, repeticiones)
+  components/ejercicios/fila-ejercicio.tsx      ← foto, nombre, nivel y equipo; con casilla al elegir
+  components/ejercicios/catalogo-ejercicios.tsx ← buscador + filtros + lista (se reutiliza)
+  app/(principal)/ejercicios/index.tsx  ← /ejercicios: Explorar ejercicios
+  app/(principal)/rutinas/index.tsx     ← /rutinas: Mi rutina, las guardadas (comenzar, eliminar)
+  app/(principal)/rutinas/nueva.tsx     ← /rutinas/nueva: Crear rutina
+```
+
+- El catálogo se **genera** con un script para no copiar a mano 109 ejercicios. El archivo generado sí va a git (la app y Vercel lo necesitan); el `exercises.json` descargado no.
+- Las rutinas propias no tienen día fijo: se pueden empezar cualquier día y no cambian la "Rutina de hoy".
+- La pantalla de entrenamiento ahora busca la rutina con `buscarRutina()`, así sirve para las del PDF y las propias.
+- Pendiente: las instrucciones de cada ejercicio (en inglés en la fuente) aún no se muestran.
+
+## Parte 10: menú lateral reorganizado ✅
+
+- **`menu-lateral.tsx`:** Inicio, **Crear rutina**, **Mi rutina** (las guardadas) y **Explorar ejercicios**. Se quitaron las filas de grupos musculares: el catálogo ya filtra por grupo.
+- **`rutinas/nueva.tsx`:** al guardar lleva a "Mi rutina" con `router.dismissTo('/rutinas')`.
+- Se borraron la pantalla `grupo/[id].tsx`, `components/rutinas/tarjeta-rutina.tsx` y la función `rutinasDelGrupo`, que solo servían para esa sección.
+
+## Parte 11: las rutinas propias se guardan ✅
+
+- **Paquete nuevo:** `@react-native-async-storage/async-storage` (instalado con `npx expo install`). Viene incluido en Expo Go; en la web guarda en el `localStorage` del navegador.
+- **`services/almacenamiento-rutinas.ts`:** lee y guarda la lista de rutinas con la clave `rankup:rutinas-propias:v1`. Si los datos guardados están dañados, los ignora en vez de romper la app.
+- **`context/rutinas-usuario.tsx`:** al abrir la app lee las guardadas (`cargando` es true mientras tanto) y guarda la lista cada vez que cambia.
+- **Mi rutina** y **la pantalla de entrenamiento** esperan a que termine la carga, para no mostrar "no encontrada" ni empezar una sesión vacía.
+- La XP y las rutinas completadas **todavía no se guardan**.
+
+## Parte 12: cuentas, base de datos y XP guardada ✅
+
+Cómo conectar Supabase: [docs/supabase.md](supabase.md).
+
+```
+supabase/esquema.sql                 ← tablas y reglas de seguridad (RLS); se pega en el SQL Editor
+.env.example                         ← variables de Supabase; copiar como .env.local
+src/
+  services/supabase.ts               ← conexión; null si faltan las variables (la app sigue sin cuentas)
+  services/almacen.ts                ← forma común de un almacén + comprobación de datos leídos
+  services/almacen-local.ts          ← dispositivo (AsyncStorage), con cola de escrituras
+  services/almacen-nube.ts           ← Supabase; pasarDatosANube() al iniciar sesión
+  context/cuenta.tsx                 ← sesión, crear cuenta, iniciar/cerrar sesión, almacén en uso
+  utils/cuenta.ts                    ← validación del formulario y errores en español
+  app/(principal)/cuenta.tsx         ← /cuenta: Mi cuenta
+```
+
+- **Paquete nuevo:** `@supabase/supabase-js`, con la configuración del ejemplo oficial de Supabase para Expo.
+- **`context/progreso.tsx`** y **`context/rutinas-usuario.tsx`** ya no guardan nada por su cuenta: usan el almacén que les da `useCuenta()` y recargan al iniciar o cerrar sesión.
+- **La XP y las rutinas completadas ahora se guardan** (antes se perdían al recargar). Inicio vuelve a crear la tarjeta de rango al terminar de leerlas, para no animar desde 0.
+- `services/almacenamiento-rutinas.ts` se reemplazó por `almacen-local.ts` (misma clave: las rutinas ya guardadas se conservan).
+- Pendiente: la XP se calcula en el teléfono; una app modificada podría sumarse XP. Para evitarlo, el premio debería darlo la base de datos (una función en Supabase).
+
+## Parte 13: ajustes en la cuenta y pantalla Rangos ✅
+
+**Ajustes guardados**
+- **`types/ajustes.ts`:** los ajustes del usuario. Por ahora solo `tema` (claro u oscuro).
+- **Almacén:** `cargarAjustes()` y `guardarAjustes()` en el local y en la nube. En Supabase, tabla `ajustes_usuario` (una fila por usuario; añadida al final de `supabase/esquema.sql`: hay que volver a ejecutarlo).
+- **`context/preferencia-tema.tsx`:** lee el modo guardado y lo guarda al cambiarlo. Con cuenta se guarda en la nube y se copia en el dispositivo, para que la app abra ya con tu modo. Ahora `ProveedorTema` va dentro de `ProveedorCuenta`.
+- Al iniciar sesión, los ajustes de la cuenta mandan; los del dispositivo solo se suben si la cuenta aún no tiene.
+
+**Pantalla Rangos**
+```
+src/
+  app/(principal)/rangos.tsx                   ← /rangos: los 6 rangos con su estado
+  components/progreso/tarjeta-detalle-rango.tsx ← tarjeta de un rango (alcanzado, actual o bloqueado)
+```
+- Se abre al tocar la insignia de la tarjeta de rango en Inicio ("Ver rangos").
+- `insignia-rango.tsx` tiene la variante `bloqueado` (gris y con candado).
+- `constants/rangos.ts`: cada rango tiene un `lema`, y `RANGOS_ESPECIALES` marca A y S.
+- `utils/rangos.ts`: `estadoRango()` y `xpMaximaDe()`.
+- **Élite (A):** fondo morado suave, borde grueso y brillo violeta. **Leyenda (S):** tarjeta oscura con borde y brillo dorados, igual en modo claro y oscuro.
+- **Colores por rango** (`INSIGNIA_RANGO` en `constants/rangos.ts`): E pizarra, D turquesa, C azul, B violeta (el morado de la app), A fucsia, S dorado. Cada uno tiene un color de texto para modo claro y otro para oscuro; `colorRango(rango, esquema)` devuelve el que toca. Se usan en la insignia, las marcas de nivel, la barra y los textos de XP de Inicio y en las tarjetas de Rangos. Con ese cambio, la tarjeta Élite pasó a fucsia. `BarraProgreso` acepta un `color` opcional.
+- **El color de un rango solo se ve al alcanzarlo.** Bloqueados, todos son grises con candado (también la insignia del siguiente rango junto a la barra de Inicio). Élite y Leyenda bloqueados se distinguen solo por un borde punteado y su etiqueta en gris.
+
+## Parte 14: diseño más vistoso de los rangos ✅
+
+- **Paquete nuevo:** `expo-linear-gradient` (degradados; incluido en Expo Go y compatible con web).
+- **`constants/rangos.ts`:** cada rango tiene tres tonos (`brillo`, `relleno`, `profundo`) para los degradados.
+- **`insignia-rango.tsx`:** la insignia se dibuja por capas: brillo alrededor, anillo, rombo con degradado y reflejo de luz. Más adornos cuanto más alto el rango: anillo extra desde C y destellos en A y S. Bloqueada sigue plana y gris. Con `sobreOscuro` usa los tonos claros (para fondos oscuros fijos).
+- **`cabecera-rangos.tsx`** (nuevo): cabecera de la pantalla Rangos con tu rango en grande sobre un degradado de su color, tu XP y la barra hacia el siguiente.
+- **`rangos.tsx`:** debajo de la cabecera, "El camino": los rangos unidos por una línea con un punto por rango (✓ alcanzado, ◉ actual, 🔒 bloqueado). La barra de avance ya no se repite dentro de la tarjeta del rango actual.
+- **`tarjeta-rango.tsx` (Inicio):** fondo con un degradado suave y borde del color de tu rango.
+
 ## Próximas partes (aún no existen)
 
 Cuando se construyan, se añadirán aquí:
 
-- Catálogo de ejercicios.
-- Rutinas.
 - Guardar las sesiones y la XP para que no se pierdan al recargar.
 - Progreso y perfil.
 - Guardado de datos.

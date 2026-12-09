@@ -1,0 +1,98 @@
+-- =====================================================================
+-- RankUp: tablas de la base de datos en Supabase.
+--
+-- Cómo usarlo: en el panel de Supabase, abre "SQL Editor", pega TODO este
+-- archivo y pulsa "Run". Se puede ejecutar más de una vez sin problema.
+--
+-- Seguridad: cada tabla tiene RLS (Row Level Security) activado. Sus
+-- reglas ("policies") solo dejan a cada usuario leer, crear y borrar SUS
+-- filas. usuario_id se rellena solo con el usuario de la sesión.
+-- =====================================================================
+
+-- Rutinas creadas por el usuario ("Mi rutina").
+create table if not exists public.rutinas_propias (
+  usuario_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id text not null,
+  titulo text not null check (char_length(titulo) between 1 and 40),
+  grupos text[] not null default '{}',
+  ejercicios jsonb not null,
+  creada_en timestamptz not null default now(),
+  primary key (usuario_id, id)
+);
+
+-- Cada premio de XP es un movimiento; la XP total es la suma.
+-- La pareja (motivo, referencia_id) es única: el mismo logro no se premia dos veces.
+create table if not exists public.movimientos_xp (
+  usuario_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id text not null,
+  cantidad integer not null check (cantidad between 1 and 500),
+  motivo text not null check (motivo in (
+    'rutina_completada', 'desafio_completado', 'record_personal',
+    'objetivo_semanal', 'actividad_adicional')),
+  referencia_id text not null,
+  otorgado_en timestamptz not null default now(),
+  primary key (usuario_id, id),
+  unique (usuario_id, motivo, referencia_id)
+);
+
+-- Rutinas terminadas y en qué día (para la "Rutina de hoy" y la próxima).
+create table if not exists public.rutinas_completadas (
+  usuario_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  sesion_id text not null,
+  rutina_id text not null,
+  fecha date not null,
+  completada_en timestamptz not null default now(),
+  primary key (usuario_id, sesion_id)
+);
+
+alter table public.rutinas_propias enable row level security;
+alter table public.movimientos_xp enable row level security;
+alter table public.rutinas_completadas enable row level security;
+
+-- Reglas: "(select auth.uid())" es el usuario de la sesión.
+-- Se borran antes de crearlas para poder ejecutar el archivo otra vez.
+drop policy if exists "rutinas: ver las mias" on public.rutinas_propias;
+drop policy if exists "rutinas: crear las mias" on public.rutinas_propias;
+drop policy if exists "rutinas: borrar las mias" on public.rutinas_propias;
+create policy "rutinas: ver las mias" on public.rutinas_propias
+  for select to authenticated using ((select auth.uid()) = usuario_id);
+create policy "rutinas: crear las mias" on public.rutinas_propias
+  for insert to authenticated with check ((select auth.uid()) = usuario_id);
+create policy "rutinas: borrar las mias" on public.rutinas_propias
+  for delete to authenticated using ((select auth.uid()) = usuario_id);
+
+-- La XP y las rutinas completadas no se pueden editar ni borrar desde la app.
+drop policy if exists "xp: ver la mia" on public.movimientos_xp;
+drop policy if exists "xp: crear la mia" on public.movimientos_xp;
+create policy "xp: ver la mia" on public.movimientos_xp
+  for select to authenticated using ((select auth.uid()) = usuario_id);
+create policy "xp: crear la mia" on public.movimientos_xp
+  for insert to authenticated with check ((select auth.uid()) = usuario_id);
+
+drop policy if exists "completadas: ver las mias" on public.rutinas_completadas;
+drop policy if exists "completadas: crear las mias" on public.rutinas_completadas;
+create policy "completadas: ver las mias" on public.rutinas_completadas
+  for select to authenticated using ((select auth.uid()) = usuario_id);
+create policy "completadas: crear las mias" on public.rutinas_completadas
+  for insert to authenticated with check ((select auth.uid()) = usuario_id);
+
+-- Ajustes del usuario (modo claro/oscuro...). Una fila por usuario.
+create table if not exists public.ajustes_usuario (
+  usuario_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  tema text check (tema in ('claro', 'oscuro')),
+  actualizado_en timestamptz not null default now()
+);
+
+alter table public.ajustes_usuario enable row level security;
+
+drop policy if exists "ajustes: ver los mios" on public.ajustes_usuario;
+drop policy if exists "ajustes: crear los mios" on public.ajustes_usuario;
+drop policy if exists "ajustes: cambiar los mios" on public.ajustes_usuario;
+create policy "ajustes: ver los mios" on public.ajustes_usuario
+  for select to authenticated using ((select auth.uid()) = usuario_id);
+create policy "ajustes: crear los mios" on public.ajustes_usuario
+  for insert to authenticated with check ((select auth.uid()) = usuario_id);
+create policy "ajustes: cambiar los mios" on public.ajustes_usuario
+  for update to authenticated
+  using ((select auth.uid()) = usuario_id)
+  with check ((select auth.uid()) = usuario_id);

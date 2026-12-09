@@ -9,6 +9,10 @@
  *   ◆E◆ ━━━━━━━━━━━━━━━━━━━━━━━━━━━ ◆D◆
  *   Faltan 500 XP. Completa rutinas para sumar XP.
  *
+ * Tocar la insignia grande abre la pantalla Rangos (todos los rangos).
+ * Los textos de XP y la barra usan el color del rango actual, y el fondo
+ * lleva un degradado suave de ese color (de la esquina de arriba hacia abajo).
+ *
  * Recibe la XP y calcula todo con utils/rangos.ts; no sabe de dónde sale esa XP.
  *
  * ANIMACIÓN: cuando la XP cambia, el número cuenta hasta el nuevo valor y
@@ -20,13 +24,16 @@
  * `pausado` congela la animación mientras la pantalla no se ve; al volver
  * a estar a la vista, cuenta desde el valor anterior hasta el nuevo.
  */
-import { StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BarraProgreso } from '@/components/ui/barra-progreso';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
-import { INSIGNIA_RANGO } from '@/constants/rangos';
+import { colorRango, INSIGNIA_RANGO } from '@/constants/rangos';
 import { Radius, Spacing } from '@/constants/theme';
+import { usePreferenciaTema } from '@/context/preferencia-tema';
 import { useNumeroAnimado } from '@/hooks/use-numero-animado';
 import { useTheme } from '@/hooks/use-theme';
 import { calcularProgresoRango } from '@/utils/rangos';
@@ -52,12 +59,30 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   const { actual, siguiente, fraccion } = calcularProgresoRango(xpAnimada);
   const xpVisible = Math.floor(xpAnimada);
   const xpFaltante = siguiente ? siguiente.xpMinima - xpVisible : null;
+  const { esquema } = usePreferenciaTema();
+  const color = colorRango(actual.id, esquema);
 
   return (
-    <Tarjeta>
+    <Tarjeta style={[styles.tarjeta, { borderColor: `${color}55` }]}>
+      {/* Fondo: el color del rango, de suave (22 = 13 %) a transparente (00). */}
+      <LinearGradient
+        colors={[`${color}22`, `${color}00`]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.8, y: 1 }}
+        style={[StyleSheet.absoluteFill, styles.sinToques]}
+      />
       {/* Insignia grande y datos del rango actual */}
       <View style={styles.cabecera}>
-        <InsigniaRango rango={actual.id} tamano={96} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Rango ${actual.id}, ${INSIGNIA_RANGO[actual.id].nombre}. Ver todos los rangos`}
+          onPress={() => router.push('/rangos')}
+          style={({ pressed }) => [styles.insignia, pressed && styles.presionado]}>
+          <InsigniaRango rango={actual.id} tamano={96} />
+          <ThemedText type="smallBold" style={[styles.verRangos, { color }]}>
+            Ver rangos
+          </ThemedText>
+        </Pressable>
         <View style={styles.datos}>
           <ThemedText type="small" themeColor="textSecondary">
             Rango actual
@@ -66,7 +91,7 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
             {INSIGNIA_RANGO[actual.id].nombre}
           </ThemedText>
           <View style={styles.filaXp}>
-            <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            <ThemedText type="smallBold" style={{ color }}>
               Rango {actual.id} · {xpVisible} XP
             </ThemedText>
             {ganancia > 0 && (
@@ -88,7 +113,7 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
         <View style={styles.progreso}>
           <View style={styles.filaTitulo}>
             <ThemedText type="smallBold">Camino al rango {siguiente.id}</ThemedText>
-            <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            <ThemedText type="smallBold" style={{ color }}>
               {xpVisible} / {siguiente.xpMinima} XP
             </ThemedText>
           </View>
@@ -99,9 +124,11 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
                 fraccion={fraccion}
                 etiqueta={`Progreso al rango ${siguiente.id}`}
                 grosor={12}
+                color={color}
               />
             </View>
-            <InsigniaRango rango={siguiente.id} tamano={30} />
+            {/* El siguiente rango aún no se alcanzó: se ve bloqueado, sin su color. */}
+            <InsigniaRango rango={siguiente.id} tamano={30} bloqueado />
           </View>
           <ThemedText type="small" themeColor="textSecondary">
             Faltan {xpFaltante} XP. Completa rutinas para sumar XP.
@@ -117,10 +144,27 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
 }
 
 const styles = StyleSheet.create({
+  tarjeta: {
+    overflow: 'hidden',
+  },
+  // El degradado es decorativo: los toques pasan a través de él.
+  sinToques: {
+    pointerEvents: 'none',
+  },
   cabecera: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  insignia: {
+    alignItems: 'center',
+  },
+  verRangos: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  presionado: {
+    opacity: 0.6,
   },
   datos: {
     flex: 1,

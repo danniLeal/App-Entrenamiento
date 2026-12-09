@@ -1,5 +1,6 @@
 /**
  * Botón redondo que solo muestra un ícono (menú, cerrar, cambiar tema).
+ * Se puede deshabilitar (se ve atenuado).
  * Como no tiene texto visible, exige una `etiqueta` para los lectores de pantalla.
  */
 import { Pressable, StyleSheet } from 'react-native';
@@ -12,20 +13,23 @@ type BotonIconoProps = {
   icono: NombreIcono;
   etiqueta: string;
   onPress: () => void;
+  deshabilitado?: boolean;
 };
 
-export function BotonIcono({ icono, etiqueta, onPress }: BotonIconoProps) {
+export function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false }: BotonIconoProps) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
+      accessibilityState={{ disabled: deshabilitado }}
+      disabled={deshabilitado}
       hitSlop={8}
       onPress={onPress}
       style={({ pressed }) => [
         styles.boton,
         { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-        pressed && styles.presionado,
+        (pressed || deshabilitado) && styles.presionado,
       ]}>
       <Icono nombre={icono} color={theme.text} />
     </Pressable>

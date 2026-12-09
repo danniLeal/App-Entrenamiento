@@ -38,7 +38,7 @@ export default function InicioScreen() {
   const navigation = useNavigation();
   const { esquema, cambiarPreferencia } = usePreferenciaTema();
   const theme = useTheme();
-  const { xp, rutinaCompletadaEl } = useProgreso();
+  const { xp, cargando, rutinaCompletadaEl } = useProgreso();
   // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
   const enPantalla = useIsFocused();
 
@@ -68,7 +68,9 @@ export default function InicioScreen() {
       </View>
 
       {/* 2. Rango: insignia, XP y progreso */}
-      <TarjetaRango xp={xp} pausado={!enPantalla} />
+      {/* La "key" vuelve a crear la tarjeta al terminar de leer la XP guardada:
+          así aparece directamente con su valor, sin animar desde 0 ni mostrar "+XP". */}
+      <TarjetaRango key={cargando ? 'cargando' : 'lista'} xp={xp} pausado={!enPantalla} />
 
       {/* 3. Rutina de hoy. Si ya se completó, en lugar del botón sale el mensaje. */}
       {rutinaHoy ? (

@@ -1,5 +1,5 @@
 /**
- * Pila (Stack) de las pantallas principales. Al abrir una sección o la
+ * Pila (Stack) de las pantallas principales. Al abrir una pantalla o la
  * rutina, la nueva pantalla se apila encima y la flecha "atrás" vuelve.
  */
 import { Stack } from 'expo-router';
@@ -21,10 +21,14 @@ export default function PrincipalLayout() {
       }}>
       {/* Inicio dibuja su propio título y el botón del menú. */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      {/* Sección por grupo muscular. El título final lo pone la propia pantalla. */}
-      <Stack.Screen name="grupo/[id]" options={{ title: 'Rutina' }} />
       {/* Modo entrenamiento. El título final lo pone la propia pantalla. */}
       <Stack.Screen name="sesion/[rutinaId]" options={{ title: 'Entrenando' }} />
+      {/* Rutinas propias y catálogo de ejercicios. */}
+      <Stack.Screen name="rutinas/index" options={{ title: 'Mi rutina' }} />
+      <Stack.Screen name="rutinas/nueva" options={{ title: 'Crear rutina' }} />
+      <Stack.Screen name="ejercicios/index" options={{ title: 'Explorar ejercicios' }} />
+      <Stack.Screen name="cuenta" options={{ title: 'Mi cuenta' }} />
+      <Stack.Screen name="rangos" options={{ title: 'Rangos' }} />
     </Stack>
   );
 }

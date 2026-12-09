@@ -28,6 +28,8 @@ export type Objetivo =
 
 export interface EjercicioRutina {
   nombre: string;
+  /** Si viene del catálogo, su id (ver types/ejercicio.ts). */
+  ejercicioId?: string;
   objetivo: Objetivo;
   /** Indicaciones extra: variantes, cómo hacerlo más fácil, etc. */
   nota?: string;

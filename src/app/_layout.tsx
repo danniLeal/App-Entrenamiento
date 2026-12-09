@@ -1,7 +1,10 @@
 /**
  * Layout raíz: envuelve TODA la app.
- * - ProveedorTema guarda el modo de color elegido (claro u oscuro).
- * - ProveedorProgreso guarda la XP ganada (en memoria por ahora).
+ * - ProveedorCuenta: sesión del usuario y dónde se guardan los datos
+ *   (dispositivo sin cuenta, nube con cuenta).
+ * - ProveedorTema: modo de color elegido, guardado como ajuste de la cuenta.
+ * - ProveedorProgreso guarda la XP ganada y las rutinas completadas.
+ * - ProveedorRutinasUsuario guarda las rutinas creadas.
  * - Define el MENÚ LATERAL (Drawer). Se abre con el botón ☰ de Inicio o,
  *   en el teléfono, deslizando desde el borde izquierdo.
  *
@@ -16,18 +19,25 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { MenuLateral } from '@/components/navegacion/menu-lateral';
 import { Colors } from '@/constants/theme';
+import { ProveedorCuenta } from '@/context/cuenta';
 import { ProveedorTema, usePreferenciaTema } from '@/context/preferencia-tema';
 import { ProveedorProgreso } from '@/context/progreso';
+import { ProveedorRutinasUsuario } from '@/context/rutinas-usuario';
 
 export default function RootLayout() {
   return (
     // Necesario para que el menú lateral responda a los gestos de deslizar.
     <GestureHandlerRootView style={styles.raiz}>
-      <ProveedorTema>
-        <ProveedorProgreso>
-          <NavegacionConTema />
-        </ProveedorProgreso>
-      </ProveedorTema>
+      {/* La cuenta va primero: el tema, el progreso y las rutinas guardan en su almacén. */}
+      <ProveedorCuenta>
+        <ProveedorTema>
+          <ProveedorProgreso>
+            <ProveedorRutinasUsuario>
+              <NavegacionConTema />
+            </ProveedorRutinasUsuario>
+          </ProveedorProgreso>
+        </ProveedorTema>
+      </ProveedorCuenta>
     </GestureHandlerRootView>
   );
 }

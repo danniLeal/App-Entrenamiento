@@ -11,9 +11,11 @@ type BarraProgresoProps = {
   /** Texto para lectores de pantalla, por ejemplo "Progreso al rango D". */
   etiqueta: string;
   grosor?: number;
+  /** Color del relleno. Por defecto, el morado de la app. */
+  color?: string;
 };
 
-export function BarraProgreso({ fraccion, etiqueta, grosor = 10 }: BarraProgresoProps) {
+export function BarraProgreso({ fraccion, etiqueta, grosor = 10, color }: BarraProgresoProps) {
   const theme = useTheme();
   const valor = Math.min(1, Math.max(0, fraccion));
   // El ancho usa decimales (crece suave al animarse); el lector de pantalla, un entero.
@@ -33,7 +35,7 @@ export function BarraProgreso({ fraccion, etiqueta, grosor = 10 }: BarraProgreso
           width: `${valor * 100}%`,
           height: '100%',
           borderRadius: grosor / 2,
-          backgroundColor: theme.accent,
+          backgroundColor: color ?? theme.accent,
         }}
       />
     </View>

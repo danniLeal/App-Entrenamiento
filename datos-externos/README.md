@@ -6,6 +6,7 @@ Datos descargados de fuentes externas. **La app todavía no los usa**: nada en `
 
 - **Origen:** [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db). Licencia Unlicense (dominio público).
 - **Cómo obtenerlo:** `npm run ejercicios:descargar`
+- **Cómo pasa a la app:** `npm run ejercicios:generar` toma los ejercicios listados en `traducciones-es.json` (nombre en español y equipo) y escribe `src/data/catalogo-ejercicios.ts`.
 - **Archivos:**
   - `exercises.json`: los ejercicios, en inglés. No se sube a git porque se puede volver a descargar.
   - `info.json`: fecha de descarga, origen y huella SHA-256, que sirve para saber si los datos cambiaron.
