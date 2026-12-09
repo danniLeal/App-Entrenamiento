@@ -27,6 +27,17 @@ export interface MovimientoXP {
   otorgadoEn: string;
 }
 
+/** Registro de una rutina terminada: sirve para saber si la de hoy ya se hizo. */
+export interface RutinaCompletada {
+  rutinaId: string;
+  /** Id de la sesión de entrenamiento (una por cada vez que se abre una rutina). */
+  sesionId: string;
+  /** Día en que se completó, según la hora del teléfono: "2026-12-09". */
+  fecha: string;
+  /** Momento exacto, en formato ISO 8601 (UTC). */
+  completadaEn: string;
+}
+
 export type RangoId = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 
 export interface Rango {

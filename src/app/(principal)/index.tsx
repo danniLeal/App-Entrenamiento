@@ -5,38 +5,49 @@
  * 1. Encabezado: botón ☰ (menú lateral), título y botón de modo claro/oscuro.
  * 2. Tarjeta del rango: insignia, nombre, XP y progreso al siguiente rango.
  * 3. Rutina de hoy (vista previa) con el botón "Comenzar rutina".
- * 4. Secciones por grupo muscular, como chips.
+ *    Cuando ya se completó, sigue visible con el mensaje "Rutina completada"
+ *    y debajo aparece una tarjeta pequeña con la PRÓXIMA rutina, bloqueada
+ *    hasta que llegue su día.
+ * Las rutinas por grupo muscular están en el menú lateral (☰).
  *
  * La XP es 0 fija porque todavía no guardamos entrenamientos.
  */
-import { router, useNavigation } from 'expo-router';
+import { router, useIsFocused, useNavigation } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { TarjetaRango } from '@/components/progreso/tarjeta-rango';
 import { InsigniaDia } from '@/components/rutinas/insignia-dia';
+import { TarjetaProximaRutina } from '@/components/rutinas/tarjeta-proxima-rutina';
 import { VistaPreviaRutina } from '@/components/rutinas/vista-previa-rutina';
 import { Boton } from '@/components/ui/boton';
 import { BotonIcono } from '@/components/ui/boton-icono';
-import { Chip } from '@/components/ui/chip';
+import { Icono } from '@/components/ui/icono';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
 import { NOMBRE_DIA } from '@/constants/dias';
-import { GRUPOS } from '@/constants/grupos';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { usePreferenciaTema } from '@/context/preferencia-tema';
 import { useProgreso } from '@/context/progreso';
 import { RUTINAS } from '@/data/rutina-basica';
-import { diaDeLaSemana, rutinaDelDia, rutinasDelGrupo } from '@/utils/rutina';
+import { XP_POR_RUTINA } from '@/constants/xp';
+import { useTheme } from '@/hooks/use-theme';
+import { diaDeLaSemana, proximaRutina, rutinaDelDia } from '@/utils/rutina';
 
 export default function InicioScreen() {
   const navigation = useNavigation();
   const { esquema, cambiarPreferencia } = usePreferenciaTema();
-  const { xp } = useProgreso();
+  const theme = useTheme();
+  const { xp, rutinaCompletadaEl } = useProgreso();
+  // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
+  const enPantalla = useIsFocused();
 
   const fecha = new Date();
   const hoy = diaDeLaSemana(fecha);
   const rutinaHoy = rutinaDelDia(RUTINAS, hoy);
+  const hoyCompletada = rutinaHoy !== undefined && rutinaCompletadaEl(rutinaHoy.id, fecha);
+  // Solo hace falta buscar la próxima cuando la de hoy ya está hecha.
+  const proxima = hoyCompletada ? proximaRutina(RUTINAS, fecha) : undefined;
 
   return (
     <Pantalla sinEncabezado>
@@ -57,19 +68,28 @@ export default function InicioScreen() {
       </View>
 
       {/* 2. Rango: insignia, XP y progreso */}
-      <TarjetaRango xp={xp} />
+      <TarjetaRango xp={xp} pausado={!enPantalla} />
 
-      {/* 3. Rutina de hoy */}
+      {/* 3. Rutina de hoy. Si ya se completó, en lugar del botón sale el mensaje. */}
       {rutinaHoy ? (
         <VistaPreviaRutina rutina={rutinaHoy} fecha={fecha}>
-          <Boton
-            titulo="Comenzar rutina"
-            icono="play"
-            deshabilitado={rutinaHoy.ejercicios.length === 0}
-            onPress={() =>
-              router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutinaHoy.id } })
-            }
-          />
+          {hoyCompletada ? (
+            <View style={[styles.completada, { backgroundColor: theme.accentSoft }]}>
+              <Icono nombre="check" color={theme.accent} tamano={20} />
+              <ThemedText type="smallBold" style={{ color: theme.accent }}>
+                Rutina completada · +{XP_POR_RUTINA} XP
+              </ThemedText>
+            </View>
+          ) : (
+            <Boton
+              titulo="Comenzar rutina"
+              icono="play"
+              deshabilitado={rutinaHoy.ejercicios.length === 0}
+              onPress={() =>
+                router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutinaHoy.id } })
+              }
+            />
+          )}
         </VistaPreviaRutina>
       ) : (
         <Tarjeta style={styles.descanso}>
@@ -83,19 +103,9 @@ export default function InicioScreen() {
         </Tarjeta>
       )}
 
-      {/* 4. Secciones por grupo muscular */}
-      <Tarjeta>
-        <ThemedText style={styles.tituloSeccion}>Rutinas por grupo muscular</ThemedText>
-        <View style={styles.chips}>
-          {GRUPOS.map((grupo) => (
-            <Chip
-              key={grupo.id}
-              texto={`${grupo.nombre} · ${rutinasDelGrupo(RUTINAS, grupo.id).length}`}
-              onPress={() => router.push({ pathname: '/grupo/[id]', params: { id: grupo.id } })}
-            />
-          ))}
-        </View>
-      </Tarjeta>
+      {/* 4. Próxima rutina (solo cuando la de hoy ya está hecha) */}
+      {proxima && <TarjetaProximaRutina proxima={proxima} />}
+
     </Pantalla>
   );
 }
@@ -112,6 +122,15 @@ const styles = StyleSheet.create({
     lineHeight: 36,
     fontWeight: 800,
   },
+  completada: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    justifyContent: 'center',
+    minHeight: 54,
+    borderRadius: Radius.boton,
+    paddingHorizontal: Spacing.three,
+  },
   descanso: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -124,10 +143,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 24,
     fontWeight: 700,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
   },
 });

@@ -14,7 +14,8 @@ import { ThemedText } from './themed-text';
 
 type BotonProps = {
   titulo: string;
-  onPress: () => void;
+  /** Opcional: un botón deshabilitado no necesita acción. */
+  onPress?: () => void;
   variante?: 'primario' | 'secundario';
   icono?: NombreIcono;
   deshabilitado?: boolean;

@@ -120,9 +120,23 @@ Estilo inspirado en un panel de fitness oscuro, con los colores de RankUp (morad
 
 - **`context/progreso.tsx`:** guarda la XP ganada como una lista de movimientos (`MovimientoXP`) y la comparte con la app mediante `useProgreso()`. Un mismo logro solo se premia una vez. Vive en memoria: al recargar, la XP vuelve a 0.
 - **`constants/xp.ts`:** `XP_POR_RUTINA = 100` (valor provisional).
-- **`hooks/use-numero-animado.ts`:** hace que un número cuente hasta su nuevo valor en ~1,2 s, frenando al final. Respeta la opción "reducir movimiento" del teléfono.
+- **`hooks/use-numero-animado.ts`:** hace que un número cuente hasta su nuevo valor en ~1,2 s, frenando al final, y devuelve la ganancia para mostrar "+100 XP". Se puede pausar y retrasar. Respeta la opción "reducir movimiento" del teléfono.
+- **Inicio** pausa la animación mientras está oculto detrás de otra pantalla (`useIsFocused`), así que la animación empieza al volver a Inicio.
 - **`tarjeta-rango.tsx`:** calcula la barra, el rango y la XP que falta a partir del número animado, así que la barra crece al ritmo del contador y la insignia cambia justo al cruzar un umbral.
 - **Pantalla de entrenamiento:** al completar el último ejercicio suma la XP y muestra "+100 XP".
+
+## Parte 7: próxima rutina y bloqueo por día ✅
+
+- **`context/progreso.tsx`** ahora también guarda las rutinas completadas con su fecha (`RutinaCompletada` en `types/progreso.ts`). `completarRutina()` marca la rutina y suma su XP; `rutinaCompletadaEl()` dice si ya se hizo ese día.
+- **`utils/rutina.ts`:** `fechaLocal()` (fecha sin hora), `proximaRutina()` (siguiente día con ejercicios: salta el domingo de descanso y el viernes sin ejercicios) y `puedeIniciarse()` (una rutina con día fijo solo se empieza ese día).
+- **Inicio:** al completar la rutina de hoy, esta sigue visible y su botón se cambia por el mensaje **"Rutina completada"**. Debajo aparece una tarjeta más pequeña, **`components/rutinas/tarjeta-proxima-rutina.tsx`**, con el día y la próxima rutina en gris y el botón bloqueado ("Disponible mañana").
+- **Pantalla de entrenamiento:** si se intenta abrir una rutina de otro día (por ejemplo escribiendo `/sesion/jueves` en la web un miércoles), muestra "Todavía no" en lugar de los ejercicios.
+- `insignia-dia.tsx` (variante `apagado`, en gris) y `boton.tsx` (`onPress` opcional, para botones bloqueados).
+
+## Parte 8: grupos musculares en el menú lateral ✅
+
+- **`menu-lateral.tsx`:** nueva sección "Rutinas por grupo muscular", entre Inicio y Apariencia. Cada fila muestra el grupo y cuántas rutinas tiene; al tocarla se cierra el menú y se abre la sección.
+- **Inicio** ya no muestra los chips de grupos musculares, para dejarla más limpia.
 
 ## Próximas partes (aún no existen)
 

@@ -15,6 +15,10 @@
  * todo lo demás (barra, rango, XP que falta) se calcula a partir de ese
  * número animado. Así la barra crece al mismo ritmo que el contador y, si
  * se alcanza un rango nuevo, la insignia cambia justo al cruzar el umbral.
+ * Mientras sube, junto a la XP aparece la ganancia ("+100 XP").
+ *
+ * `pausado` congela la animación mientras la pantalla no se ve; al volver
+ * a estar a la vista, cuenta desde el valor anterior hasta el nuevo.
  */
 import { StyleSheet, View } from 'react-native';
 
@@ -22,7 +26,7 @@ import { BarraProgreso } from '@/components/ui/barra-progreso';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
 import { INSIGNIA_RANGO } from '@/constants/rangos';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useNumeroAnimado } from '@/hooks/use-numero-animado';
 import { useTheme } from '@/hooks/use-theme';
 import { calcularProgresoRango } from '@/utils/rangos';
@@ -31,11 +35,19 @@ import { InsigniaRango, MarcasNivel } from './insignia-rango';
 
 type TarjetaRangoProps = {
   xp: number;
+  /** true mientras la pantalla está oculta: la animación espera a que vuelva. */
+  pausado?: boolean;
 };
 
-export function TarjetaRango({ xp }: TarjetaRangoProps) {
+/** Espera a que termine la transición entre pantallas antes de contar. */
+const RETRASO_ANIMACION_MS = 400;
+
+export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   const theme = useTheme();
-  const xpAnimada = useNumeroAnimado(xp);
+  const { valor: xpAnimada, ganancia } = useNumeroAnimado(xp, {
+    pausado,
+    retrasoMs: RETRASO_ANIMACION_MS,
+  });
   // La barra usa el valor con decimales para crecer suave; el texto, la parte entera.
   const { actual, siguiente, fraccion } = calcularProgresoRango(xpAnimada);
   const xpVisible = Math.floor(xpAnimada);
@@ -53,9 +65,18 @@ export function TarjetaRango({ xp }: TarjetaRangoProps) {
           <ThemedText style={styles.nombre} numberOfLines={1}>
             {INSIGNIA_RANGO[actual.id].nombre}
           </ThemedText>
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            Rango {actual.id} · {xpVisible} XP
-          </ThemedText>
+          <View style={styles.filaXp}>
+            <ThemedText type="smallBold" style={{ color: theme.accent }}>
+              Rango {actual.id} · {xpVisible} XP
+            </ThemedText>
+            {ganancia > 0 && (
+              <View style={[styles.ganancia, { backgroundColor: theme.accentFill }]}>
+                <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+                  +{ganancia} XP
+                </ThemedText>
+              </View>
+            )}
+          </View>
           <View style={styles.marcas}>
             <MarcasNivel rango={actual.id} />
           </View>
@@ -109,6 +130,17 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     fontWeight: 800,
+  },
+  filaXp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  ganancia: {
+    borderRadius: Radius.chip,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 1,
   },
   marcas: {
     marginTop: Spacing.two,

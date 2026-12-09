@@ -8,8 +8,9 @@
  * El estado de la sesión vive en memoria (useReducer): si se cierra la
  * pantalla, el progreso se pierde. Guardarlo será una parte posterior.
  *
- * Al completar el último ejercicio se suman XP_POR_RUTINA una sola vez por
- * sesión; al volver a Inicio, la tarjeta de rango anima el aumento.
+ * Al completar el último ejercicio la rutina queda marcada como hecha hoy y
+ * se suman XP_POR_RUTINA una sola vez por sesión; al volver a Inicio, la
+ * tarjeta de rango anima el aumento y aparece la próxima rutina.
  */
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useReducer, useState } from 'react';
@@ -27,7 +28,8 @@ import { useProgreso } from '@/context/progreso';
 import { RUTINAS } from '@/data/rutina-basica';
 import { useAhora } from '@/hooks/use-ahora';
 import { useTheme } from '@/hooks/use-theme';
-import { describirDuracion } from '@/utils/rutina';
+import { NOMBRE_DIA } from '@/constants/dias';
+import { describirDuracion, puedeIniciarse } from '@/utils/rutina';
 import {
   crearSesion,
   ejerciciosCompletados,
@@ -46,13 +48,13 @@ export default function SesionScreen() {
 
   // Identificador de ESTA sesión: evita premiar dos veces el mismo entrenamiento.
   const [sesionId] = useState(() => `${rutinaId}-${Date.now()}`);
-  const { registrarXP } = useProgreso();
+  const { completarRutina } = useProgreso();
 
   /** Envía la acción y, si con ella se completa la rutina, suma la XP. */
   const enviar = (accion: AccionSesion) => {
     const siguiente = reducirSesion(estado, accion);
     if (!sesionCompletada(estado) && sesionCompletada(siguiente)) {
-      registrarXP({ cantidad: XP_POR_RUTINA, motivo: 'rutina_completada', referenciaId: sesionId });
+      if (rutina) completarRutina(rutina.id, sesionId);
     }
     despachar(accion);
   };
@@ -66,6 +68,23 @@ export default function SesionScreen() {
       <Pantalla>
         <Stack.Screen options={{ title: 'Rutina no encontrada' }} />
         <ThemedText>No existe la rutina «{rutinaId}».</ThemedText>
+      </Pantalla>
+    );
+  }
+
+  // Una rutina de otro día no se puede empezar antes de tiempo
+  // (por ejemplo, entrando a "/sesion/jueves" un miércoles).
+  if (!puedeIniciarse(rutina, new Date()) && rutina.dia) {
+    return (
+      <Pantalla>
+        <Stack.Screen options={{ title: rutina.titulo }} />
+        <Tarjeta>
+          <ThemedText style={styles.numero}>Todavía no</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            Esta rutina es del {NOMBRE_DIA[rutina.dia].toLowerCase()}. Podrás empezarla ese día.
+          </ThemedText>
+          <Boton titulo="Volver al inicio" onPress={() => router.dismissTo('/')} />
+        </Tarjeta>
       </Pantalla>
     );
   }

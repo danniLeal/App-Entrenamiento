@@ -32,6 +32,45 @@ export function diaDeLaSemana(fecha: Date): DiaSemana {
   return DIAS_POR_INDICE[fecha.getDay()];
 }
 
+/** Fecha según la hora del teléfono, sin la hora: 9 dic 2026 → "2026-12-09". */
+export function fechaLocal(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
+/**
+ * ¿Se puede empezar esta rutina en esa fecha? Las rutinas con día fijo solo
+ * se entrenan ese día; las variantes (sin día) se pueden hacer cualquier día.
+ */
+export function puedeIniciarse(rutina: Rutina, fecha: Date): boolean {
+  return rutina.dia === null || rutina.dia === diaDeLaSemana(fecha);
+}
+
+export interface RutinaProgramada {
+  rutina: Rutina;
+  fecha: Date;
+  /** 1 = mañana, 2 = pasado mañana... */
+  diasHasta: number;
+}
+
+/**
+ * La siguiente rutina con ejercicios DESPUÉS de `desde` (no cuenta el mismo día).
+ * Salta los días de descanso y los días sin ejercicios definidos.
+ */
+export function proximaRutina(
+  rutinas: readonly Rutina[],
+  desde: Date,
+): RutinaProgramada | undefined {
+  for (let diasHasta = 1; diasHasta <= 7; diasHasta++) {
+    const fecha = new Date(desde);
+    fecha.setDate(fecha.getDate() + diasHasta);
+    const rutina = rutinaDelDia(rutinas, diaDeLaSemana(fecha));
+    if (rutina && rutina.ejercicios.length > 0) return { rutina, fecha, diasHasta };
+  }
+  return undefined;
+}
+
 /** { min: 10, max: 12 } → "10–12"   ·   { min: 10, max: 10 } → "10" */
 function formatearIntervalo({ min, max }: Intervalo) {
   return min === max ? `${min}` : `${min}–${max}`;
