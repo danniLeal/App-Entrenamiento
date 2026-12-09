@@ -1,6 +1,9 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Tema visual de RankUp: colores (modo claro y oscuro), bordes, fuentes y espaciados.
+ * Todos los componentes toman sus colores de aquí, nunca escriben un color "a mano".
+ *
+ * Los colores se eligieron para que el texto tenga buen contraste en ambos modos
+ * (blanco sobre morado de los botones: ~6:1).
  */
 
 import '@/global.css';
@@ -9,19 +12,47 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    /** Texto principal. */
+    text: '#17131F',
+    /** Texto de apoyo: etiquetas, notas. */
+    textSecondary: '#6B6577',
+    /** Fondo de las pantallas. */
+    background: '#F5F3FA',
+    /** Fondo de las tarjetas. */
+    backgroundElement: '#FFFFFF',
+    /** Fondo de chips, pistas de barras y elementos seleccionables. */
+    backgroundSelected: '#ECE8F5',
+    /** Borde sutil de las tarjetas. */
+    border: '#E6E1F0',
+    /** Morado de RankUp para textos, íconos y barras. */
+    accent: '#6D28D9',
+    /** Morado de relleno de botones y chips activos. */
+    accentFill: '#6D28D9',
+    /** Texto que va encima de accentFill. */
+    onAccent: '#FFFFFF',
+    /** Morado muy suave para destacar zonas. */
+    accentSoft: '#EFE8FC',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F4F2F8',
+    textSecondary: '#A19BAD',
+    background: '#0E0D12',
+    backgroundElement: '#1A1820',
+    backgroundSelected: '#2A2733',
+    border: '#26232E',
+    /** Más claro que en modo claro para que se lea bien sobre fondo oscuro. */
+    accent: '#B59CFF',
+    accentFill: '#7C3AED',
+    onAccent: '#FFFFFF',
+    accentSoft: '#241C38',
   },
+} as const;
+
+/** Bordes redondeados, de menor a mayor. */
+export const Radius = {
+  chip: 999,
+  boton: 16,
+  tarjeta: 22,
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

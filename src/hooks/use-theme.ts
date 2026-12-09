@@ -1,14 +1,11 @@
 /**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
+ * Devuelve los colores del tema activo (claro u oscuro), respetando la
+ * preferencia elegida por el usuario en el menú lateral.
  */
-
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { usePreferenciaTema } from '@/context/preferencia-tema';
 
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
-
-  return Colors[theme];
+  const { esquema } = usePreferenciaTema();
+  return Colors[esquema];
 }

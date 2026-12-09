@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Datos externos descargados (se regeneran con npm run ejercicios:descargar)
+datos-externos/*/exercises.json
