@@ -1,9 +1,10 @@
 /**
  * Contenido del menú lateral:
- * - Encabezado con el nombre de la app y el botón ✕ para cerrar.
- * - Enlaces a Inicio, Crear rutina, Mi rutina (las guardadas), Explorar ejercicios
- *   y Mi cuenta (muestra el nombre si hay sesión iniciada).
- * - Apariencia: modo Claro / Oscuro.
+ * - Encabezado con el botón ✕ a la derecha, que cierra el menú y
+ *   vuelve a Inicio (por eso no hay un enlace "Inicio").
+ * - Mi cuenta, lo primero (muestra el nombre si hay sesión iniciada; si no,
+ *   "Crear cuenta").
+ * - Enlaces a Crear rutina, Mi rutina (las guardadas) y Explorar ejercicios.
  * - Secciones que aún no existen, marcadas como "Próximamente".
  */
 import { router } from 'expo-router';
@@ -12,7 +13,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonIcono } from '@/components/ui/boton-icono';
 import { Icono } from '@/components/ui/icono';
-import { SelectorTema } from '@/components/ui/selector-tema';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCuenta } from '@/context/cuenta';
@@ -21,77 +21,73 @@ import { useTheme } from '@/hooks/use-theme';
 /** Secciones todavía no construidas. */
 const PROXIMAMENTE = ['Progreso', 'Perfil'];
 
-/** Secciones con pantalla propia, debajo de Inicio. */
-const SECCIONES = [
+type Seccion = {
+  titulo: string;
+  detalle: string;
+  ruta: '/cuenta' | '/rutinas/nueva' | '/rutinas' | '/ejercicios';
+};
+
+/** Va la primera del menú. */
+const CUENTA: Seccion = { titulo: 'Mi cuenta', detalle: 'Crear cuenta', ruta: '/cuenta' };
+
+/** Secciones con pantalla propia, debajo de Mi cuenta. */
+const SECCIONES: Seccion[] = [
   { titulo: 'Crear rutina', detalle: 'Nueva', ruta: '/rutinas/nueva' },
   { titulo: 'Mi rutina', detalle: 'Guardadas', ruta: '/rutinas' },
   { titulo: 'Explorar ejercicios', detalle: 'Catálogo', ruta: '/ejercicios' },
-  { titulo: 'Mi cuenta', detalle: 'Crear cuenta', ruta: '/cuenta' },
-] as const;
+];
 
 export function MenuLateral({ navigation }: DrawerContentComponentProps) {
   const theme = useTheme();
   const { usuario } = useCuenta();
+
+  /** Fila del menú que abre una sección. */
+  const enlaceSeccion = (seccion: Seccion) => (
+    <Pressable
+      key={seccion.ruta}
+      accessibilityRole="link"
+      onPress={() => {
+        navigation.closeDrawer();
+        router.push(seccion.ruta);
+      }}
+      style={({ pressed }) => [
+        styles.enlace,
+        styles.enlaceGrupo,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        pressed && styles.presionado,
+      ]}>
+      <ThemedText type="smallBold" style={styles.textoEnlace}>
+        {seccion.titulo}
+      </ThemedText>
+      <View style={styles.derecha}>
+        <ThemedText type="small" themeColor="textSecondary">
+          {seccion.ruta === '/cuenta' && usuario ? usuario.nombre : seccion.detalle}
+        </ThemedText>
+        <Icono nombre="flecha" color={theme.textSecondary} tamano={18} />
+      </View>
+    </Pressable>
+  );
 
   return (
     <DrawerContentScrollView
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={styles.contenido}>
       <View style={styles.encabezado}>
-        <ThemedText type="subtitle" style={{ color: theme.accent }}>
-          RankUp
-        </ThemedText>
-        <BotonIcono icono="cerrar" etiqueta="Cerrar menú" onPress={() => navigation.closeDrawer()} />
-      </View>
-
-      {/* Enlace a Inicio, resaltado: es la pantalla principal. */}
-      <Pressable
-        accessibilityRole="link"
-        onPress={() => {
-          navigation.closeDrawer();
-          router.dismissTo('/');
-        }}
-        style={({ pressed }) => [
-          styles.enlace,
-          { backgroundColor: theme.accentSoft },
-          pressed && styles.presionado,
-        ]}>
-        <ThemedText type="smallBold" style={[styles.textoEnlace, { color: theme.accent }]}>
-          Inicio
-        </ThemedText>
-        <Icono nombre="flecha" color={theme.accent} tamano={18} />
-      </Pressable>
-
-      {SECCIONES.map((seccion) => (
-        <Pressable
-          key={seccion.ruta}
-          accessibilityRole="link"
+        <BotonIcono
+          icono="cerrar"
+          etiqueta="Cerrar menú y volver al inicio"
           onPress={() => {
             navigation.closeDrawer();
-            router.push(seccion.ruta);
+            // El menú también se abre deslizando desde otras pantallas: volver siempre a Inicio.
+            router.dismissTo('/');
           }}
-          style={({ pressed }) => [
-            styles.enlace,
-            styles.enlaceGrupo,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-            pressed && styles.presionado,
-          ]}>
-          <ThemedText type="smallBold" style={styles.textoEnlace}>
-            {seccion.titulo}
-          </ThemedText>
-          <View style={styles.derecha}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {seccion.ruta === '/cuenta' && usuario ? usuario.nombre : seccion.detalle}
-            </ThemedText>
-            <Icono nombre="flecha" color={theme.textSecondary} tamano={18} />
-          </View>
-        </Pressable>
-      ))}
+        />
+      </View>
 
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.subtitulo}>
-        Apariencia
-      </ThemedText>
-      <SelectorTema />
+      {/* Mi cuenta, lo primero: con sesión muestra tu nombre. */}
+      {enlaceSeccion(CUENTA)}
+
+      {SECCIONES.map(enlaceSeccion)}
 
       <ThemedText type="smallBold" themeColor="textSecondary" style={styles.subtitulo}>
         Próximamente
@@ -116,7 +112,8 @@ const styles = StyleSheet.create({
   },
   encabezado: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    // Solo queda la ✕: a la derecha.
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingBottom: Spacing.three,
   },

@@ -8,6 +8,10 @@
  * También recuerda qué rutinas se completaron y qué día, para que Inicio
  * sepa si la rutina de hoy ya está hecha.
  *
+ * BONIFICACIÓN POR RACHA: la primera rutina completada de cada día suma,
+ * además de XP_POR_RUTINA, un extra según la racha (ver utils/racha.ts).
+ * Se guarda como un solo movimiento con el total.
+ *
  * Se guarda en el almacén de la cuenta (ver context/cuenta.tsx): en el
  * dispositivo sin sesión, o en la nube con la sesión iniciada. Al abrir la
  * app, o al iniciar o cerrar sesión, se vuelve a leer (`cargando` = true).
@@ -16,13 +20,24 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { XP_POR_RUTINA } from '@/constants/xp';
 import { useCuenta } from '@/context/cuenta';
+import { RUTINAS } from '@/data/rutina-basica';
 import type { MotivoXP, MovimientoXP, RutinaCompletada } from '@/types/progreso';
+import { bonoRacha, calcularRacha } from '@/utils/racha';
 import { fechaLocal } from '@/utils/rutina';
 
 interface NuevoMovimiento {
   cantidad: number;
   motivo: MotivoXP;
   referenciaId: string;
+}
+
+/** Desglose de la XP ganada al completar una rutina. */
+export interface Premio {
+  base: number;
+  /** XP extra por la racha (0 si ya se completó otra rutina hoy). */
+  bono: number;
+  /** Días de racha contando el de hoy. */
+  racha: number;
 }
 
 interface ValorProgreso {
@@ -33,10 +48,15 @@ interface ValorProgreso {
   /** Suma XP. Si ese logro ya se premió, no hace nada. */
   registrarXP: (nuevo: NuevoMovimiento) => void;
   rutinasCompletadas: RutinaCompletada[];
-  /** Marca la rutina como hecha hoy y suma su XP (una sola vez por sesión). */
-  completarRutina: (rutinaId: string, sesionId: string) => void;
+  /**
+   * Marca la rutina como hecha hoy y suma su XP con la bonificación por racha
+   * (una sola vez por sesión). Devuelve el desglose, o null si ya se premió.
+   */
+  completarRutina: (rutinaId: string, sesionId: string) => Premio | null;
   /** ¿Se completó esta rutina en ese día? */
   rutinaCompletadaEl: (rutinaId: string, fecha: Date) => boolean;
+  /** XP total que dio esta rutina ese día (con bonificación), o null si no se completó. */
+  xpGanadaEl: (rutinaId: string, fecha: Date) => number | null;
 }
 
 const ContextoProgreso = createContext<ValorProgreso | null>(null);
@@ -90,25 +110,45 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
     avisarSiFalla(almacen.guardarMovimiento(movimiento), 'la XP');
   };
 
-  const completarRutina = (rutinaId: string, sesionId: string) => {
-    if (rutinasCompletadas.some((r) => r.sesionId === sesionId)) return;
+  const completarRutina = (rutinaId: string, sesionId: string): Premio | null => {
+    if (rutinasCompletadas.some((r) => r.sesionId === sesionId)) return null;
     const ahora = new Date();
+    const hoy = fechaLocal(ahora);
+    // La bonificación solo la da la primera rutina del día (repetir rutinas no suma más).
+    const yaEntrenoHoy = rutinasCompletadas.some((r) => r.fecha === hoy);
+    const racha = calcularRacha([...rutinasCompletadas.map((r) => r.fecha), hoy], RUTINAS, ahora);
+    const premio: Premio = { base: XP_POR_RUTINA, bono: yaEntrenoHoy ? 0 : bonoRacha(racha), racha };
     const completada: RutinaCompletada = {
       rutinaId,
       sesionId,
-      fecha: fechaLocal(ahora),
+      fecha: hoy,
       completadaEn: ahora.toISOString(),
     };
     cambiarRutinasCompletadas((anteriores) =>
       anteriores.some((r) => r.sesionId === sesionId) ? anteriores : [...anteriores, completada],
     );
     avisarSiFalla(almacen.guardarCompletada(completada), 'la rutina completada');
-    registrarXP({ cantidad: XP_POR_RUTINA, motivo: 'rutina_completada', referenciaId: sesionId });
+    registrarXP({
+      cantidad: premio.base + premio.bono,
+      motivo: 'rutina_completada',
+      referenciaId: sesionId,
+    });
+    return premio;
   };
 
   const rutinaCompletadaEl = (rutinaId: string, fecha: Date) => {
     const dia = fechaLocal(fecha);
     return rutinasCompletadas.some((r) => r.rutinaId === rutinaId && r.fecha === dia);
+  };
+
+  const xpGanadaEl = (rutinaId: string, fecha: Date) => {
+    const dia = fechaLocal(fecha);
+    const completada = rutinasCompletadas.find((r) => r.rutinaId === rutinaId && r.fecha === dia);
+    if (!completada) return null;
+    const movimiento = movimientos.find(
+      (m) => m.motivo === 'rutina_completada' && m.referenciaId === completada.sesionId,
+    );
+    return movimiento?.cantidad ?? null;
   };
 
   const xp = movimientos.reduce((total, m) => total + m.cantidad, 0);
@@ -124,6 +164,7 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
         rutinasCompletadas,
         completarRutina,
         rutinaCompletadaEl,
+        xpGanadaEl,
       }}>
       {children}
     </ContextoProgreso.Provider>

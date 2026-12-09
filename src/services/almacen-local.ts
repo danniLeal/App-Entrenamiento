@@ -29,6 +29,14 @@ const CLAVES = {
  */
 const CLAVE_AJUSTES = 'rankup:ajustes:v1';
 
+// ⚠ TEMPORAL (pruebas): cada vez que se abre o recarga la app, borra la XP y
+// las rutinas completadas guardadas en el dispositivo, para volver a empezar
+// desde 0 XP y con la rutina de hoy sin completar. No toca "Mi rutina" ni los
+// ajustes. Para quitarlo: poner false (o borrar este bloque y su uso).
+const REINICIAR_PROGRESO_AL_ABRIR = true;
+/** true cuando ya se borró en esta apertura (solo se borra una vez). */
+let progresoReiniciado = false;
+
 /**
  * Cola: las escrituras se hacen de una en una. Sin ella, dos cambios muy
  * seguidos podrían leer la misma lista vieja y el segundo borraría el primero.
@@ -73,10 +81,16 @@ export const almacenLocal: Almacen = {
       await AsyncStorage.setItem(CLAVES.rutinas, JSON.stringify(lista.filter((r) => r.id !== id)));
     }),
 
-  cargarProgreso: async () => ({
-    movimientos: await leer(CLAVES.movimientos, esMovimientoValido),
-    completadas: await leer(CLAVES.completadas, esCompletadaValida),
-  }),
+  cargarProgreso: async () => {
+    if (REINICIAR_PROGRESO_AL_ABRIR && !progresoReiniciado) {
+      progresoReiniciado = true;
+      await enCola(() => AsyncStorage.multiRemove([CLAVES.movimientos, CLAVES.completadas]));
+    }
+    return {
+      movimientos: await leer(CLAVES.movimientos, esMovimientoValido),
+      completadas: await leer(CLAVES.completadas, esCompletadaValida),
+    };
+  },
 
   guardarMovimiento: (movimiento) =>
     agregar(CLAVES.movimientos, esMovimientoValido, movimiento, (a, b) => a.id === b.id),

@@ -256,3 +256,53 @@ Inicio sigue una referencia visual nueva. La fuente y la barra de XP no cambiaro
 - **Rutina de hoy** (`vista-previa-rutina.tsx`): "Rutina de hoy · N ejercicios", título, etiquetas de los grupos musculares, insignia del día a la derecha y lista de ejercicios unidos por una línea de puntos, con el objetivo corto en una pastilla ("3×12–15", `describirObjetivoCorto`).
 - **Insignia del día** (`insignia-dia.tsx`): ahora es un cuadro redondeado con el día abreviado dentro ("Mié 9", `NOMBRE_DIA_CORTO`).
 - **Botón** (`ui/boton.tsx`): opción `inclinado` (fondo en paralelogramo), usada en "Comenzar rutina".
+
+## Parte 16: azul rey y solo modo oscuro ✅
+
+- **Color de acento:** azul rey en lugar de morado (`constants/theme.ts`). Botones y relleno: `#4169E1` (texto blanco encima, 4,85:1). Textos, íconos y barras: `#7B9BFF`, más claro para leerse bien sobre el fondo oscuro (6,7:1). Los colores de cada rango no cambian.
+- **Menú lateral:** "Mi cuenta" va lo primero. Ya no hay enlace "Inicio": el botón ✕ cierra el menú y vuelve siempre a Inicio (también si el menú se abrió deslizando desde otra pantalla).
+- **Solo modo oscuro:** `context/preferencia-tema.tsx` devuelve siempre el esquema oscuro. Se quitaron la sección Apariencia del menú (`selector-tema.tsx`, borrado) y el botón ☾/☀ de Inicio. `app.json` usa `"userInterfaceStyle": "dark"`. El tema ya no se lee ni se guarda como ajuste; la columna `tema` de `ajustes_usuario` queda sin uso.
+
+## Parte 17: bonificación por racha y castigo por saltarse un día ✅
+
+Las reglas están en `utils/racha.ts` y los valores en `constants/xp.ts`:
+
+- **Bonificación:** la primera rutina completada de cada día suma `XP_POR_RUTINA` (100) más **10 XP por cada día de racha**, hasta **+100** (`BONO_RACHA_POR_DIA`, `BONO_RACHA_MAXIMO`). Repetir rutinas el mismo día no da más bono. Se guarda como un solo movimiento con el total (máximo 200, dentro del límite de 500 de la base de datos).
+- **Castigo:** si te saltaste tu **último día con rutina** (los días de descanso no cuentan), la rutina de hoy lleva las **repeticiones ×2** (`MULTIPLICADOR_CASTIGO`). Solo cuenta desde tu primera rutina completada. Las series, los ejercicios por tiempo y los de máximas repeticiones no cambian. Las rutinas propias no tienen castigo.
+- **Dónde se ve:** Inicio muestra la recompensa esperada, el aviso de castigo y las repeticiones dobladas; la sesión aplica el castigo y, al terminar, el desglose (+100 por la rutina, +N por la racha). "Rutina completada" muestra la XP que realmente se ganó.
+- Colores nuevos del tema: `peligro` y `peligroSuave`, para el aviso de castigo.
+
+## Parte 18: letras de rango estilo videojuego ✅
+
+- **`components/progreso/letra-rango.tsx`** (nuevo): la letra del rango gruesa e inclinada, con relieve 3D, contorno grueso del tono profundo del rango y relleno "cromado" (blanco arriba, tono claro del rango abajo; dorado en S). Se dibuja apilando copias de la letra, sin paquetes extra.
+- `insignia-rango.tsx` la usa en todas las insignias alcanzadas. Las bloqueadas mantienen la letra gris sencilla, para no revelar su estilo.
+- **Todas las letras de rango** usan `LetraRango`, también las bloqueadas (en grises: crema-gris arriba, gris abajo, contorno casi negro), para no revelar el color del rango.
+- La letra se sube `10 % del tamaño + la mitad del relieve` para verse centrada en el rombo.
+- **Rombo de gema tallada:** cuatro facetas (mitad izquierda más clara y mitad de abajo más oscura, con corte nítido como la letra), bisel interior fino, reflejo más pequeño en la punta y borde en el tono claro del rango (dorado en S), el mismo de la mitad de abajo de la letra.
+
+## Parte 19: una forma de insignia por rango ✅
+
+- **`utils/formas-rango.ts`** (nuevo): la forma de cada insignia como polígono: E rombo redondeado (la forma original), D hexágono, C escudo, B estrella de 6 puntas cortas, A estrella de 8 puntas, S sol de 12 puntas. Funciones puras, probadas (simetría, punta arriba, caben en el lienzo).
+- **`insignia-rango.tsx`** reescrita con **react-native-svg** (paquete nuevo, incluido en Expo Go y compatible con web): lienzo de 100 × 100 escalado a `tamano`. Anillos y halo repiten la forma; gema tallada con degradado, facetas (corte nítido), reflejo, bisel y borde del tono de la letra; destellos en las esquinas en A y S. Bloqueadas: silueta gris con candado.
+- **Letra centrada:** `letra-rango.tsx` sube la letra solo media profundidad del relieve, más un ajuste de fuente en web (`AJUSTE_FUENTE`).
+- **Marcas de nivel:** las que faltan llevan borde gris claro para distinguirse del fondo.
+
+## Parte 20: fuente Poppins ✅
+
+- **Paquete nuevo:** `@expo-google-fonts/poppins`. El layout raíz carga 6 pesos (400, 500, 600, 700, 800 y 900) bajo un solo nombre, `FUENTE = 'Poppins'` (`constants/theme.ts`), con `useFonts` de expo-font. Se importa cada peso desde su carpeta para no empaquetar los 18 archivos. La pantalla de carga se mantiene hasta que la fuente está lista; si falla, la app se muestra con la letra del sistema.
+- **Texto normal en Poppins Regular 400** (`ThemedText`, tipos `default` y `small`). Títulos y negritas mantienen su grosor, ahora en Poppins. También los campos de texto (`campo-texto.tsx`) y las barras de título y el menú (tema de navegación, `fonts`).
+- **Excepción:** las letras de los rangos (`letra-rango.tsx`) siguen con la fuente del sistema; usan `Text` de React Native en vez de `ThemedText`.
+
+## Parte 21: Leyenda (S) en rojo ✅
+
+- `INSIGNIA_RANGO.S` pasa de violeta oscuro y dorado a **rojo**: gema `#DC2626` → `#B91C1C` → `#7F1D1D`; acento (anillos, destellos, borde) `#FCA5A5`; texto `#F87171` (oscuro) y `#B91C1C` (claro).
+- La letra de S ya no es dorada: blanco arriba y rojo claro abajo, como el resto.
+- Tarjeta Leyenda (`tarjeta-detalle-rango.tsx`): fondo `#2A0A0E` con borde, brillo y etiqueta rojos. Cabecera de Rangos: en S el texto va en blanco (el rojo claro sobre rojo no llegaba a 4,5:1).
+- **Ajuste:** el rojo pasó a **carmesí**, sin tonos rosados. Gema `#DC143C` → `#A50E2D` → `#5C0817`; acento (anillos, destellos, borde, mitad de abajo de la letra) `#DC143C`; texto `#FF2E44` (el carmesí puro no llega a 4,5:1 como texto). Tarjeta Leyenda: fondo `#1E0509`, etiqueta carmesí con texto blanco.
+
+## Parte 22: acento azul petróleo (prueba) ✅
+
+- `constants/theme.ts`: el acento pasa del azul rey al **azul petróleo `#0B3C49`** en los rellenos (botones, insignia del día, chips; texto blanco encima 12:1). Para textos, íconos y barras se usa un tono claro del mismo color, **`#4FB3CC`** (7,2:1 sobre las tarjetas), porque `#0B3C49` sobre el fondo oscuro sería casi invisible (1,5:1). Fondo suave: `#0B2A33`.
+- Para volver al azul rey: `accent '#7B9BFF'`, `accentFill '#4169E1'`, `accentSoft '#172038'`.
+- **Ajuste:** el tono claro pasa de `#4FB3CC` a **`#3FA0B8`**, más oscuro; es el límite para que el texto siga a ≥4,5:1 sobre tarjetas, pastillas y etiquetas.
+- **Título de la rutina** en la tarjeta "Rutina de hoy" ("Pecho, bíceps y tríceps"): en blanco. Las etiquetas de grupo siguen con su estilo original.

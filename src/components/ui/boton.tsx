@@ -1,6 +1,6 @@
 /**
  * Botón grande y fácil de pulsar (pensado para usarse mientras se entrena).
- * - 'primario': acción principal de la pantalla, relleno morado y texto blanco.
+ * - 'primario': acción principal de la pantalla, relleno azul (accentFill) y texto blanco.
  * - 'secundario': acciones de menor importancia, fondo neutro.
  * Puede llevar un ícono a la izquierda del texto.
  * `inclinado`: el fondo se dibuja como un paralelogramo (acción destacada de

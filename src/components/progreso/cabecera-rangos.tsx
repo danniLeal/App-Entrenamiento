@@ -11,7 +11,7 @@
  *   │  Faltan 380 XP para el rango D         │
  *   └──────────────────────────────────────┘
  *
- * El texto va en blanco (o dorado en Leyenda) sobre los tonos medio y
+ * El texto va en blanco (también en Leyenda, que lleva borde carmesí) sobre los tonos medio y
  * profundo del rango: contraste de al menos 4,8:1.
  */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,8 +33,8 @@ export function CabeceraRangos({ xp }: { xp: number }) {
   const { actual, siguiente, fraccion, xpFaltante } = calcularProgresoRango(xp);
   const estilo = INSIGNIA_RANGO[actual.id];
   const esS = actual.id === 'S';
-  // En Leyenda, el texto principal es dorado; en el resto, blanco.
-  const colorPrincipal = esS ? estilo.letra : '#FFFFFF';
+  // Blanco en todos los rangos: el carmesí sobre el carmesí de Leyenda no se leería bien.
+  const colorPrincipal = '#FFFFFF';
   const valor = Math.min(1, Math.max(0, fraccion));
 
   return (

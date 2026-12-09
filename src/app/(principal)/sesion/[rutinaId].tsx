@@ -6,11 +6,14 @@
  * corre el temporizador de descanso (1 min) y luego se pasa a la siguiente serie.
  *
  * El estado de la sesión vive en memoria (useReducer): si se cierra la
- * pantalla, el progreso se pierde. Guardarlo será una parte posterior.
+ * pantalla, el progreso de ESTA sesión se pierde.
+ *
+ * CASTIGO: si es la rutina de hoy y te saltaste tu último día de
+ * entrenamiento, las repeticiones van ×2 (ver utils/racha.ts).
  *
  * Al completar el último ejercicio la rutina queda marcada como hecha hoy y
- * se suman XP_POR_RUTINA una sola vez por sesión; al volver a Inicio, la
- * tarjeta de rango anima el aumento y aparece la próxima rutina.
+ * se suma su XP (con la bonificación por racha) una sola vez por sesión; al
+ * volver a Inicio, la tarjeta de rango anima el aumento.
  */
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useReducer, useState } from 'react';
@@ -23,13 +26,15 @@ import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
 import { DESCANSO_SEG } from '@/constants/entrenamiento';
-import { XP_POR_RUTINA } from '@/constants/xp';
-import { useProgreso } from '@/context/progreso';
+import { MULTIPLICADOR_CASTIGO } from '@/constants/xp';
+import { useProgreso, type Premio } from '@/context/progreso';
 import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useAhora } from '@/hooks/use-ahora';
 import { useTheme } from '@/hooks/use-theme';
 import { NOMBRE_DIA } from '@/constants/dias';
-import { describirDuracion, puedeIniciarse } from '@/utils/rutina';
+import { RUTINAS } from '@/data/rutina-basica';
+import { aplicarCastigo, hayCastigo } from '@/utils/racha';
+import { describirDuracion, diaDeLaSemana, puedeIniciarse } from '@/utils/rutina';
 import {
   crearSesion,
   ejerciciosCompletados,
@@ -42,8 +47,10 @@ export default function SesionScreen() {
   // Las rutinas propias se leen del dispositivo al abrir la app. Hasta que
   // terminen de cargar no se sabe si la rutina existe, así que se espera:
   // la sesión empieza con los ejercicios correctos, no con una lista vacía.
-  const { cargando } = useRutinasUsuario();
-  if (cargando) {
+  // También el progreso: hace falta para saber si hay castigo.
+  const { cargando: cargandoRutinas } = useRutinasUsuario();
+  const { cargando: cargandoProgreso } = useProgreso();
+  if (cargandoRutinas || cargandoProgreso) {
     return (
       <Pantalla>
         <ThemedText themeColor="textSecondary">Cargando rutina…</ThemedText>
@@ -56,21 +63,39 @@ export default function SesionScreen() {
 function Sesion() {
   const theme = useTheme();
   const { rutinaId } = useLocalSearchParams<{ rutinaId: string }>();
+  const { completarRutina, rutinasCompletadas } = useProgreso();
   // Busca entre las rutinas del PDF y las creadas por el usuario.
-  const rutina = useRutinasUsuario().buscarRutina(rutinaId);
+  const original = useRutinasUsuario().buscarRutina(rutinaId);
+  // El castigo se decide al abrir la sesión y ya no cambia mientras dura.
+  const [castigada] = useState(() => {
+    const hoy = new Date();
+    return (
+      original?.dia === diaDeLaSemana(hoy) &&
+      hayCastigo(
+        rutinasCompletadas.map((r) => r.fecha),
+        RUTINAS,
+        hoy,
+      )
+    );
+  });
+  const rutina = original && castigada ? aplicarCastigo(original) : original;
 
   // estado = situación actual de la sesión · despachar = enviar una acción para cambiarla.
   const [estado, despachar] = useReducer(reducirSesion, rutina?.ejercicios ?? [], crearSesion);
 
   // Identificador de ESTA sesión: evita premiar dos veces el mismo entrenamiento.
   const [sesionId] = useState(() => `${rutinaId}-${Date.now()}`);
-  const { completarRutina } = useProgreso();
+  // XP ganada al terminar (con el desglose de la bonificación).
+  const [premio, setPremio] = useState<Premio | null>(null);
 
   /** Envía la acción y, si con ella se completa la rutina, suma la XP. */
   const enviar = (accion: AccionSesion) => {
     const siguiente = reducirSesion(estado, accion);
     if (!sesionCompletada(estado) && sesionCompletada(siguiente)) {
-      if (rutina) completarRutina(rutina.id, sesionId);
+      if (rutina) {
+        const ganado = completarRutina(rutina.id, sesionId);
+        if (ganado) setPremio(ganado);
+      }
     }
     despachar(accion);
   };
@@ -136,7 +161,7 @@ function Sesion() {
             <ThemedText type="small" themeColor="textSecondary">
               Descanso
             </ThemedText>
-            <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
               {describirDuracion(DESCANSO_SEG)} entre series
             </ThemedText>
           </View>
@@ -147,6 +172,18 @@ function Sesion() {
           grosor={12}
         />
       </Tarjeta>
+
+      {castigada && (
+        <Tarjeta style={{ borderColor: theme.peligro, backgroundColor: theme.peligroSuave }}>
+          <ThemedText type="smallBold" style={{ color: theme.peligro }}>
+            Castigo: repeticiones ×{MULTIPLICADOR_CASTIGO}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Te saltaste tu último día de entrenamiento, así que hoy cada serie lleva el doble de
+            repeticiones. Los ejercicios por tiempo no cambian.
+          </ThemedText>
+        </Tarjeta>
+      )}
 
       {rutina.ejercicios.map((ejercicio, indice) => (
         <EjercicioSesion
@@ -161,18 +198,31 @@ function Sesion() {
           onComenzar={() => enviar({ tipo: 'comenzar', indice })}
           onTerminarSerie={() => enviar({ tipo: 'terminar_serie', ahora: Date.now() })}
           onTerminarDescanso={() => enviar({ tipo: 'terminar_descanso' })}
+          onCancelar={() => enviar({ tipo: 'cancelar' })}
         />
       ))}
 
       {sesionCompletada(estado) && (
         <Tarjeta variante="destacada" style={{ backgroundColor: theme.accentSoft }}>
-          <ThemedText style={[styles.numero, { color: theme.accent }]}>¡Rutina completada!</ThemedText>
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            +{XP_POR_RUTINA} XP
-          </ThemedText>
+          <ThemedText style={[styles.numero, { color: '#FFFFFF' }]}>¡Rutina completada!</ThemedText>
+          {premio && (
+            <View style={styles.premio}>
+              <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
+                +{premio.base} XP por la rutina
+              </ThemedText>
+              {premio.bono > 0 && (
+                <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
+                  +{premio.bono} XP por tu racha de {premio.racha}{' '}
+                  {premio.racha === 1 ? 'día' : 'días'}
+                </ThemedText>
+              )}
+              <ThemedText style={[styles.total, { color: '#FFFFFF' }]}>
+                Total: +{premio.base + premio.bono} XP
+              </ThemedText>
+            </View>
+          )}
           <ThemedText type="small" themeColor="textSecondary">
-            Vuelve al inicio para ver cómo sube tu barra. Por ahora la XP no se guarda: si recargas
-            la app, vuelve a 0.
+            Vuelve al inicio para ver cómo sube tu barra.
           </ThemedText>
           <Boton titulo="Volver al inicio" onPress={() => router.back()} />
         </Tarjeta>
@@ -182,6 +232,14 @@ function Sesion() {
 }
 
 const styles = StyleSheet.create({
+  premio: {
+    gap: 2,
+  },
+  total: {
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: 800,
+  },
   filaResumen: {
     flexDirection: 'row',
     justifyContent: 'space-between',

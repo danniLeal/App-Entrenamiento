@@ -2,11 +2,13 @@
  * Lógica del modo entrenamiento, separada de la pantalla.
  *
  * Usa el patrón "reductor" (reducer) de React: el estado de la sesión solo
- * cambia mediante ACCIONES ("comenzar", "terminar serie", "terminar descanso").
+ * cambia mediante ACCIONES ("comenzar", "terminar serie", "terminar descanso",
+ * "cancelar").
  * Así cada cambio es predecible y no se pueden saltar pasos por error.
  *
  * Fases de cada ejercicio:
  *   pendiente → serie 1 → descanso → serie 2 → descanso → … → última serie → completado
+ *   ("cancelar" devuelve el ejercicio en curso a pendiente y se pierde su avance)
  */
 import type { EjercicioRutina, Objetivo } from '@/types/rutina';
 
@@ -29,7 +31,8 @@ export interface EstadoSesion {
 export type AccionSesion =
   | { tipo: 'comenzar'; indice: number }
   | { tipo: 'terminar_serie'; ahora: number }
-  | { tipo: 'terminar_descanso' };
+  | { tipo: 'terminar_descanso' }
+  | { tipo: 'cancelar' };
 
 /** Cuántas series tiene un ejercicio. Los de tiempo o sin series cuentan como 1. */
 export function totalSeries(objetivo: Objetivo): number {
@@ -94,6 +97,16 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
       return {
         ...estado,
         ejercicios: conEjercicio(estado, estado.activo, { fase: 'serie', serie: actual.serieSiguiente }),
+      };
+    }
+
+    case 'cancelar': {
+      // Cierra el ejercicio en curso: vuelve a pendiente y queda libre para empezar otro.
+      if (estado.activo === null) return estado;
+      return {
+        ...estado,
+        activo: null,
+        ejercicios: conEjercicio(estado, estado.activo, { fase: 'pendiente' }),
       };
     }
   }

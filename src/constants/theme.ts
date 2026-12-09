@@ -3,7 +3,10 @@
  * Todos los componentes toman sus colores de aquí, nunca escriben un color "a mano".
  *
  * Los colores se eligieron para que el texto tenga buen contraste en ambos modos
- * (blanco sobre morado de los botones: ~6:1).
+ * (blanco sobre el azul petróleo de los botones: ~12:1).
+ *
+ * Por ahora la app usa SOLO el modo oscuro (ver context/preferencia-tema.tsx);
+ * los colores claros se conservan por si se vuelve a activar.
  */
 
 import '@/global.css';
@@ -24,14 +27,17 @@ export const Colors = {
     backgroundSelected: '#ECE8F5',
     /** Borde sutil de las tarjetas. */
     border: '#E6E1F0',
-    /** Morado de RankUp para textos, íconos y barras. */
-    accent: '#6D28D9',
-    /** Morado de relleno de botones y chips activos. */
-    accentFill: '#6D28D9',
+    /** Azul petróleo de RankUp para textos, íconos y barras. */
+    accent: '#0B3C49',
+    /** Azul petróleo de relleno de botones y chips activos. */
+    accentFill: '#0B3C49',
     /** Texto que va encima de accentFill. */
     onAccent: '#FFFFFF',
-    /** Morado muy suave para destacar zonas. */
-    accentSoft: '#EFE8FC',
+    /** Azul petróleo muy suave para destacar zonas. */
+    accentSoft: '#E3F1F4',
+    /** Avisos de castigo o error. */
+    peligro: '#B91C1C',
+    peligroSuave: '#FEF2F2',
   },
   dark: {
     text: '#F4F2F8',
@@ -40,11 +46,15 @@ export const Colors = {
     backgroundElement: '#1A1820',
     backgroundSelected: '#2A2733',
     border: '#26232E',
-    /** Más claro que en modo claro para que se lea bien sobre fondo oscuro. */
-    accent: '#B59CFF',
-    accentFill: '#7C3AED',
+    /** Tono claro del azul petróleo: el #0B3C49 no se leería sobre fondo oscuro (1,5:1). */
+    // El más oscuro que sigue a ≥4,5:1 en tarjetas, pastillas y etiquetas.
+    accent: '#3FA0B8',
+    /** Azul petróleo (#0B3C49). */
+    accentFill: '#0B3C49',
     onAccent: '#FFFFFF',
-    accentSoft: '#241C38',
+    accentSoft: '#0B2A33',
+    peligro: '#F87171',
+    peligroSuave: '#2A1416',
   },
 } as const;
 
@@ -81,6 +91,13 @@ export const Fonts = Platform.select({
     mono: 'var(--font-mono)',
   },
 });
+
+/**
+ * Fuente de la app: Poppins. Se carga en el layout raíz con todos sus pesos
+ * bajo este mismo nombre, así que cada texto elige el grosor con `fontWeight`
+ * (400 Regular para el texto normal; 600–900 para títulos y negritas).
+ */
+export const FUENTE = 'Poppins';
 
 export const Spacing = {
   half: 2,

@@ -7,9 +7,11 @@
  * - completado: marca de hecho
  *
  * No decide nada por sí mismo: avisa a la pantalla con onComenzar,
- * onTerminarSerie y onTerminarDescanso, y la pantalla actualiza el estado.
+ * onTerminarSerie, onTerminarDescanso y onCancelar (la ✕ a la derecha del
+ * nombre mientras el ejercicio está en curso), y la pantalla actualiza el estado.
  */
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, Keyframe, LinearTransition } from 'react-native-reanimated';
 
 import { Boton } from '@/components/ui/boton';
 import { Icono } from '@/components/ui/icono';
@@ -22,6 +24,16 @@ import { describirObjetivo, describirSerie } from '@/utils/rutina';
 import type { EstadoEjercicio } from '@/utils/sesion';
 
 import { TemporizadorDescanso } from './temporizador-descanso';
+
+// Animación al cerrar (✕) o terminar el ejercicio: el recuadro se desvanece
+// y se encoge un poco. Reanimated la omite si el teléfono pide reducir movimiento.
+const SALIDA_RECUADRO = new Keyframe({
+  0: { opacity: 1, transform: [{ scale: 1 }] },
+  100: { opacity: 0, transform: [{ scale: 0.92 }] },
+}).duration(220);
+const ENTRADA = FadeIn.duration(220);
+/** La tarjeta cambia de alto con suavidad y las de abajo se acomodan. */
+const TRANSICION = LinearTransition.duration(250);
 
 type EjercicioSesionProps = {
   numero: number;
@@ -36,6 +48,8 @@ type EjercicioSesionProps = {
   onComenzar: () => void;
   onTerminarSerie: () => void;
   onTerminarDescanso: () => void;
+  /** Cierra el ejercicio en curso: vuelve a "Comenzar" y se pierde su avance. */
+  onCancelar: () => void;
 };
 
 export function EjercicioSesion({
@@ -49,12 +63,29 @@ export function EjercicioSesion({
   onComenzar,
   onTerminarSerie,
   onTerminarDescanso,
+  onCancelar,
 }: EjercicioSesionProps) {
   const theme = useTheme();
   const enCurso = estado.fase === 'serie' || estado.fase === 'descanso';
   const completado = estado.fase === 'completado';
   const resumen = describirObjetivo(ejercicio.objetivo);
   const porSerie = describirSerie(ejercicio.objetivo);
+
+  // ✕ a la derecha del nombre, solo mientras el ejercicio está en curso.
+  const botonCerrar = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Cerrar ejercicio"
+      hitSlop={10}
+      onPress={onCancelar}
+      style={({ pressed }) => [
+        styles.cerrar,
+        { backgroundColor: theme.backgroundElement },
+        pressed && styles.presionado,
+      ]}>
+      <Icono nombre="cerrar" color={theme.text} tamano={16} />
+    </Pressable>
+  );
 
   return (
     <Tarjeta variante={enCurso ? 'destacada' : 'normal'} style={completado && styles.completado}>
@@ -64,15 +95,16 @@ export function EjercicioSesion({
           style={[
             styles.circulo,
             enCurso || completado
-              ? { backgroundColor: theme.accentFill, borderColor: theme.accentFill }
+              ? {
+                  backgroundColor: theme.accentFill,
+                  borderColor: theme.accentFill,
+                }
               : { borderColor: theme.accent },
           ]}>
           {completado ? (
             <Icono nombre="check" color={theme.onAccent} tamano={18} />
           ) : (
-            <ThemedText
-              type="smallBold"
-              style={{ color: enCurso ? theme.onAccent : theme.accent }}>
+            <ThemedText type="smallBold" style={{ color: enCurso ? theme.onAccent : theme.accent }}>
               {numero}
             </ThemedText>
           )}
@@ -90,51 +122,65 @@ export function EjercicioSesion({
             </ThemedText>
           )}
         </View>
+        {enCurso && (
+          <Animated.View entering={ENTRADA} exiting={FadeOut.duration(180)}>
+            {botonCerrar}
+          </Animated.View>
+        )}
       </View>
 
       {/* Parte que cambia según la fase */}
       {estado.fase === 'pendiente' && (
-        <Boton
-          titulo="Comenzar"
-          icono="play"
-          variante="secundario"
-          deshabilitado={bloqueado}
-          onPress={onComenzar}
-        />
-      )}
-
-      {estado.fase === 'serie' && (
-        <View style={[styles.fase, { backgroundColor: theme.accentSoft }]}>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.centrado}>
-            Serie {estado.serie} de {totalSeries}
-          </ThemedText>
-          <ThemedText style={[styles.objetivoSerie, { color: theme.accent }]}>
-            {porSerie ?? 'A tu ritmo'}
-          </ThemedText>
+        <Animated.View entering={ENTRADA} layout={TRANSICION}>
           <Boton
-            titulo={estado.serie < totalSeries ? 'Descanso' : 'Terminar ejercicio'}
-            icono={estado.serie < totalSeries ? 'reloj' : 'check'}
-            onPress={onTerminarSerie}
+            titulo="Comenzar"
+            icono="play"
+            deshabilitado={bloqueado}
+            onPress={onComenzar}
           />
-        </View>
+        </Animated.View>
       )}
 
-      {estado.fase === 'descanso' && (
-        <View style={[styles.fase, { backgroundColor: theme.accentSoft }]}>
-          <TemporizadorDescanso
-            restante={descansoRestante}
-            duracion={descansoDuracion}
-            serieSiguiente={estado.serieSiguiente}
-            totalSeries={totalSeries}
-            onTerminar={onTerminarDescanso}
-          />
-        </View>
+      {/* Un solo bloque animado para serie y descanso: así la animación de salida
+          solo se ve al cerrar o terminar el ejercicio, no al pasar al descanso. */}
+      {enCurso && (
+        <Animated.View entering={ENTRADA} exiting={SALIDA_RECUADRO} layout={TRANSICION}>
+          {estado.fase === 'serie' && (
+            <View style={[styles.fase, { backgroundColor: theme.backgroundSelected }]}>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.centrado}>
+                Serie {estado.serie} de {totalSeries}
+              </ThemedText>
+              <ThemedText style={[styles.objetivoSerie, { color: '#FFFFFF' }]}>
+                {porSerie ?? 'A tu ritmo'}
+              </ThemedText>
+              <Boton
+                titulo={estado.serie < totalSeries ? 'Descanso' : 'Terminar ejercicio'}
+                icono={estado.serie < totalSeries ? 'reloj' : 'check'}
+                onPress={onTerminarSerie}
+              />
+            </View>
+          )}
+
+          {estado.fase === 'descanso' && (
+            <View style={[styles.fase, { backgroundColor: theme.backgroundSelected }]}>
+              <TemporizadorDescanso
+                restante={descansoRestante}
+                duracion={descansoDuracion}
+                serieSiguiente={estado.serieSiguiente}
+                totalSeries={totalSeries}
+                onTerminar={onTerminarDescanso}
+              />
+            </View>
+          )}
+        </Animated.View>
       )}
 
       {completado && (
-        <ThemedText type="smallBold" style={{ color: theme.accent }}>
-          Completado
-        </ThemedText>
+        <Animated.View entering={ENTRADA}>
+          <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            Completado
+          </ThemedText>
+        </Animated.View>
       )}
     </Tarjeta>
   );
@@ -172,6 +218,16 @@ const styles = StyleSheet.create({
   },
   centrado: {
     textAlign: 'center',
+  },
+  cerrar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  presionado: {
+    opacity: 0.6,
   },
   objetivoSerie: {
     textAlign: 'center',

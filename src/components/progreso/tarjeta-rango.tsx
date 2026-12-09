@@ -10,10 +10,11 @@
  *   Faltan 500 XP. Completa rutinas para sumar XP.
  *
  * La insignia grande va entre dos pesas (como una mancuerna) y arriba a la
- * izquierda hay una franja corta del color del rango.
+ * izquierda hay una franja corta del color del rango, centrada sobre la insignia.
  * Tocar la insignia grande abre la pantalla Rangos (todos los rangos).
- * Los textos de XP y la barra usan el color del rango actual, y el fondo
- * lleva un degradado suave de ese color (de la esquina de arriba hacia abajo).
+ * Los textos de XP, la barra y la franja usan el color del rango actual.
+ * El fondo y el borde NO cambian con el rango: son los de todas las tarjetas,
+ * para que Inicio mantenga su estética.
  *
  * Recibe la XP y calcula todo con utils/rangos.ts; no sabe de dónde sale esa XP.
  *
@@ -26,7 +27,6 @@
  * `pausado` congela la animación mientras la pantalla no se ve; al volver
  * a estar a la vista, cuenta desde el valor anterior hasta el nuevo.
  */
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -48,6 +48,20 @@ type TarjetaRangoProps = {
   pausado?: boolean;
 };
 
+/** Tamaño de la insignia grande. */
+const TAMANO_INSIGNIA = 96;
+/** Medidas de cada pesa (disco chico, separación, disco grande, separación, barra). */
+const DISCO_CHICO = 5;
+const DISCO_GRANDE = 8;
+const BARRA_PESA = 4;
+const SEPARACION_PESA = 2;
+const ANCHO_PESA = DISCO_CHICO + SEPARACION_PESA + DISCO_GRANDE + SEPARACION_PESA + BARRA_PESA;
+/** Relleno interior de la Tarjeta (ver components/ui/tarjeta.tsx). */
+const RELLENO_TARJETA = Spacing.three + Spacing.one;
+const ANCHO_FRANJA = TAMANO_INSIGNIA;
+/** La franja va centrada sobre la mancuerna (insignia + pesas). */
+const IZQUIERDA_FRANJA = RELLENO_TARJETA + ANCHO_PESA + (TAMANO_INSIGNIA - ANCHO_FRANJA) / 2;
+
 /** Espera a que termine la transición entre pantallas antes de contar. */
 const RETRASO_ANIMACION_MS = 400;
 
@@ -65,14 +79,7 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   const color = colorRango(actual.id, esquema);
 
   return (
-    <Tarjeta style={[styles.tarjeta, { borderColor: `${color}55` }]}>
-      {/* Fondo: el color del rango, de suave (22 = 13 %) a transparente (00). */}
-      <LinearGradient
-        colors={[`${color}22`, `${color}00`]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
-        style={[StyleSheet.absoluteFill, styles.sinToques]}
-      />
+    <Tarjeta style={styles.tarjeta}>
       {/* Franja de color arriba a la izquierda */}
       <View style={[styles.franja, { backgroundColor: color }]} />
 
@@ -85,7 +92,7 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
           style={({ pressed }) => [styles.insignia, pressed && styles.presionado]}>
           <View style={styles.mancuerna}>
             <Pesa color={color} lado="izquierda" />
-            <InsigniaRango rango={actual.id} tamano={96} />
+            <InsigniaRango rango={actual.id} tamano={TAMANO_INSIGNIA} />
             <Pesa color={color} lado="derecha" />
           </View>
           <ThemedText type="smallBold" style={[styles.verRangos, { color }]}>
@@ -173,10 +180,6 @@ const styles = StyleSheet.create({
   tarjeta: {
     overflow: 'hidden',
   },
-  // El degradado es decorativo: los toques pasan a través de él.
-  sinToques: {
-    pointerEvents: 'none',
-  },
   cabecera: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -185,8 +188,8 @@ const styles = StyleSheet.create({
   franja: {
     position: 'absolute',
     top: 0,
-    left: Spacing.four,
-    width: 96,
+    left: IZQUIERDA_FRANJA,
+    width: ANCHO_FRANJA,
     height: 3,
     borderBottomLeftRadius: 3,
     borderBottomRightRadius: 3,
@@ -201,20 +204,20 @@ const styles = StyleSheet.create({
   pesa: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: SEPARACION_PESA,
   },
   discoChico: {
-    width: 5,
+    width: DISCO_CHICO,
     height: 20,
     borderRadius: 2,
   },
   discoGrande: {
-    width: 8,
+    width: DISCO_GRANDE,
     height: 34,
     borderRadius: 3,
   },
   barraPesa: {
-    width: 4,
+    width: BARRA_PESA,
     height: 5,
   },
   verRangos: {

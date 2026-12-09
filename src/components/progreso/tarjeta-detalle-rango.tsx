@@ -13,7 +13,7 @@
  *
  * Diseño especial para los dos últimos rangos (RANGOS_ESPECIALES):
  * - A, Élite: fondo fucsia suave, borde fucsia grueso y brillo fucsia.
- * - S, Leyenda: tarjeta oscura con borde y brillo dorados, en los dos modos.
+ * - S, Leyenda: tarjeta carmesí muy oscuro con borde y brillo carmesí, en los dos modos.
  * Bloqueados, NINGÚN rango muestra su color (se descubre al alcanzarlo).
  * Élite y Leyenda bloqueados se distinguen solo por un borde punteado y
  * su etiqueta en gris ("Rango élite", "Rango máximo").
@@ -33,11 +33,14 @@ import { InsigniaRango } from './insignia-rango';
 
 /** Colores fijos de la tarjeta Leyenda (iguales en modo claro y oscuro). */
 const LEYENDA = {
-  fondo: '#1B0B3A',
-  dorado: '#F5C542',
-  texto: '#F4F0FF',
-  textoSuave: '#C9BEEA',
-  brillo: '0 0 22px rgba(245, 197, 66, 0.45)',
+  fondo: '#1E0509',
+  /** Carmesí: borde, brillo y fondo de la etiqueta. */
+  acento: '#DC143C',
+  /** Carmesí más vivo para el título (el puro no se lee bien como texto). */
+  titulo: '#FF2E44',
+  texto: '#FFFFFF',
+  textoSuave: '#C9BFC2',
+  brillo: '0 0 22px rgba(220, 20, 60, 0.5)',
 } as const;
 
 /** Fondo suave de la tarjeta Élite (fucsia), según el modo de color. */
@@ -74,7 +77,7 @@ export function TarjetaDetalleRango({ rango, xp }: TarjetaDetalleRangoProps) {
   const bloqueado = estado === 'bloqueado';
   const esElite = rango.id === 'A';
   const esLeyenda = rango.id === 'S';
-  // El diseño oscuro y dorado de Leyenda solo aparece al alcanzarla.
+  // El diseño oscuro y carmesí de Leyenda solo aparece al alcanzarla.
   const leyendaVisible = esLeyenda && !bloqueado;
 
   const maxima = xpMaximaDe(rango);
@@ -82,7 +85,7 @@ export function TarjetaDetalleRango({ rango, xp }: TarjetaDetalleRangoProps) {
     maxima === null ? `${miles(rango.xpMinima)}+ XP` : `${miles(rango.xpMinima)} – ${miles(maxima)} XP`;
 
   // Colores según el diseño de la tarjeta.
-  const colorTitulo = leyendaVisible ? LEYENDA.dorado : bloqueado ? theme.textSecondary : color;
+  const colorTitulo = leyendaVisible ? LEYENDA.titulo : bloqueado ? theme.textSecondary : color;
   const colorTexto = leyendaVisible ? LEYENDA.texto : theme.text;
   const colorSuave = leyendaVisible ? LEYENDA.textoSuave : theme.textSecondary;
 
@@ -110,7 +113,7 @@ export function TarjetaDetalleRango({ rango, xp }: TarjetaDetalleRangoProps) {
   } else if (esLeyenda) {
     estiloTarjeta = {
       backgroundColor: LEYENDA.fondo,
-      borderColor: LEYENDA.dorado,
+      borderColor: LEYENDA.acento,
       borderWidth: 2.5,
       boxShadow: LEYENDA.brillo,
     };
@@ -123,16 +126,16 @@ export function TarjetaDetalleRango({ rango, xp }: TarjetaDetalleRangoProps) {
   else if (esLeyenda) etiqueta = { texto: 'Rango máximo', icono: 'corona' };
   else if (esElite) etiqueta = { texto: 'Rango élite', icono: 'estrella' };
 
-  // Etiqueta con el color del rango (texto blanco; en Leyenda, dorada con texto
-  // oscuro). Si está bloqueado, en gris.
+  // Etiqueta con el color del rango (texto blanco; en Leyenda, carmesí
+  // con texto blanco). Si está bloqueado, en gris.
   let fondoEtiqueta: string = relleno;
   let textoEtiqueta = '#FFFFFF';
   if (bloqueado) {
     fondoEtiqueta = theme.backgroundSelected;
     textoEtiqueta = theme.textSecondary;
   } else if (esLeyenda) {
-    fondoEtiqueta = LEYENDA.dorado;
-    textoEtiqueta = LEYENDA.fondo;
+    fondoEtiqueta = LEYENDA.acento;
+    textoEtiqueta = '#FFFFFF';
   }
 
   return (

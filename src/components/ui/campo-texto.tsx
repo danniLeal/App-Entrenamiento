@@ -4,7 +4,7 @@
  */
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { FUENTE, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icono, type NombreIcono } from './icono';
@@ -25,7 +25,7 @@ export function CampoTexto({ icono, style, ...resto }: CampoTextoProps) {
       {icono && <Icono nombre={icono} color={theme.textSecondary} tamano={18} />}
       <TextInput
         placeholderTextColor={theme.textSecondary}
-        style={[styles.entrada, { color: theme.text }, style]}
+        style={[styles.entrada, { color: theme.text, fontFamily: FUENTE }, style]}
         {...resto}
       />
     </View>

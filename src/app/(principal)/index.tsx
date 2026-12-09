@@ -2,10 +2,11 @@
  * INICIO (ruta "/"): primera pantalla de la app.
  *
  * De arriba abajo:
- * 1. Encabezado: botón ☰ (menú lateral), logo, racha de días entrenados (⚡)
- *    y botón de modo claro/oscuro.
+ * 1. Encabezado: botón ☰ (menú lateral), logo y racha de días entrenados (⚡).
  * 2. Tarjeta del rango: insignia, nombre, XP y progreso al siguiente rango.
- * 3. Rutina de hoy (vista previa) con el botón "Comenzar rutina".
+ * 3. Rutina de hoy (vista previa) con el botón "Comenzar rutina" y la XP que
+ *    dará (con la bonificación por racha). Si te saltaste tu último día de
+ *    entrenamiento, se ve con el castigo aplicado (repeticiones ×2) y un aviso.
  *    Cuando ya se completó, sigue visible con el mensaje "Rutina completada"
  *    y debajo aparece una tarjeta pequeña con la PRÓXIMA rutina, bloqueada
  *    hasta que llegue su día.
@@ -27,33 +28,41 @@ import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
 import { NOMBRE_DIA_CORTO } from '@/constants/dias';
 import { Radius, Spacing } from '@/constants/theme';
-import { XP_POR_RUTINA } from '@/constants/xp';
-import { usePreferenciaTema } from '@/context/preferencia-tema';
+import { MULTIPLICADOR_CASTIGO, XP_POR_RUTINA } from '@/constants/xp';
 import { useProgreso } from '@/context/progreso';
 import { RUTINAS } from '@/data/rutina-basica';
 import { useTheme } from '@/hooks/use-theme';
-import { calcularRacha } from '@/utils/racha';
-import { diaDeLaSemana, proximaRutina, rutinaDelDia } from '@/utils/rutina';
+import { aplicarCastigo, bonoRacha, calcularRacha, hayCastigo } from '@/utils/racha';
+import { diaDeLaSemana, fechaLocal, proximaRutina, rutinaDelDia } from '@/utils/rutina';
 
 export default function InicioScreen() {
   const navigation = useNavigation();
-  const { esquema, cambiarPreferencia } = usePreferenciaTema();
   const theme = useTheme();
-  const { xp, cargando, rutinaCompletadaEl, rutinasCompletadas } = useProgreso();
+  const { xp, cargando, rutinaCompletadaEl, rutinasCompletadas, xpGanadaEl } = useProgreso();
   // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
   const enPantalla = useIsFocused();
 
   const fecha = new Date();
   const hoy = diaDeLaSemana(fecha);
-  const rutinaHoy = rutinaDelDia(RUTINAS, hoy);
-  const hoyCompletada = rutinaHoy !== undefined && rutinaCompletadaEl(rutinaHoy.id, fecha);
+  const rutinaPlan = rutinaDelDia(RUTINAS, hoy);
+  const hoyCompletada = rutinaPlan !== undefined && rutinaCompletadaEl(rutinaPlan.id, fecha);
   // Solo hace falta buscar la próxima cuando la de hoy ya está hecha.
   const proxima = hoyCompletada ? proximaRutina(RUTINAS, fecha) : undefined;
-  const racha = calcularRacha(
-    rutinasCompletadas.map((r) => r.fecha),
-    RUTINAS,
-    fecha,
-  );
+  const fechasCompletadas = rutinasCompletadas.map((r) => r.fecha);
+  const racha = calcularRacha(fechasCompletadas, RUTINAS, fecha);
+
+  // Castigo: solo mientras la rutina de hoy está pendiente (y ya se leyó el progreso).
+  const castigo =
+    !cargando && rutinaPlan !== undefined && !hoyCompletada && hayCastigo(fechasCompletadas, RUTINAS, fecha);
+  const rutinaHoy = rutinaPlan && castigo ? aplicarCastigo(rutinaPlan) : rutinaPlan;
+
+  // XP que dará completarla: la base más el bono de la racha que tendrías al terminar
+  // (sin bono si hoy ya completaste otra rutina).
+  const yaEntrenoHoy = fechasCompletadas.includes(fechaLocal(fecha));
+  const bonoHoy = yaEntrenoHoy
+    ? 0
+    : bonoRacha(calcularRacha([...fechasCompletadas, fechaLocal(fecha)], RUTINAS, fecha));
+  const xpGanadaHoy = rutinaPlan ? xpGanadaEl(rutinaPlan.id, fecha) : null;
 
   return (
     <Pantalla sinEncabezado>
@@ -85,38 +94,57 @@ export default function InicioScreen() {
             {racha} {racha === 1 ? 'día' : 'días'}
           </ThemedText>
         </View>
-        <BotonIcono
-          icono={esquema === 'dark' ? 'sol' : 'luna'}
-          etiqueta={esquema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          onPress={() => cambiarPreferencia(esquema === 'dark' ? 'claro' : 'oscuro')}
-        />
       </View>
 
       {/* 2. Rango: insignia, XP y progreso */}
       {/* La "key" vuelve a crear la tarjeta al terminar de leer la XP guardada:
           así aparece directamente con su valor, sin animar desde 0 ni mostrar "+XP". */}
-      <TarjetaRango key={cargando ? 'cargando' : 'lista'} xp={xp} pausado={!enPantalla} />
+      <TarjetaRango
+        key={cargando ? 'cargando' : 'lista'}
+        xp={xp}
+        pausado={!enPantalla}
+      />
 
       {/* 3. Rutina de hoy. Si ya se completó, en lugar del botón sale el mensaje. */}
       {rutinaHoy ? (
         <VistaPreviaRutina rutina={rutinaHoy} fecha={fecha}>
           {hoyCompletada ? (
             <View style={[styles.completada, { backgroundColor: theme.accentSoft }]}>
-              <Icono nombre="check" color={theme.accent} tamano={20} />
-              <ThemedText type="smallBold" style={{ color: theme.accent }}>
-                Rutina completada · +{XP_POR_RUTINA} XP
+              <Icono nombre="check" color={theme.textSecondary} tamano={20} />
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                Rutina completada · +{xpGanadaHoy ?? XP_POR_RUTINA} XP
               </ThemedText>
             </View>
           ) : (
-            <Boton
-              titulo="Comenzar rutina"
-              icono="play"
-              inclinado
-              deshabilitado={rutinaHoy.ejercicios.length === 0}
-              onPress={() =>
-                router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutinaHoy.id } })
-              }
-            />
+            <>
+              {castigo && (
+                <View
+                  style={[
+                    styles.aviso,
+                    { borderColor: theme.peligro, backgroundColor: theme.peligroSuave },
+                  ]}>
+                  <ThemedText type="smallBold" style={{ color: theme.peligro }}>
+                    Castigo: repeticiones ×{MULTIPLICADOR_CASTIGO}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Te saltaste tu último día de entrenamiento.
+                  </ThemedText>
+                </View>
+              )}
+              <ThemedText type="small" themeColor="textSecondary" style={styles.recompensa}>
+                Recompensa: +{XP_POR_RUTINA} XP
+                {bonoHoy > 0 ? ` + ${bonoHoy} XP por tu racha` : ''}
+              </ThemedText>
+              <Boton
+                titulo="Comenzar rutina"
+                icono="play"
+                inclinado
+                deshabilitado={rutinaHoy.ejercicios.length === 0}
+                onPress={() =>
+                  router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutinaHoy.id } })
+                }
+              />
+            </>
           )}
         </VistaPreviaRutina>
       ) : (
@@ -153,6 +181,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    // Más aire entre el botón ☰ y el logo (en total 16 px).
+    marginLeft: Spacing.two,
   },
   marca: {
     flexDirection: 'row',
@@ -187,6 +217,15 @@ const styles = StyleSheet.create({
     minHeight: 54,
     borderRadius: Radius.boton,
     paddingHorizontal: Spacing.three,
+  },
+  aviso: {
+    borderWidth: 1.5,
+    borderRadius: Radius.boton,
+    padding: Spacing.three,
+    gap: 2,
+  },
+  recompensa: {
+    textAlign: 'center',
   },
   descanso: {
     flexDirection: 'row',

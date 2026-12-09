@@ -9,7 +9,6 @@ import { BarraProgreso } from '@/components/ui/barra-progreso';
 import { Boton } from '@/components/ui/boton';
 import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { formatearMinutos } from '@/utils/rutina';
 
 type TemporizadorDescansoProps = {
@@ -29,7 +28,6 @@ export function TemporizadorDescanso({
   totalSeries,
   onTerminar,
 }: TemporizadorDescansoProps) {
-  const theme = useTheme();
   const terminado = restante <= 0;
   const fraccion = duracion > 0 ? restante / duracion : 0;
 
@@ -44,7 +42,7 @@ export function TemporizadorDescanso({
         type="title"
         accessibilityRole="timer"
         accessibilityLabel={`Quedan ${restante} segundos de descanso`}
-        style={[styles.reloj, { color: theme.accent }]}>
+        style={[styles.reloj, { color: '#FFFFFF' }]}>
         {formatearMinutos(restante)}
       </ThemedText>
 

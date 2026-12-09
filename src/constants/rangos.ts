@@ -19,12 +19,13 @@ export const RANGOS: readonly Rango[] = [
  * Aspecto de cada rango. Cada uno tiene su color, en una escala que va de
  * tonos fríos a cálidos alrededor del morado de la app:
  *
- *   E pizarra · D turquesa · C azul · B violeta (el morado de RankUp) · A fucsia · S dorado
+ *   E pizarra · D turquesa · C azul · B violeta · A fucsia · S carmesí
  *
  * - nombre: título que acompaña a la letra.
  * - relleno: color medio del rango (rombo de la insignia y cabecera de Rangos).
  * - brillo / profundo: tono más claro y más oscuro, para los degradados.
- * - letra: color de la letra dentro del rombo (dorada solo en S).
+ * - letra: color de acento. En S (carmesí) colorea anillos, destellos, bordes y la
+ *   mitad de abajo de la letra.
  * - texto: color del rango para textos, barras y anillos. Hay uno para modo
  *   claro (más oscuro) y otro para modo oscuro (más claro), para que siempre se lea.
  * - lema: frase corta que describe el rango (pantalla Rangos).
@@ -91,11 +92,12 @@ export const INSIGNIA_RANGO: Record<
   },
   S: {
     nombre: 'Leyenda',
-    relleno: '#2E1065',
-    brillo: '#4C1D95',
-    profundo: '#1A0B3D',
-    letra: '#F5C542',
-    texto: { claro: '#A16207', oscuro: '#F5C542' },
+    relleno: '#A50E2D',
+    brillo: '#DC143C', // carmesí
+    profundo: '#5C0817',
+    letra: '#DC143C',
+    // Para texto, un carmesí más vivo: el puro (#DC143C) no llega a 4,5:1 sobre fondo oscuro.
+    texto: { claro: '#A50E2D', oscuro: '#FF2E44' },
     lema: 'El rango más alto de RankUp.',
   },
 };
@@ -108,6 +110,6 @@ export function colorRango(rango: RangoId, esquema: 'light' | 'dark'): string {
 
 /**
  * Rangos con diseño especial en la pantalla Rangos: A (Élite) con brillo
- * fucsia y S (Leyenda) con tarjeta oscura y dorada.
+ * fucsia y S (Leyenda) con tarjeta oscura y roja.
  */
 export const RANGOS_ESPECIALES: readonly RangoId[] = ['A', 'S'];

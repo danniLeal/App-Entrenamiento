@@ -1,39 +1,58 @@
 /**
- * Insignia de rango: la letra dentro de un emblema en forma de rombo,
- * dibujado por capas (de atrás hacia delante):
+ * Insignia de rango: la letra dentro de un emblema cuya FORMA cambia con el
+ * rango (ver utils/formas-rango.ts), cada vez más elaborada:
  *
- *        ✦              ← destellos (solo A y S)
- *       ◇ ◇             ← anillo extra (desde el rango C)
- *      ◇ ◆E◆ ◇          ← anillo + rombo con DEGRADADO y brillo alrededor
- *       ◇ ◇
- *        ✦
+ *   E rombo (la forma original) · D hexágono · C escudo · B estrella de 6 · A estrella · S sol
  *
- * - El rombo tiene un degradado del tono claro al profundo del rango y un
- *   reflejo de luz en la punta de arriba, para que parezca una gema.
- * - Cuanto más alto el rango, más adornos: anillo extra desde C y
- *   destellos en A y S (dorados en S).
- * - Bloqueado: todo en gris, plano y con candado; no revela su color.
- * - Los adornos solo se dibujan si la insignia mide 56 px o más (en tamaños
- *   pequeños no se distinguirían).
+ * Capas, de atrás hacia delante (todas repiten la forma del rango):
+ * 1. Anillo extra fino (desde C) y anillo principal del color del rango.
+ * 2. Halo: un trazo ancho y transparente que da brillo alrededor.
+ * 3. GEMA TALLADA: degradado del tono claro al profundo, cuatro facetas
+ *    (mitad izquierda más clara, mitad de abajo más oscura, con el mismo corte
+ *    nítido que la letra), reflejo arriba, bisel interior fino y borde en el
+ *    tono claro del rango (el de la mitad de abajo de la letra).
+ * 4. Destellos en las esquinas (A y S; carmesí en S).
+ * 5. Letra con estilo de videojuego (letra-rango.tsx).
  *
- * Se dibuja con Views girados 45° y expo-linear-gradient, sin imágenes, así
- * que escala a cualquier tamaño. Colores: constants/rangos.ts.
+ * - Bloqueado: la silueta en gris, con candado; no revela su color.
+ * - Anillo extra y destellos solo si la insignia mide 56 px o más.
+ *
+ * Se dibuja con react-native-svg en un lienzo de 100 × 100 que se escala a
+ * `tamano`, así que se ve nítida a cualquier tamaño. Colores: constants/rangos.ts.
  *
  * También exporta MarcasNivel: una fila de rombos pequeños que indica en
  * qué escalón de los 6 rangos está el usuario.
  */
-import { LinearGradient } from 'expo-linear-gradient';
+import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { ClipPath, Defs, G, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 
 import { Icono } from '@/components/ui/icono';
-import { ThemedText } from '@/components/ui/themed-text';
 import { colorRango, INSIGNIA_RANGO, RANGOS } from '@/constants/rangos';
 import { usePreferenciaTema } from '@/context/preferencia-tema';
 import { useTheme } from '@/hooks/use-theme';
 import type { RangoId } from '@/types/progreso';
+import { puntosForma } from '@/utils/formas-rango';
+
+import { LetraRango } from './letra-rango';
 
 /** Tamaño mínimo para dibujar anillo extra y destellos. */
 const TAMANO_ADORNOS = 56;
+
+/** Medidas dentro del lienzo de 100 × 100 (centro en 50, 50). */
+const C = 50;
+const RADIO_GEMA = 33;
+const RADIO_HALO = 37;
+const RADIO_ANILLO = 41;
+const RADIO_EXTRA = 47;
+
+/** Esquinas donde van los destellos de A y S. */
+const DESTELLOS = [
+  [13, 13],
+  [87, 13],
+  [13, 87],
+  [87, 87],
+] as const;
 
 type InsigniaRangoProps = {
   rango: RangoId;
@@ -53,6 +72,8 @@ export function InsigniaRango({
 }: InsigniaRangoProps) {
   const theme = useTheme();
   const { esquema } = usePreferenciaTema();
+  // Ids únicos para el degradado y el recorte (puede haber varias insignias a la vez).
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const estilo = INSIGNIA_RANGO[rango];
   const nivel = RANGOS.findIndex((r) => r.id === rango);
   const esS = rango === 'S';
@@ -60,18 +81,16 @@ export function InsigniaRango({
   const anilloExtra = conAdornos && nivel >= 2; // C, B, A, S
   const destellos = conAdornos && nivel >= 4; // A, S
 
-  // Color de anillos y destellos: el del rango (dorado en S); gris si está bloqueado.
+  // Color de anillos, halo y destellos: el del rango (carmesí en S); gris si está bloqueado.
   const colorRangoActual = esS ? estilo.letra : colorRango(rango, sobreOscuro ? 'dark' : esquema);
   const colorAnillo = bloqueado ? theme.textSecondary : colorRangoActual;
-  const colorLetra = bloqueado ? theme.textSecondary : estilo.letra;
+  // Borde de la gema: el mismo tono claro que la mitad de abajo de la letra.
+  const colorBorde = bloqueado ? theme.border : esS ? estilo.letra : estilo.texto.oscuro;
 
-  // Un cuadrado de lado L girado 45° ocupa L·√2 de ancho: los tamaños están
-  // pensados para que todo quepa dentro de `tamano`.
-  const ladoExtra = tamano * 0.7;
-  const ladoAnillo = tamano * (anilloExtra ? 0.6 : 0.68);
-  const ladoRombo = tamano * (anilloExtra ? 0.46 : 0.52);
-  const radio = (lado: number) => lado * 0.16;
-  const ladoDestello = tamano * 0.09;
+  const forma = (radio: number) => puntosForma(rango, C, C, radio);
+  const gema = forma(RADIO_GEMA);
+  const degradado = `degradado-${id}`;
+  const recorte = `recorte-${id}`;
 
   return (
     <View
@@ -79,105 +98,112 @@ export function InsigniaRango({
       accessibilityRole="image"
       accessibilityLabel={`Rango ${rango}, ${estilo.nombre}${bloqueado ? ', bloqueado' : ''}`}
       style={[styles.contenedor, { width: tamano, height: tamano }]}>
-      {/* Anillo extra, fino y suave (desde el rango C) */}
-      {anilloExtra && (
-        <View
-          style={[
-            styles.rombo,
-            {
-              width: ladoExtra,
-              height: ladoExtra,
-              borderRadius: radio(ladoExtra),
-              borderWidth: Math.max(1, tamano * 0.018),
-              borderColor: colorAnillo,
-              opacity: 0.35,
-            },
-          ]}
-        />
-      )}
+      <Svg width={tamano} height={tamano} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
+        <Defs>
+          {/* Diagonal: de la esquina de arriba a la izquierda a la de abajo a la derecha. */}
+          <LinearGradient id={degradado} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={bloqueado ? theme.backgroundSelected : estilo.brillo} />
+            <Stop offset="0.5" stopColor={bloqueado ? theme.backgroundSelected : estilo.relleno} />
+            <Stop offset="1" stopColor={bloqueado ? theme.backgroundElement : estilo.profundo} />
+          </LinearGradient>
+          <ClipPath id={recorte}>
+            <Polygon points={gema} />
+          </ClipPath>
+        </Defs>
 
-      {/* Anillo principal */}
-      <View
-        style={[
-          styles.rombo,
-          {
-            width: ladoAnillo,
-            height: ladoAnillo,
-            borderRadius: radio(ladoAnillo),
-            borderWidth: Math.max(2, tamano * 0.035),
-            borderColor: colorAnillo,
-            opacity: bloqueado ? 0.5 : esS ? 1 : 0.75,
-          },
-        ]}
-      />
-
-      {/* Rombo: degradado + reflejo. overflow hidden recorta ambos a su forma. */}
-      <View
-        style={[
-          styles.rombo,
-          styles.gema,
-          {
-            width: ladoRombo,
-            height: ladoRombo,
-            borderRadius: radio(ladoRombo),
-            borderWidth: Math.max(1.5, tamano * 0.025),
-            borderColor: bloqueado
-              ? theme.border
-              : esS
-                ? estilo.letra
-                : 'rgba(255,255,255,0.35)',
-            backgroundColor: bloqueado ? theme.backgroundSelected : estilo.relleno,
-            // Brillo alrededor, del color del rango.
-            boxShadow: bloqueado ? undefined : `0 0 ${Math.round(tamano * 0.2)}px ${colorRangoActual}80`,
-          },
-        ]}>
-        {!bloqueado && (
-          <>
-            {/* En el cuadrado girado, la esquina (0,0) es la punta de arriba del rombo. */}
-            <LinearGradient
-              colors={[estilo.brillo, estilo.relleno, estilo.profundo]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            {/* Reflejo de luz en la punta de arriba */}
-            <View style={[styles.reflejo, { borderBottomRightRadius: ladoRombo * 0.5 }]} />
-          </>
-        )}
-      </View>
-
-      {/* Destellos en las cuatro puntas (A y S) */}
-      {destellos &&
-        (['arriba', 'abajo', 'izquierda', 'derecha'] as const).map((lado) => (
-          <View
-            key={lado}
-            style={[
-              styles.destello,
-              {
-                width: ladoDestello,
-                height: ladoDestello,
-                backgroundColor: colorRangoActual,
-                ...(lado === 'arriba' && { top: 0, left: (tamano - ladoDestello) / 2 }),
-                ...(lado === 'abajo' && { bottom: 0, left: (tamano - ladoDestello) / 2 }),
-                ...(lado === 'izquierda' && { left: 0, top: (tamano - ladoDestello) / 2 }),
-                ...(lado === 'derecha' && { right: 0, top: (tamano - ladoDestello) / 2 }),
-              },
-            ]}
+        {/* 1. Anillos */}
+        {anilloExtra && (
+          <Polygon
+            points={forma(RADIO_EXTRA)}
+            fill="none"
+            stroke={colorAnillo}
+            strokeWidth={1.4}
+            strokeLinejoin="round"
+            opacity={0.35}
           />
-        ))}
+        )}
+        <Polygon
+          points={forma(RADIO_ANILLO)}
+          fill="none"
+          stroke={colorAnillo}
+          strokeWidth={3}
+          strokeLinejoin="round"
+          opacity={bloqueado ? 0.5 : esS ? 1 : 0.8}
+        />
 
-      {/* Letra (no gira: va encima, centrada) */}
-      <ThemedText
-        style={[
-          styles.letra,
-          {
-            color: colorLetra,
-            fontSize: tamano * (anilloExtra ? 0.3 : 0.34),
-            lineHeight: tamano * 0.4,
-          },
-        ]}>
-        {rango}
-      </ThemedText>
+        {/* 2. Halo de brillo (solo alcanzado) */}
+        {!bloqueado && (
+          <Polygon
+            points={forma(RADIO_HALO)}
+            fill="none"
+            stroke={colorRangoActual}
+            strokeWidth={9}
+            strokeLinejoin="round"
+            opacity={0.18}
+          />
+        )}
+
+        {/* 3. Gema tallada */}
+        <Polygon points={gema} fill={`url(#${degradado})`} />
+        <G clipPath={`url(#${recorte})`}>
+          {/* Facetas con corte nítido: izquierda más clara, abajo más oscura. */}
+          <Rect x="0" y="0" width="50" height="100" fill="#FFFFFF" opacity={0.12} />
+          <Rect x="0" y="50" width="100" height="50" fill="#000000" opacity={bloqueado ? 0.15 : 0.28} />
+          {/* Reflejo de luz arriba */}
+          <Rect
+            x="0"
+            y="0"
+            width="100"
+            height={C - RADIO_GEMA * 0.5}
+            fill="#FFFFFF"
+            opacity={bloqueado ? 0.05 : 0.16}
+          />
+        </G>
+        {/* Bisel interior (línea blanca bien visible) y borde */}
+        <Polygon
+          points={forma(RADIO_GEMA * 0.78)}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth={1.4}
+          strokeLinejoin="round"
+          opacity={bloqueado ? 0.2 : 0.75}
+        />
+        <Polygon
+          points={gema}
+          fill="none"
+          stroke={colorBorde}
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+        />
+
+        {/* 4. Destellos: estrellas pequeñas de 4 puntas en las esquinas (A y S) */}
+        {destellos &&
+          DESTELLOS.map(([x, y]) => (
+            <Polygon
+              key={`${x}-${y}`}
+              points={`${x},${y - 6} ${x + 1.6},${y - 1.6} ${x + 6},${y} ${x + 1.6},${y + 1.6} ${x},${y + 6} ${x - 1.6},${y + 1.6} ${x - 6},${y} ${x - 1.6},${y - 1.6}`}
+              fill={colorRangoActual}
+            />
+          ))}
+      </Svg>
+
+      {/* 5. Letra (encima, centrada), siempre con estilo de videojuego. */}
+      <LetraRango
+        letra={rango}
+        tamano={tamano * (anilloExtra ? 0.3 : 0.33)}
+        colores={
+          bloqueado
+            ? // Bloqueada: grises, para no revelar el color del rango.
+              { arriba: '#C9C4D3', abajo: '#8E889B', contorno: '#14121A', relieve: 'rgba(0,0,0,0.5)' }
+            : {
+                // Blanco arriba y el tono claro del rango abajo (carmesí en S).
+                arriba: '#FFFFFF',
+                abajo: esS ? estilo.letra : estilo.texto.oscuro,
+                contorno: estilo.profundo,
+                relieve: 'rgba(0,0,0,0.55)',
+              }
+        }
+      />
 
       {/* Candado en la esquina inferior derecha */}
       {bloqueado && (
@@ -203,7 +229,10 @@ type MarcasNivelProps = {
   rango: RangoId;
 };
 
-/** Seis rombos pequeños: cada uno con el color de su rango hasta el actual, vacíos el resto. */
+/**
+ * Seis rombos pequeños: rellenos con el color de su rango hasta el actual y,
+ * los que faltan, vacíos con un borde gris claro para que se distingan del fondo.
+ */
 export function MarcasNivel({ rango }: MarcasNivelProps) {
   const theme = useTheme();
   const { esquema } = usePreferenciaTema();
@@ -214,15 +243,21 @@ export function MarcasNivel({ rango }: MarcasNivelProps) {
       style={styles.marcas}
       accessible
       accessibilityLabel={`Nivel ${nivel + 1} de ${RANGOS.length}`}>
-      {RANGOS.map((r, i) => (
-        <View
-          key={r.id}
-          style={[
-            styles.marca,
-            { backgroundColor: i <= nivel ? colorRango(r.id, esquema) : theme.backgroundSelected },
-          ]}
-        />
-      ))}
+      {RANGOS.map((r, i) => {
+        const alcanzado = i <= nivel;
+        const color = colorRango(r.id, esquema);
+        return (
+          <View
+            key={r.id}
+            style={[
+              styles.marca,
+              alcanzado
+                ? { backgroundColor: color, borderColor: color }
+                : { backgroundColor: theme.backgroundSelected, borderColor: theme.textSecondary },
+            ]}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -231,34 +266,6 @@ const styles = StyleSheet.create({
   contenedor: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rombo: {
-    position: 'absolute',
-    transform: [{ rotate: '45deg' }],
-  },
-  gema: {
-    overflow: 'hidden',
-  },
-  reflejo: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '55%',
-    height: '55%',
-    backgroundColor: 'rgba(255,255,255,0.18)',
-  },
-  destello: {
-    position: 'absolute',
-    borderRadius: 1.5,
-    transform: [{ rotate: '45deg' }],
-  },
-  letra: {
-    fontWeight: 900,
-    textAlign: 'center',
-    // Sombra suave para que la letra "salga" del rombo.
-    textShadowColor: 'rgba(0,0,0,0.35)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   candado: {
     position: 'absolute',
@@ -270,12 +277,13 @@ const styles = StyleSheet.create({
   },
   marcas: {
     flexDirection: 'row',
-    gap: 5,
+    gap: 7,
   },
   marca: {
-    width: 8,
-    height: 8,
+    width: 9,
+    height: 9,
     borderRadius: 1.5,
+    borderWidth: 1.5,
     transform: [{ rotate: '45deg' }],
   },
 });

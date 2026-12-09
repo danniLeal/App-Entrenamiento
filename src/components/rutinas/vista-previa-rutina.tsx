@@ -72,7 +72,7 @@ export function VistaPreviaRutina({ rutina, fecha, children }: VistaPreviaRutina
           <ThemedText type="small" themeColor="textSecondary">
             Rutina de hoy · {textoCantidad(cantidad)}
           </ThemedText>
-          <ThemedText style={[styles.titulo, { color: theme.accent }]}>{rutina.titulo}</ThemedText>
+          <ThemedText style={[styles.titulo, { color: '#FFFFFF' }]}>{rutina.titulo}</ThemedText>
           {grupos.length > 0 && (
             <View style={styles.etiquetas}>
               {grupos.map((grupo) => (
@@ -82,7 +82,7 @@ export function VistaPreviaRutina({ rutina, fecha, children }: VistaPreviaRutina
                     styles.etiqueta,
                     { borderColor: `${theme.accent}88`, backgroundColor: theme.accentSoft },
                   ]}>
-                  <ThemedText type="small" style={{ color: theme.accent }}>
+                  <ThemedText type="small" style={{ color: '#FFFFFF' }}>
                     {grupo.nombre}
                   </ThemedText>
                 </View>
