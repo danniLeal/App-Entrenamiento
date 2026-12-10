@@ -7,7 +7,7 @@
  *
  *   Camino al rango D                0 / 500 XP
  *   ◆E◆ ━━━━━━━━━━━━━━━━━━━━━━━━━━━ ◆D◆
- *   Faltan 500 XP. Completa rutinas para sumar XP.
+ *   Faltan 500 XP. Completa rutinas para sumar puntos.
  *
  * La insignia grande va entre dos pesas (como una mancuerna) y arriba a la
  * izquierda hay una franja corta del color del rango, centrada sobre la insignia.
@@ -173,7 +173,7 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
             <InsigniaRango rango={siguiente.id} tamano={30} bloqueado />
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            Faltan {xpFaltante} XP. Completa rutinas para sumar XP.
+            Faltan {xpFaltante} XP. Completa rutinas para sumar puntos.
           </ThemedText>
         </View>
       ) : (

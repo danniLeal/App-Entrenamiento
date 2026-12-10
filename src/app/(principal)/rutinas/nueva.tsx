@@ -2,7 +2,7 @@
  * CREAR RUTINA (ruta "/rutinas/nueva").
  *
  * Tiene dos vistas dentro de la misma pantalla:
- * 1. Formulario: nombre de la rutina, días de la semana en que toca (opcional;
+ * 1. Formulario: nombre de la rutina, días en que se va a hacer (opcional;
  *    si un día ya tenía otra rutina, pasa a tener esta) y lista de ejercicios
  *    elegidos, cada uno con sus series y repeticiones (botones − y +). Los de
  *    CARDIO (trote...) se configuran en minutos: en la sesión tendrán su
@@ -153,10 +153,7 @@ export default function CrearRutinaScreen() {
       </View>
 
       <View style={styles.campo}>
-        <ThemedText type="smallBold">Días de la semana</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Opcional. Inicio te la mostrará esos días. Puedes cambiarlo luego en Mi semana.
-        </ThemedText>
+        <ThemedText type="smallBold">¿Qué días la vas a hacer?</ThemedText>
         <View style={styles.dias}>
           {ORDEN_DIAS.map((dia) => (
             <Chip
@@ -169,7 +166,9 @@ export default function CrearRutinaScreen() {
         </View>
         {ocupados.length > 0 && (
           <ThemedText type="small" themeColor="textSecondary">
-            Ya tienen rutina y pasarán a tener esta: {ocupados.join(', ')}.
+            {ocupados.length === 1
+              ? `Ese día ya tenía otra rutina y se cambiará por esta: ${ocupados[0]}.`
+              : `Esos días ya tenían otra rutina y se cambiarán por esta: ${ocupados.join(', ')}.`}
           </ThemedText>
         )}
       </View>
