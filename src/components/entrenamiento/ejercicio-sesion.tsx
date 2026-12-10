@@ -2,12 +2,13 @@
  * Un ejercicio dentro de la sesión. Cambia según su fase:
  * - pendiente:  botón "Comenzar"
  * - serie:      "Serie 2 de 4 · 10–12 reps" y botón "Descanso"
- *               (o "Terminar ejercicio" en la última serie)
+ *               (o "Terminar ejercicio" en la última serie).
+ *               Si el ejercicio es POR TIEMPO: temporizador con botón "Iniciar".
  * - descanso:   temporizador (duración en constants/entrenamiento.ts)
  * - completado: marca de hecho
  *
  * No decide nada por sí mismo: avisa a la pantalla con onComenzar,
- * onTerminarSerie, onTerminarDescanso y onCancelar (la ✕ a la derecha del
+ * onIniciarTemporizador, onTerminarSerie, onTerminarDescanso y onCancelar (la ✕ a la derecha del
  * nombre mientras el ejercicio está en curso), y la pantalla actualiza el estado.
  */
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,6 +25,7 @@ import { describirObjetivo, describirSerie } from '@/utils/rutina';
 import type { EstadoEjercicio } from '@/utils/sesion';
 
 import { TemporizadorDescanso } from './temporizador-descanso';
+import { TemporizadorEjercicio } from './temporizador-ejercicio';
 
 // Animación al cerrar (✕) o terminar el ejercicio: el recuadro se desvanece
 // y se encoge un poco. Reanimated la omite si el teléfono pide reducir movimiento.
@@ -43,9 +45,13 @@ type EjercicioSesionProps = {
   /** Segundos de descanso que faltan; solo se usa en la fase de descanso. */
   descansoRestante: number;
   descansoDuracion: number;
+  /** Segundos que faltan del temporizador de un ejercicio por tiempo ya iniciado. */
+  tiempoRestante: number;
   /** true si hay otro ejercicio en curso: no se puede comenzar este. */
   bloqueado: boolean;
   onComenzar: () => void;
+  /** Pulsar "Iniciar" en un ejercicio por tiempo. */
+  onIniciarTemporizador: () => void;
   onTerminarSerie: () => void;
   onTerminarDescanso: () => void;
   /** Cierra el ejercicio en curso: vuelve a "Comenzar" y se pierde su avance. */
@@ -59,8 +65,10 @@ export function EjercicioSesion({
   totalSeries,
   descansoRestante,
   descansoDuracion,
+  tiempoRestante,
   bloqueado,
   onComenzar,
+  onIniciarTemporizador,
   onTerminarSerie,
   onTerminarDescanso,
   onCancelar,
@@ -145,7 +153,19 @@ export function EjercicioSesion({
           solo se ve al cerrar o terminar el ejercicio, no al pasar al descanso. */}
       {enCurso && (
         <Animated.View entering={ENTRADA} exiting={SALIDA_RECUADRO} layout={TRANSICION}>
-          {estado.fase === 'serie' && (
+          {estado.fase === 'serie' && ejercicio.objetivo.tipo === 'tiempo' && (
+            <View style={[styles.fase, { backgroundColor: theme.backgroundSelected }]}>
+              <TemporizadorEjercicio
+                iniciado={estado.desde !== undefined}
+                restante={tiempoRestante}
+                duracion={ejercicio.objetivo.minutos * 60}
+                onIniciar={onIniciarTemporizador}
+                onTerminar={onTerminarSerie}
+              />
+            </View>
+          )}
+
+          {estado.fase === 'serie' && ejercicio.objetivo.tipo !== 'tiempo' && (
             <View style={[styles.fase, { backgroundColor: theme.backgroundSelected }]}>
               <ThemedText type="small" themeColor="textSecondary" style={styles.centrado}>
                 Serie {estado.serie} de {totalSeries}

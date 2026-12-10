@@ -38,13 +38,14 @@ RankUp/
     │   │   └── vista-previa-rutina.tsx Resumen corto (en "Rutina de hoy")
     │   └── entrenamiento/
     │       ├── ejercicio-sesion.tsx      Un ejercicio: Comenzar → Serie → Descanso → Completado
-    │       └── temporizador-descanso.tsx Cuenta atrás del descanso
+    │       ├── temporizador-descanso.tsx Cuenta atrás del descanso
+    │       └── temporizador-ejercicio.tsx Cuenta atrás de un ejercicio por tiempo (botón Iniciar)
     ├── constants/
     │   ├── theme.ts          Colores, fuentes y espaciados
     │   ├── rangos.ts         Umbrales de XP de cada rango (provisionales)
     │   ├── grupos.ts         Secciones: Brazo, Espalda, Pecho, Pierna, Abdomen, Cardio y core
     │   ├── dias.ts           Orden y nombre visible de los días de la semana
-    │   └── entrenamiento.ts  DESCANSO_SEG = 60 (descanso entre series)
+    │   └── entrenamiento.ts  DESCANSO_SEG = 150 (descanso entre series: 2 min 30 s)
     ├── data/
     │   └── rutina-basica.ts  Tu rutina del PDF: días de la semana + variantes
     ├── types/
@@ -90,7 +91,7 @@ data/rutina-basica.ts → utils/rutina.ts → app/index.tsx y app/grupo/[id].tsx
 
 - En Inicio, "Rutina de hoy" muestra solo una **vista previa** con el botón **Comenzar rutina**.
 - `sesion/[rutinaId].tsx` lista los ejercicios. Cada uno pasa por estas fases:
-  `pendiente → (Comenzar) → serie 1 → (Descanso) → 1 min → serie 2 → … → (Terminar ejercicio) → completado`.
+  `pendiente → (Comenzar) → serie 1 → (Descanso) → 2 min 30 s → serie 2 → … → (Terminar ejercicio) → completado`.
 - Las reglas están en `utils/sesion.ts`, separadas de la pantalla. Por ejemplo: un solo ejercicio a la vez, y no se puede pulsar "Descanso" dos veces.
 - El temporizador calcula el tiempo restante a partir de la hora de inicio del descanso, así que sigue siendo exacto aunque el teléfono se bloquee un momento.
 - La sesión **no se guarda todavía**: si cierras la pantalla, se pierde, y no suma XP.
@@ -306,3 +307,37 @@ Las reglas están en `utils/racha.ts` y los valores en `constants/xp.ts`:
 - Para volver al azul rey: `accent '#7B9BFF'`, `accentFill '#4169E1'`, `accentSoft '#172038'`.
 - **Ajuste:** el tono claro pasa de `#4FB3CC` a **`#3FA0B8`**, más oscuro; es el límite para que el texto siga a ≥4,5:1 sobre tarjetas, pastillas y etiquetas.
 - **Título de la rutina** en la tarjeta "Rutina de hoy" ("Pecho, bíceps y tríceps"): en blanco. Las etiquetas de grupo siguen con su estilo original.
+
+## Parte 23: descanso de 2 min 30 s con alarma ✅
+
+- `constants/entrenamiento.ts`: `DESCANSO_SEG = 150` (antes 60).
+- **Paquete nuevo:** `expo-notifications` (instalado con `npx expo install`). Las notificaciones *locales* funcionan en Expo Go; las *push* no, pero no se usan.
+- **`services/alarma-descanso.ts`** (nuevo; en la Parte 26 pasa a llamarse `services/alarma.ts`): al empezar un descanso programa una **notificación local con sonido** para la hora exacta en que termina. La dispara el sistema, así que suena **aunque la pantalla esté apagada** o la app en segundo plano. Con la app abierta también se muestra y suena. La primera vez pide permiso para notificar; si se niega, el temporizador sigue funcionando pero sin alarma.
+- **`sesion/[rutinaId].tsx`:** programa la alarma al empezar cada descanso y la cancela si el descanso acaba antes (Saltar descanso, ✕) o si se sale de la pantalla.
+- El sonido es el de notificación del teléfono. Un sonido propio necesitaría una *development build* (no funciona en Expo Go).
+- **Web:** no hay notificaciones programadas, así que no suena. En su lugar **vibra** al terminar el descanso (`navigator.vibrate`), solo con la página abierta y la pantalla encendida. Funciona en Chrome para Android; el iPhone no permite vibrar desde la web.
+- **Android:** sin el permiso de "alarmas exactas" (que Expo Go no tiene), el sistema puede retrasar la notificación unos segundos en ahorro de batería.
+
+## Parte 24: tus ejercicios en el catálogo ✅
+
+- **`datos-externos/ejercicios-propios.json`** (nuevo): 24 ejercicios de la rutina del PDF con su **nombre exacto**, sección, nivel, categoría y equipo. Sus id empiezan por `propio-`. `nombreOriginal` lleva un nombre en inglés escrito a mano, para poder buscarlos también así.
+- **Fotos:** el campo `fotoDe` indica de qué ejercicio de Free Exercise DB se toma la foto cuando hay uno equivalente (Sentadilla → Bodyweight_Squat...). Si no hay uno claramente igual, va sin foto (`null`).
+- **No entran:** Calentamiento, Cardio y Estiramiento (genéricos); Flexiones, Flexiones inclinadas y Plancha (ya existían con ese nombre); Sumo (es Sentadilla sumo) y Elevaciones (es elegir entre otros). El motivo queda en `_noIncluidos` del JSON.
+- **`scripts/generar-catalogo.mjs`:** une los propios con los traducidos, comprueba cada campo y **falla si dos ejercicios tienen el mismo id o nombre** (sin contar mayúsculas ni tildes).
+- **Equipos nuevos** (`types/ejercicio.ts`, `constants/ejercicios.ts`): Mancuernas, Máquina, Polea y Banda elástica, para las variantes de gimnasio.
+- El nivel y el equipo de tus ejercicios son estimaciones: se cambian en el JSON y se ejecuta `npm run ejercicios:generar`.
+
+## Parte 25: el jueves repite la pierna del martes ✅
+
+- `data/rutina-basica.ts`: el PDF solo decía "Estiramiento" el jueves. Ahora el jueves ("Pierna") tiene **exactamente la misma rutina que el martes**: calentamiento, Sentadilla 4×20–25, Tijera + isometría 3×15, Lunges 4×12–15, Sentadilla sumo 3×15–20, cardio y estiramiento.
+- Los dos días usan la misma lista, `EJERCICIOS_PIERNA`: si se cambia, cambian ambos.
+- Se quitó el aviso "Tu archivo solo indica Estiramiento para este día".
+
+## Parte 26: temporizador en los ejercicios por tiempo ✅
+
+- Los ejercicios con objetivo **por tiempo** (Calentamiento dinámico 5 min, Cardio 10 min, y cualquiera que se añada así) ahora tienen **cuenta atrás**. No arranca sola: al pulsar **Comenzar** aparece la duración completa con el botón **Iniciar**. Mientras corre se puede pulsar "Terminar antes"; al llegar a 0 suena la alarma y aparece **Terminar ejercicio**.
+- El descanso entre series no cambia: arranca solo al pulsar "Descanso".
+- **`utils/sesion.ts`:** acción nueva `iniciar_temporizador`, que guarda la hora de inicio en `desde` (campo opcional de la fase `serie`). Solo funciona una vez: pulsarla de nuevo no reinicia el tiempo.
+- **`components/entrenamiento/temporizador-ejercicio.tsx`** (nuevo): tiene tres momentos (sin iniciar, corriendo y terminado). `ejercicio-sesion.tsx` lo muestra en lugar del bloque "Serie 1 de 1" cuando el ejercicio es por tiempo.
+- **`services/alarma-descanso.ts` → `services/alarma.ts`:** `programarAlarma(fin, { titulo, cuerpo })` y `cancelarAlarma(id)` sirven para los dos temporizadores. El canal de Android mantiene su id (`descanso`) y pasa a llamarse "Fin de temporizadores".
+- **`sesion/[rutinaId].tsx`:** calcula el tiempo restante del ejercicio igual que el del descanso (a partir de la hora de inicio) y programa la alarma del temporizador que esté corriendo. La cancela con "Saltar descanso", "Terminar antes", la ✕ o al salir de la pantalla.

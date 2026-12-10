@@ -11,6 +11,9 @@
  * - Calentamiento dinámico de 5 min al inicio de cada día con ejercicios.
  * - 10 min de cardio después de los días de pierna.
  * Las notas de suplementos (creatina, proteína) no se incluyen en la rutina.
+ *
+ * El jueves ("Pierna") repite exactamente la rutina del martes: el PDF solo
+ * indicaba "Estiramiento" para ese día.
  */
 import type { EjercicioRutina, Rutina } from '@/types/rutina';
 
@@ -35,6 +38,21 @@ const ESTIRAMIENTO: EjercicioRutina = {
   nombre: 'Estiramiento',
   objetivo: { tipo: 'libre' },
 };
+
+/** Día de pierna: lo hacen el martes y el jueves. Cambiarlo aquí cambia los dos días. */
+const EJERCICIOS_PIERNA: EjercicioRutina[] = [
+  CALENTAMIENTO,
+  { nombre: 'Sentadilla', objetivo: series(4, 20, 25) },
+  {
+    nombre: 'Tijera + isometría',
+    objetivo: series(3, 15),
+    nota: 'Cada serie termina con 25 s de isometría.',
+  },
+  { nombre: 'Lunges', objetivo: series(4, 12, 15) },
+  { nombre: 'Sentadilla sumo', objetivo: series(3, 15, 20) },
+  CARDIO,
+  ESTIRAMIENTO,
+];
 
 export const RUTINAS: readonly Rutina[] = [
   // ───────────────────────────── Rutina semanal ─────────────────────────────
@@ -63,19 +81,7 @@ export const RUTINAS: readonly Rutina[] = [
     titulo: 'Pierna',
     dia: 'martes',
     grupos: ['pierna'],
-    ejercicios: [
-      CALENTAMIENTO,
-      { nombre: 'Sentadilla', objetivo: series(4, 20, 25) },
-      {
-        nombre: 'Tijera + isometría',
-        objetivo: series(3, 15),
-        nota: 'Cada serie termina con 25 s de isometría.',
-      },
-      { nombre: 'Lunges', objetivo: series(4, 12, 15) },
-      { nombre: 'Sentadilla sumo', objetivo: series(3, 15, 20) },
-      CARDIO,
-      ESTIRAMIENTO,
-    ],
+    ejercicios: EJERCICIOS_PIERNA,
   },
   {
     id: 'miercoles',
@@ -105,9 +111,8 @@ export const RUTINAS: readonly Rutina[] = [
     titulo: 'Pierna',
     dia: 'jueves',
     grupos: ['pierna'],
-    aviso:
-      'Tu archivo solo indica "Estiramiento" para este día. Puedes usar las variantes de pierna de esta misma sección.',
-    ejercicios: [ESTIRAMIENTO],
+    // La misma rutina que el martes.
+    ejercicios: EJERCICIOS_PIERNA,
   },
   {
     id: 'viernes',

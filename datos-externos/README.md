@@ -11,4 +11,10 @@ Datos descargados de fuentes externas. **La app todavía no los usa**: nada en `
   - `exercises.json`: los ejercicios, en inglés. No se sube a git porque se puede volver a descargar.
   - `info.json`: fecha de descarga, origen y huella SHA-256, que sirve para saber si los datos cambiaron.
 
+## ejercicios-propios.json
+
+Los ejercicios de tu rutina del PDF, escritos a mano con su nombre exacto. `npm run ejercicios:generar` los añade al catálogo junto a los traducidos. `fotoDe` es el `id` de un ejercicio de Free Exercise DB del que se toma la foto, o `null`.
+
+## Campos de Free Exercise DB
+
 Campos de cada ejercicio: `id`, `name`, `level` (beginner, intermediate o expert), `equipment` (por ejemplo "body only" = solo peso corporal), `category`, `force`, `mechanic`, `primaryMuscles`, `secondaryMuscles`, `instructions` e `images`.

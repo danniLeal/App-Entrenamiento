@@ -3,7 +3,9 @@
  * cambia datos-externos/traducciones-es.json y ejecuta `npm run ejercicios:generar`.
  *
  * Ejercicios de peso corporal de Free Exercise DB (dominio público),
- * traducidos al español. Las imágenes se cargan desde GitHub (necesitan internet).
+ * traducidos al español, más los de tu rutina del PDF (id "propio-…",
+ * desde datos-externos/ejercicios-propios.json).
+ * Las imágenes se cargan desde GitHub (necesitan internet).
  */
 import type { EjercicioCatalogo } from '@/types/ejercicio';
 
@@ -169,6 +171,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Oblique_Crunches_-_On_The_Floor/0.jpg"
   },
   {
+    "id": "propio-apertura-gluteo-maquina",
+    "nombre": "Apertura para glúteo en máquina",
+    "nombreOriginal": "Hip abduction machine",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "maquina",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Abductor/0.jpg"
+  },
+  {
     "id": "Dead_Bug",
     "nombre": "Bicho muerto (dead bug)",
     "nombreOriginal": "Dead Bug",
@@ -279,6 +291,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Chest_Squeezes/0.jpg"
   },
   {
+    "id": "propio-curl-femoral-banda",
+    "nombre": "Curl femoral de pie con banda",
+    "nombreOriginal": "Standing band hamstring curl",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "banda",
+    "imagen": null
+  },
+  {
     "id": "Natural_Glute_Ham_Raise",
     "nombre": "Curl nórdico",
     "nombreOriginal": "Natural Glute Ham Raise",
@@ -309,6 +331,26 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
   },
   {
+    "id": "propio-dominadas-abiertas-prono",
+    "nombre": "Dominadas abiertas con agarre prono",
+    "nombreOriginal": "Wide-grip overhand pull-up",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "espalda",
+    "equipo": "barra",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+  },
+  {
+    "id": "propio-dominadas-cerrado-prono",
+    "nombre": "Dominadas agarre cerrado prono",
+    "nombreOriginal": "Close-grip pull-up",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "espalda",
+    "equipo": "barra",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+  },
+  {
     "id": "Wide-Grip_Rear_Pull-Up",
     "nombre": "Dominadas con agarre abierto tras nuca",
     "nombreOriginal": "Wide-Grip Rear Pull-Up",
@@ -327,6 +369,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "espalda",
     "equipo": "barra",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/0.jpg"
+  },
+  {
+    "id": "propio-drop-set-bulgaras",
+    "nombre": "Drop set búlgaras",
+    "nombreOriginal": "Bulgarian split squat drop set",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "mancuernas",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squat_with_Dumbbells/0.jpg"
   },
   {
     "id": "Bent-Knee_Hip_Raise",
@@ -367,6 +419,26 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "pierna",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Lift/0.jpg"
+  },
+  {
+    "id": "propio-elevacion-pierna-brazo",
+    "nombre": "Elevación de pierna y brazo",
+    "nombreOriginal": "Opposite arm and leg raise",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "ninguno",
+    "imagen": null
+  },
+  {
+    "id": "propio-elevacion-piernas",
+    "nombre": "Elevación de piernas",
+    "nombreOriginal": "Lying leg raise",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg"
   },
   {
     "id": "Hanging_Leg_Raise",
@@ -457,6 +529,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "abdomen",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Tucks/0.jpg"
+  },
+  {
+    "id": "propio-enterradoras-triceps",
+    "nombre": "Enterradoras (tríceps)",
+    "nombreOriginal": "Bodyweight triceps extension",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "brazo",
+    "equipo": "ninguno",
+    "imagen": null
   },
   {
     "id": "Lying_Crossover",
@@ -649,6 +731,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Handstand_Push-Ups/0.jpg"
   },
   {
+    "id": "propio-flexiones-pika",
+    "nombre": "Flexiones en pika",
+    "nombreOriginal": "Pike push-up",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "brazo",
+    "equipo": "ninguno",
+    "imagen": null
+  },
+  {
     "id": "Clock_Push-Up",
     "nombre": "Flexiones en reloj",
     "nombreOriginal": "Clock Push-Up",
@@ -717,6 +809,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "pecho",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plyo_Push-up/0.jpg"
+  },
+  {
+    "id": "propio-fondos",
+    "nombre": "Fondos",
+    "nombreOriginal": "Dips",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "pecho",
+    "equipo": "paralelas",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/0.jpg"
   },
   {
     "id": "Bench_Dips",
@@ -789,6 +891,26 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg"
   },
   {
+    "id": "propio-isometria-toque-talon",
+    "nombre": "Isometría con toque de talón (oblicuos)",
+    "nombreOriginal": "Isometric heel touches (obliques)",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
+  },
+  {
+    "id": "propio-isometria-toque-talon-plancha-lateral",
+    "nombre": "Isometría con toque de talón (oblicuos) + plancha lateral",
+    "nombreOriginal": "Isometric heel touches + side plank",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
+  },
+  {
     "id": "Isometric_Wipers",
     "nombre": "Limpiaparabrisas isométrico",
     "nombreOriginal": "Isometric Wipers",
@@ -797,6 +919,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "pecho",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Wipers/0.jpg"
+  },
+  {
+    "id": "propio-lunges",
+    "nombre": "Lunges",
+    "nombreOriginal": "Lunges",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Walking_Lunge/0.jpg"
   },
   {
     "id": "Side_Jackknife",
@@ -829,6 +961,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Scissor_Kick/0.jpg"
   },
   {
+    "id": "propio-patada-lateral",
+    "nombre": "Patada lateral en máquina o con disco",
+    "nombreOriginal": "Standing hip abduction (machine or plate)",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "maquina",
+    "imagen": null
+  },
+  {
     "id": "Flutter_Kicks",
     "nombre": "Patadas alternas (flutter kicks)",
     "nombreOriginal": "Flutter Kicks",
@@ -837,6 +979,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "pierna",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flutter_Kicks/0.jpg"
+  },
+  {
+    "id": "propio-patadas-polea",
+    "nombre": "Patadas en polea",
+    "nombreOriginal": "Cable glute kickback",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "polea",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Legged_Cable_Kickback/0.jpg"
   },
   {
     "id": "Hanging_Pike",
@@ -857,6 +1009,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "abdomen",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/0.jpg"
+  },
+  {
+    "id": "propio-plancha-escalando-rodilla",
+    "nombre": "Plancha escalando rodilla",
+    "nombreOriginal": "Mountain climber plank",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Mountain_Climbers/0.jpg"
   },
   {
     "id": "Side_Bridge",
@@ -899,6 +1061,36 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt_Lift_Bridge/0.jpg"
   },
   {
+    "id": "propio-pull-ups-abiertas",
+    "nombre": "Pull ups abiertas",
+    "nombreOriginal": "Wide-grip pull-up",
+    "nivel": "intermedio",
+    "categoria": "fuerza",
+    "grupo": "espalda",
+    "equipo": "barra",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+  },
+  {
+    "id": "propio-ranitas-gluteos",
+    "nombre": "Ranitas para glúteos",
+    "nombreOriginal": "Frog pumps",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "ninguno",
+    "imagen": null
+  },
+  {
+    "id": "propio-remo-australian-supino",
+    "nombre": "Remo o australian pull ups agarre supino",
+    "nombreOriginal": "Underhand inverted row (australian pull-up)",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "espalda",
+    "equipo": "barra",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inverted_Row/0.jpg"
+  },
+  {
     "id": "Wind_Sprints",
     "nombre": "Rodillas alternas colgado (wind sprints)",
     "nombreOriginal": "Wind Sprints",
@@ -907,6 +1099,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "abdomen",
     "equipo": "barra",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wind_Sprints/0.jpg"
+  },
+  {
+    "id": "propio-rotacion-tronco-polea",
+    "nombre": "Rotación de tronco de pie en polea",
+    "nombreOriginal": "Standing cable trunk rotation",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "abdomen",
+    "equipo": "polea",
+    "imagen": null
   },
   {
     "id": "Rocket_Jump",
@@ -1009,6 +1211,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Bound/0.jpg"
   },
   {
+    "id": "propio-sentadilla",
+    "nombre": "Sentadilla",
+    "nombreOriginal": "Squat",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg"
+  },
+  {
     "id": "Bodyweight_Squat",
     "nombre": "Sentadilla con peso corporal",
     "nombreOriginal": "Bodyweight Squat",
@@ -1027,6 +1239,26 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "pierna",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Freehand_Jump_Squat/0.jpg"
+  },
+  {
+    "id": "propio-sentadilla-goblet",
+    "nombre": "Sentadilla goblet",
+    "nombreOriginal": "Goblet squat",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "mancuernas",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/0.jpg"
+  },
+  {
+    "id": "propio-sentadilla-sumo",
+    "nombre": "Sentadilla sumo",
+    "nombreOriginal": "Sumo squat",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plie_Dumbbell_Squat/0.jpg"
   },
   {
     "id": "Fast_Skipping",
@@ -1057,6 +1289,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "grupo": "espalda",
     "equipo": "ninguno",
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Superman/0.jpg"
+  },
+  {
+    "id": "propio-tijera-isometria",
+    "nombre": "Tijera + isometría",
+    "nombreOriginal": "Split squat with isometric hold",
+    "nivel": "principiante",
+    "categoria": "fuerza",
+    "grupo": "pierna",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squats/0.jpg"
   },
   {
     "id": "Toe_Touchers",

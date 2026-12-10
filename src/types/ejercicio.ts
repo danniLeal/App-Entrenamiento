@@ -1,13 +1,25 @@
 /**
  * Un ejercicio del catálogo (Explorar ejercicios y Crear rutina).
- * Los datos vienen de Free Exercise DB, traducidos: ver data/catalogo-ejercicios.ts.
+ * Los datos vienen de Free Exercise DB, traducidos, más los de tu rutina del PDF:
+ * ver data/catalogo-ejercicios.ts.
  */
 import type { GrupoId } from '@/constants/grupos';
 
 export type Nivel = 'principiante' | 'intermedio' | 'avanzado';
 
-/** Qué hace falta para hacerlo: nada (casa), o algo que suele haber en un parque. */
-export type Equipo = 'ninguno' | 'barra' | 'banco' | 'paralelas';
+/**
+ * Qué hace falta para hacerlo: nada (casa), algo que suele haber en un parque
+ * (barra, banco, paralelas) o de gimnasio (los de tu rutina del PDF).
+ */
+export type Equipo =
+  | 'ninguno'
+  | 'barra'
+  | 'banco'
+  | 'paralelas'
+  | 'mancuernas'
+  | 'maquina'
+  | 'polea'
+  | 'banda';
 
 export type CategoriaEjercicio = 'fuerza' | 'estiramiento' | 'pliometria' | 'cardio';
 
@@ -15,7 +27,7 @@ export interface EjercicioCatalogo {
   id: string;
   /** Nombre en español. */
   nombre: string;
-  /** Nombre en inglés de la fuente, por si hace falta buscarlo. */
+  /** Nombre en inglés (de la fuente, o escrito a mano en los propios), para buscarlo también así. */
   nombreOriginal: string;
   nivel: Nivel;
   categoria: CategoriaEjercicio;

@@ -2,9 +2,14 @@
  * Genera src/data/catalogo-ejercicios.ts a partir de:
  *  - datos-externos/free-exercise-db/exercises.json (descargado con `npm run ejercicios:descargar`)
  *  - datos-externos/traducciones-es.json (nombres en español y equipo de cada ejercicio)
+ *  - datos-externos/ejercicios-propios.json (los de tu rutina del PDF, con su nombre exacto)
  *
- * Solo entran los ejercicios que aparecen en traducciones-es.json. Así el
- * catálogo de la app nunca muestra un ejercicio sin traducir.
+ * De Free Exercise DB solo entran los ejercicios que aparecen en
+ * traducciones-es.json. Así el catálogo nunca muestra un ejercicio sin traducir.
+ * Los propios no vienen de esa base: solo toman prestada la foto de un
+ * ejercicio equivalente (campo fotoDe).
+ *
+ * Falla si dos ejercicios tienen el mismo nombre, para no duplicarlos.
  *
  * Uso: npm run ejercicios:generar
  */
@@ -13,6 +18,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const RAIZ = new URL('../', import.meta.url);
 const ORIGEN = new URL('datos-externos/free-exercise-db/exercises.json', RAIZ);
 const TRADUCCIONES = new URL('datos-externos/traducciones-es.json', RAIZ);
+const PROPIOS = new URL('datos-externos/ejercicios-propios.json', RAIZ);
 const DESTINO = new URL('src/data/catalogo-ejercicios.ts', RAIZ);
 const BASE_IMAGENES = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
@@ -23,7 +29,10 @@ const CATEGORIA = {
   plyometrics: 'pliometria',
   cardio: 'cardio',
 };
-const EQUIPOS = new Set(['ninguno', 'barra', 'banco', 'paralelas']);
+const EQUIPOS = new Set(['ninguno', 'barra', 'banco', 'paralelas', 'mancuernas', 'maquina', 'polea', 'banda']);
+const NIVELES = new Set(Object.values(NIVEL));
+const CATEGORIAS = new Set(Object.values(CATEGORIA));
+const GRUPOS = new Set(['brazo', 'espalda', 'pecho', 'pierna', 'abdomen', 'cardio_core']);
 
 /** Músculo principal (en inglés) → sección de RankUp. */
 const GRUPO_POR_MUSCULO = {
@@ -52,6 +61,7 @@ const ejercicios = JSON.parse(await readFile(ORIGEN, 'utf8').catch(() =>
   fallar('Falta exercises.json. Ejecuta primero: npm run ejercicios:descargar'),
 ));
 const { ejercicios: traducciones } = JSON.parse(await readFile(TRADUCCIONES, 'utf8'));
+const { ejercicios: propios } = JSON.parse(await readFile(PROPIOS, 'utf8'));
 
 const porId = new Map(ejercicios.map((e) => [e.id, e]));
 const catalogo = [];
@@ -79,6 +89,35 @@ for (const [id, { nombre, equipo }] of Object.entries(traducciones)) {
   });
 }
 
+// Ejercicios propios (de tu rutina): los datos se escriben a mano en el JSON.
+for (const propio of propios) {
+  const { id, nombre, nombreOriginal, nivel, categoria, grupo, equipo, fotoDe } = propio;
+  if (!id?.startsWith('propio-')) fallar(`"${id}": el id de un ejercicio propio empieza por "propio-".`);
+  if (!nombre || !nombreOriginal) fallar(`"${id}": falta nombre o nombreOriginal.`);
+  if (!NIVELES.has(nivel)) fallar(`"${id}": nivel desconocido "${nivel}".`);
+  if (!CATEGORIAS.has(categoria)) fallar(`"${id}": categoría desconocida "${categoria}".`);
+  if (!GRUPOS.has(grupo)) fallar(`"${id}": grupo desconocido "${grupo}".`);
+  if (!EQUIPOS.has(equipo)) fallar(`"${id}": equipo desconocido "${equipo}".`);
+
+  let imagen = null;
+  if (fotoDe !== null) {
+    const equivalente = porId.get(fotoDe);
+    if (!equivalente) fallar(`"${id}": fotoDe "${fotoDe}" no existe en la fuente.`);
+    imagen = equivalente.images[0] ? BASE_IMAGENES + equivalente.images[0] : null;
+  }
+  catalogo.push({ id, nombre, nombreOriginal, nivel, categoria, grupo, equipo, imagen });
+}
+
+// Nada de repetidos: ni el mismo id ni el mismo nombre (sin contar mayúsculas ni tildes).
+const clave = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const vistos = new Map();
+for (const e of catalogo) {
+  for (const k of [`id:${e.id}`, `nombre:${clave(e.nombre)}`]) {
+    if (vistos.has(k)) fallar(`Repetido: "${e.id}" y "${vistos.get(k)}" (${k}).`);
+    vistos.set(k, e.id);
+  }
+}
+
 catalogo.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
 const contenido = `/**
@@ -86,7 +125,9 @@ const contenido = `/**
  * cambia datos-externos/traducciones-es.json y ejecuta \`npm run ejercicios:generar\`.
  *
  * Ejercicios de peso corporal de Free Exercise DB (dominio público),
- * traducidos al español. Las imágenes se cargan desde GitHub (necesitan internet).
+ * traducidos al español, más los de tu rutina del PDF (id "propio-…",
+ * desde datos-externos/ejercicios-propios.json).
+ * Las imágenes se cargan desde GitHub (necesitan internet).
  */
 import type { EjercicioCatalogo } from '@/types/ejercicio';
 

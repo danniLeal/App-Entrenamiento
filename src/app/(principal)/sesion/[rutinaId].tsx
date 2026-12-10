@@ -3,7 +3,11 @@
  *
  * Muestra cada ejercicio de la rutina con su botón "Comenzar". Durante un
  * ejercicio: al terminar las repeticiones de una serie se pulsa "Descanso",
- * corre el temporizador de descanso (1 min) y luego se pasa a la siguiente serie.
+ * corre el temporizador de descanso (2 min 30 s) y luego se pasa a la siguiente serie.
+ * Los ejercicios POR TIEMPO (calentamiento, cardio) tienen su propio
+ * temporizador, que arranca al pulsar "Iniciar".
+ * Al terminar el descanso o el temporizador de un ejercicio suena una alarma,
+ * también con la pantalla apagada (ver services/alarma.ts).
  *
  * El estado de la sesión vive en memoria (useReducer): si se cierra la
  * pantalla, el progreso de ESTA sesión se pierde.
@@ -16,7 +20,7 @@
  * volver a Inicio, la tarjeta de rango anima el aumento.
  */
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EjercicioSesion } from '@/components/entrenamiento/ejercicio-sesion';
@@ -31,6 +35,7 @@ import { useProgreso, type Premio } from '@/context/progreso';
 import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useAhora } from '@/hooks/use-ahora';
 import { useTheme } from '@/hooks/use-theme';
+import { cancelarAlarma, programarAlarma } from '@/services/alarma';
 import { NOMBRE_DIA } from '@/constants/dias';
 import { RUTINAS } from '@/data/rutina-basica';
 import { aplicarCastigo, hayCastigo } from '@/utils/racha';
@@ -100,9 +105,59 @@ function Sesion() {
     despachar(accion);
   };
 
-  // El reloj solo corre mientras hay un descanso en marcha.
   const ejercicioActivo = estado.activo !== null ? estado.ejercicios[estado.activo] : null;
-  const ahora = useAhora(ejercicioActivo?.fase === 'descanso');
+  const datosActivo = estado.activo !== null ? rutina?.ejercicios[estado.activo] : undefined;
+
+  // Temporizador de un ejercicio por tiempo, si se pulsó "Iniciar".
+  const temporizador =
+    ejercicioActivo?.fase === 'serie' &&
+    ejercicioActivo.desde !== undefined &&
+    datosActivo?.objetivo.tipo === 'tiempo'
+      ? {
+          desde: ejercicioActivo.desde,
+          segundos: datosActivo.objetivo.minutos * 60,
+          nombre: datosActivo.nombre,
+        }
+      : null;
+
+  // El reloj solo corre mientras hay un descanso o un temporizador en marcha.
+  const ahora = useAhora(ejercicioActivo?.fase === 'descanso' || temporizador !== null);
+
+  // La alarma del temporizador que esté corriendo (descanso o ejercicio).
+  let alarma: { fin: number; titulo: string; cuerpo: string } | null = null;
+  if (ejercicioActivo?.fase === 'descanso') {
+    alarma = {
+      fin: ejercicioActivo.desde + DESCANSO_SEG * 1000,
+      titulo: '¡Descanso terminado!',
+      cuerpo: `A por la serie ${ejercicioActivo.serieSiguiente}.`,
+    };
+  } else if (temporizador) {
+    alarma = {
+      fin: temporizador.desde + temporizador.segundos * 1000,
+      titulo: '¡Tiempo!',
+      cuerpo: `${temporizador.nombre}: terminado.`,
+    };
+  }
+
+  // Se programa al empezar el temporizador y se cancela si acaba antes
+  // (Saltar descanso, Terminar antes, ✕) o si se sale de la pantalla.
+  const alarmaFin = alarma?.fin ?? null;
+  const alarmaTitulo = alarma?.titulo ?? '';
+  const alarmaCuerpo = alarma?.cuerpo ?? '';
+  useEffect(() => {
+    if (alarmaFin === null) return;
+    let cancelado = false;
+    let alarmaId: string | null = null;
+    programarAlarma(alarmaFin, { titulo: alarmaTitulo, cuerpo: alarmaCuerpo }).then((id) => {
+      alarmaId = id;
+      // Si el temporizador terminó mientras se programaba, se cancela enseguida.
+      if (cancelado && id) cancelarAlarma(id);
+    });
+    return () => {
+      cancelado = true;
+      if (alarmaId) cancelarAlarma(alarmaId);
+    };
+  }, [alarmaFin, alarmaTitulo, alarmaCuerpo]);
 
   if (!rutina) {
     return (
@@ -135,6 +190,11 @@ function Sesion() {
     ejercicioActivo?.fase === 'descanso'
       ? Math.max(0, DESCANSO_SEG - Math.floor((ahora - ejercicioActivo.desde) / 1000))
       : DESCANSO_SEG;
+
+  // Segundos que faltan del ejercicio por tiempo en marcha (nunca menos de 0).
+  const tiempoRestante = temporizador
+    ? Math.max(0, temporizador.segundos - Math.floor((ahora - temporizador.desde) / 1000))
+    : 0;
 
   const completados = ejerciciosCompletados(estado);
   const total = rutina.ejercicios.length;
@@ -194,8 +254,10 @@ function Sesion() {
           totalSeries={estado.totales[indice]}
           descansoRestante={descansoRestante}
           descansoDuracion={DESCANSO_SEG}
+          tiempoRestante={tiempoRestante}
           bloqueado={estado.activo !== null}
           onComenzar={() => enviar({ tipo: 'comenzar', indice })}
+          onIniciarTemporizador={() => enviar({ tipo: 'iniciar_temporizador', ahora: Date.now() })}
           onTerminarSerie={() => enviar({ tipo: 'terminar_serie', ahora: Date.now() })}
           onTerminarDescanso={() => enviar({ tipo: 'terminar_descanso' })}
           onCancelar={() => enviar({ tipo: 'cancelar' })}

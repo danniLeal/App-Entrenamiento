@@ -3,4 +3,4 @@
  */
 
 /** Duración del descanso entre series, en segundos. Cámbialo aquí para toda la app. */
-export const DESCANSO_SEG = 60;
+export const DESCANSO_SEG = 150; // 2 min 30 s

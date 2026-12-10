@@ -15,6 +15,10 @@ export const NOMBRE_EQUIPO: Record<Equipo, string> = {
   barra: 'Barra',
   banco: 'Banco',
   paralelas: 'Paralelas',
+  mancuernas: 'Mancuernas',
+  maquina: 'Máquina',
+  polea: 'Polea',
+  banda: 'Banda elástica',
 };
 
 export const NOMBRE_CATEGORIA: Record<CategoriaEjercicio, string> = {

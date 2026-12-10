@@ -2,20 +2,29 @@
  * Lógica del modo entrenamiento, separada de la pantalla.
  *
  * Usa el patrón "reductor" (reducer) de React: el estado de la sesión solo
- * cambia mediante ACCIONES ("comenzar", "terminar serie", "terminar descanso",
- * "cancelar").
+ * cambia mediante ACCIONES ("comenzar", "iniciar temporizador", "terminar serie",
+ * "terminar descanso", "cancelar").
  * Así cada cambio es predecible y no se pueden saltar pasos por error.
  *
  * Fases de cada ejercicio:
  *   pendiente → serie 1 → descanso → serie 2 → descanso → … → última serie → completado
  *   ("cancelar" devuelve el ejercicio en curso a pendiente y se pierde su avance)
+ *
+ * Ejercicios POR TIEMPO (calentamiento 5 min, cardio 10 min): tienen una sola
+ * "serie" y su temporizador NO arranca solo. Al pulsar "Iniciar" se guarda la
+ * hora de inicio en `desde`; la cuenta atrás se calcula con ella, igual que el
+ * descanso.
  */
 import type { EjercicioRutina, Objetivo } from '@/types/rutina';
 
 export type EstadoEjercicio =
   | { fase: 'pendiente' }
-  /** Haciendo las repeticiones de la serie `serie` (empieza en 1). */
-  | { fase: 'serie'; serie: number }
+  /**
+   * Haciendo la serie `serie` (empieza en 1). En los ejercicios por tiempo,
+   * `desde` = momento en que se pulsó "Iniciar" (milisegundos); sin él, el
+   * temporizador aún no ha empezado.
+   */
+  | { fase: 'serie'; serie: number; desde?: number }
   /** Descansando antes de `serieSiguiente`. `desde` = momento en que empezó (milisegundos). */
   | { fase: 'descanso'; serieSiguiente: number; desde: number }
   | { fase: 'completado' };
@@ -30,6 +39,8 @@ export interface EstadoSesion {
 
 export type AccionSesion =
   | { tipo: 'comenzar'; indice: number }
+  /** Arranca el temporizador de un ejercicio por tiempo. */
+  | { tipo: 'iniciar_temporizador'; ahora: number }
   | { tipo: 'terminar_serie'; ahora: number }
   | { tipo: 'terminar_descanso' }
   | { tipo: 'cancelar' };
@@ -64,6 +75,17 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
         ...estado,
         activo: accion.indice,
         ejercicios: conEjercicio(estado, accion.indice, { fase: 'serie', serie: 1 }),
+      };
+    }
+
+    case 'iniciar_temporizador': {
+      if (estado.activo === null) return estado;
+      const actual = estado.ejercicios[estado.activo];
+      // Solo durante una serie, y una sola vez: pulsarlo de nuevo no lo reinicia.
+      if (actual.fase !== 'serie' || actual.desde !== undefined) return estado;
+      return {
+        ...estado,
+        ejercicios: conEjercicio(estado, estado.activo, { ...actual, desde: accion.ahora }),
       };
     }
 

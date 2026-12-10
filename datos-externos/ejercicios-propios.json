@@ -1,0 +1,251 @@
+{
+  "_explicacion": "Ejercicios de tu rutina del PDF (src/data/rutina-basica.ts) que entran al catálogo con su nombre exacto. No vienen de Free Exercise DB. nombreOriginal = nombre en inglés, para poder buscarlos también así. fotoDe = id de Free Exercise DB del ejercicio equivalente cuya foto se usa, o null si no hay uno claramente igual. Nivel y equipo son estimaciones; cámbialos si no te cuadran y ejecuta npm run ejercicios:generar.",
+  "_noIncluidos": {
+    "Calentamiento dinámico, Cardio, Estiramiento": "genéricos, no son un ejercicio concreto",
+    "Flexiones, Flexiones inclinadas, Plancha": "ya existen en el catálogo con ese mismo nombre",
+    "Sumo": "es el mismo ejercicio que Sentadilla sumo",
+    "Elevaciones": "no es un ejercicio: es elegir entre Elevación de piernas, tijeras o Elevación de pierna y brazo"
+  },
+  "ejercicios": [
+    {
+      "id": "propio-pull-ups-abiertas",
+      "nombre": "Pull ups abiertas",
+      "nombreOriginal": "Wide-grip pull-up",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "espalda",
+      "equipo": "barra",
+      "fotoDe": "Pullups"
+    },
+    {
+      "id": "propio-dominadas-cerrado-prono",
+      "nombre": "Dominadas agarre cerrado prono",
+      "nombreOriginal": "Close-grip pull-up",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "espalda",
+      "equipo": "barra",
+      "fotoDe": "Pullups"
+    },
+    {
+      "id": "propio-remo-australian-supino",
+      "nombre": "Remo o australian pull ups agarre supino",
+      "nombreOriginal": "Underhand inverted row (australian pull-up)",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "espalda",
+      "equipo": "barra",
+      "fotoDe": "Inverted_Row"
+    },
+    {
+      "id": "propio-dominadas-abiertas-prono",
+      "nombre": "Dominadas abiertas con agarre prono",
+      "nombreOriginal": "Wide-grip overhand pull-up",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "espalda",
+      "equipo": "barra",
+      "fotoDe": "Pullups"
+    },
+    {
+      "id": "propio-sentadilla",
+      "nombre": "Sentadilla",
+      "nombreOriginal": "Squat",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "ninguno",
+      "fotoDe": "Bodyweight_Squat"
+    },
+    {
+      "id": "propio-tijera-isometria",
+      "nombre": "Tijera + isometría",
+      "nombreOriginal": "Split squat with isometric hold",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "ninguno",
+      "fotoDe": "Split_Squats"
+    },
+    {
+      "id": "propio-lunges",
+      "nombre": "Lunges",
+      "nombreOriginal": "Lunges",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "ninguno",
+      "fotoDe": "Bodyweight_Walking_Lunge"
+    },
+    {
+      "id": "propio-sentadilla-sumo",
+      "nombre": "Sentadilla sumo",
+      "nombreOriginal": "Sumo squat",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "ninguno",
+      "fotoDe": "Plie_Dumbbell_Squat"
+    },
+    {
+      "id": "propio-fondos",
+      "nombre": "Fondos",
+      "nombreOriginal": "Dips",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "pecho",
+      "equipo": "paralelas",
+      "fotoDe": "Dips_-_Chest_Version"
+    },
+    {
+      "id": "propio-flexiones-pika",
+      "nombre": "Flexiones en pika",
+      "nombreOriginal": "Pike push-up",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "brazo",
+      "equipo": "ninguno",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-enterradoras-triceps",
+      "nombre": "Enterradoras (tríceps)",
+      "nombreOriginal": "Bodyweight triceps extension",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "brazo",
+      "equipo": "ninguno",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-isometria-toque-talon",
+      "nombre": "Isometría con toque de talón (oblicuos)",
+      "nombreOriginal": "Isometric heel touches (obliques)",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "ninguno",
+      "fotoDe": "Alternate_Heel_Touchers"
+    },
+    {
+      "id": "propio-plancha-escalando-rodilla",
+      "nombre": "Plancha escalando rodilla",
+      "nombreOriginal": "Mountain climber plank",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "ninguno",
+      "fotoDe": "Mountain_Climbers"
+    },
+    {
+      "id": "propio-elevacion-piernas",
+      "nombre": "Elevación de piernas",
+      "nombreOriginal": "Lying leg raise",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "ninguno",
+      "fotoDe": "Flat_Bench_Lying_Leg_Raise"
+    },
+    {
+      "id": "propio-elevacion-pierna-brazo",
+      "nombre": "Elevación de pierna y brazo",
+      "nombreOriginal": "Opposite arm and leg raise",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "ninguno",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-isometria-toque-talon-plancha-lateral",
+      "nombre": "Isometría con toque de talón (oblicuos) + plancha lateral",
+      "nombreOriginal": "Isometric heel touches + side plank",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "ninguno",
+      "fotoDe": "Alternate_Heel_Touchers"
+    },
+    {
+      "id": "propio-sentadilla-goblet",
+      "nombre": "Sentadilla goblet",
+      "nombreOriginal": "Goblet squat",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "mancuernas",
+      "fotoDe": "Goblet_Squat"
+    },
+    {
+      "id": "propio-drop-set-bulgaras",
+      "nombre": "Drop set búlgaras",
+      "nombreOriginal": "Bulgarian split squat drop set",
+      "nivel": "intermedio",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "mancuernas",
+      "fotoDe": "Split_Squat_with_Dumbbells"
+    },
+    {
+      "id": "propio-curl-femoral-banda",
+      "nombre": "Curl femoral de pie con banda",
+      "nombreOriginal": "Standing band hamstring curl",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "banda",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-patadas-polea",
+      "nombre": "Patadas en polea",
+      "nombreOriginal": "Cable glute kickback",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "polea",
+      "fotoDe": "One-Legged_Cable_Kickback"
+    },
+    {
+      "id": "propio-apertura-gluteo-maquina",
+      "nombre": "Apertura para glúteo en máquina",
+      "nombreOriginal": "Hip abduction machine",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "maquina",
+      "fotoDe": "Thigh_Abductor"
+    },
+    {
+      "id": "propio-ranitas-gluteos",
+      "nombre": "Ranitas para glúteos",
+      "nombreOriginal": "Frog pumps",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "ninguno",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-patada-lateral",
+      "nombre": "Patada lateral en máquina o con disco",
+      "nombreOriginal": "Standing hip abduction (machine or plate)",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "pierna",
+      "equipo": "maquina",
+      "fotoDe": null
+    },
+    {
+      "id": "propio-rotacion-tronco-polea",
+      "nombre": "Rotación de tronco de pie en polea",
+      "nombreOriginal": "Standing cable trunk rotation",
+      "nivel": "principiante",
+      "categoria": "fuerza",
+      "grupo": "abdomen",
+      "equipo": "polea",
+      "fotoDe": null
+    }
+  ]
+}
