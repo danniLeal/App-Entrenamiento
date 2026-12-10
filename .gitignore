@@ -47,3 +47,6 @@ datos-externos/*/exercises.json
 
 # Copia anidada del repositorio de GitHub (no forma parte del proyecto)
 App-Entrenamiento/
+
+.vercel
+.env*
