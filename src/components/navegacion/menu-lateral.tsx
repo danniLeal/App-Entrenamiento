@@ -4,8 +4,7 @@
  *   vuelve a Inicio (por eso no hay un enlace "Inicio").
  * - Mi cuenta, lo primero (muestra el nombre si hay sesión iniciada; si no,
  *   "Crear cuenta").
- * - Enlaces a Crear rutina, Mi rutina (las guardadas) y Explorar ejercicios.
- * - Secciones que aún no existen, marcadas como "Próximamente".
+ * - Enlaces a Progreso, Crear rutina, Mi rutina (las guardadas) y Explorar ejercicios.
  */
 import { router } from 'expo-router';
 import { DrawerContentScrollView, type DrawerContentComponentProps } from 'expo-router/drawer';
@@ -18,13 +17,10 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCuenta } from '@/context/cuenta';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Secciones todavía no construidas. */
-const PROXIMAMENTE = ['Progreso', 'Perfil'];
-
 type Seccion = {
   titulo: string;
   detalle: string;
-  ruta: '/cuenta' | '/rutinas/nueva' | '/rutinas' | '/ejercicios';
+  ruta: '/cuenta' | '/progreso' | '/rutinas/nueva' | '/rutinas' | '/ejercicios';
 };
 
 /** Va la primera del menú. */
@@ -32,6 +28,7 @@ const CUENTA: Seccion = { titulo: 'Mi cuenta', detalle: 'Crear cuenta', ruta: '/
 
 /** Secciones con pantalla propia, debajo de Mi cuenta. */
 const SECCIONES: Seccion[] = [
+  { titulo: 'Progreso', detalle: 'Rango y XP', ruta: '/progreso' },
   { titulo: 'Crear rutina', detalle: 'Nueva', ruta: '/rutinas/nueva' },
   { titulo: 'Mi rutina', detalle: 'Guardadas', ruta: '/rutinas' },
   { titulo: 'Explorar ejercicios', detalle: 'Catálogo', ruta: '/ejercicios' },
@@ -88,19 +85,6 @@ export function MenuLateral({ navigation }: DrawerContentComponentProps) {
       {enlaceSeccion(CUENTA)}
 
       {SECCIONES.map(enlaceSeccion)}
-
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.subtitulo}>
-        Próximamente
-      </ThemedText>
-      {PROXIMAMENTE.map((seccion) => (
-        <View
-          key={seccion}
-          style={styles.fila}
-          accessibilityState={{ disabled: true }}
-          accessibilityLabel={`${seccion}, próximamente`}>
-          <ThemedText themeColor="textSecondary">{seccion}</ThemedText>
-        </View>
-      ))}
     </DrawerContentScrollView>
   );
 }
@@ -136,13 +120,6 @@ const styles = StyleSheet.create({
   },
   textoEnlace: {
     fontSize: 16,
-  },
-  subtitulo: {
-    paddingTop: Spacing.four,
-  },
-  fila: {
-    paddingVertical: Spacing.two,
-    opacity: 0.7,
   },
   presionado: {
     opacity: 0.7,

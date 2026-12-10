@@ -40,7 +40,11 @@ const MENSAJES: Record<string, string> = {
   over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera unos minutos.',
   over_request_rate_limit: 'Demasiados intentos. Espera unos minutos.',
   signup_disabled: 'La creación de cuentas está desactivada.',
+  same_password: 'La contraseña nueva debe ser distinta de la actual.',
 };
+
+/** Nombre de usuario: no vacío y como mucho 40 caracteres. */
+export const NOMBRE_MAXIMO = 40;
 
 export function mensajeErrorCuenta(error: { code?: string; message: string }): string {
   if (error.code && MENSAJES[error.code]) return MENSAJES[error.code];

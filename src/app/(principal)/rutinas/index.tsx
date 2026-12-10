@@ -1,7 +1,13 @@
 /**
  * MI RUTINA (ruta "/rutinas"): las rutinas que creó y guardó el usuario.
  * Cada una se puede comenzar (cualquier día) o eliminar. Quedan guardadas
- * en el dispositivo, así que siguen ahí al recargar o cerrar la app.
+ * en tu cuenta (sin cuenta son de prueba y se borran al recargar la app).
+ *
+ * Arriba está "Mi semana" (components/rutinas/mi-semana.tsx): qué rutina
+ * toca cada día; Inicio la muestra como "Rutina de hoy". Cada rutina indica
+ * en qué días toca (los días se eligen al crearla o en "Mi semana").
+ * Una rutina con días asignados solo se puede empezar esos días: los demás,
+ * su botón sale bloqueado ("Disponible el jueves"). Sin días, cualquier día.
  * El botón de arriba abre "Crear rutina" (también está en el menú lateral).
  */
 import { router } from 'expo-router';
@@ -10,18 +16,59 @@ import { StyleSheet, View } from 'react-native';
 import { Boton } from '@/components/ui/boton';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
+import { MiSemana } from '@/components/rutinas/mi-semana';
 import { ThemedText } from '@/components/ui/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Icono } from '@/components/ui/icono';
+import { NOMBRE_DIA, NOMBRE_DIA_CORTO } from '@/constants/dias';
+import { Radius, Spacing } from '@/constants/theme';
+import { useCuenta } from '@/context/cuenta';
 import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useTheme } from '@/hooks/use-theme';
-import { describirObjetivo } from '@/utils/rutina';
+import type { DiaSemana } from '@/types/rutina';
+import {
+  describirObjetivo,
+  diaDeLaSemana,
+  diasHastaPermitido,
+  diasPermitidos,
+  puedeEmpezarseEl,
+} from '@/utils/rutina';
+
+/** Texto del botón bloqueado: "Disponible mañana" o "Disponible el jueves". */
+function textoDisponible(dias: readonly DiaSemana[], hoy: Date): string {
+  const faltan = diasHastaPermitido(dias, hoy);
+  if (faltan === undefined) return 'No disponible';
+  if (faltan === 1) return 'Disponible mañana';
+  const fecha = new Date(hoy);
+  fecha.setDate(fecha.getDate() + faltan);
+  return `Disponible el ${NOMBRE_DIA[diaDeLaSemana(fecha)].toLowerCase()}`;
+}
 
 export default function MiRutinaScreen() {
   const theme = useTheme();
-  const { rutinas, cargando, eliminarRutina } = useRutinasUsuario();
+  const { rutinas, cargando, eliminarRutina, diasDe, errorGuardado, descartarError } =
+    useRutinasUsuario();
+  const { configurado, usuario } = useCuenta();
+  const hoy = new Date();
 
   return (
     <Pantalla>
+      {/* Sin sesión, todo es de prueba: se borra al recargar (ver almacen-local). */}
+      {configurado && !usuario && (
+        <Tarjeta>
+          <ThemedText type="smallBold">No has iniciado sesión</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Las rutinas que crees ahora son de prueba: se borran al recargar la app. Inicia sesión
+            en Mi cuenta para guardarlas.
+          </ThemedText>
+        </Tarjeta>
+      )}
+      {errorGuardado && (
+        <Tarjeta variante="destacada">
+          <ThemedText type="smallBold">{errorGuardado}</ThemedText>
+          <Boton titulo="Entendido" variante="secundario" onPress={descartarError} />
+        </Tarjeta>
+      )}
+
       <Boton titulo="Crear rutina" icono="mas" onPress={() => router.push('/rutinas/nueva')} />
 
       {cargando ? (
@@ -30,49 +77,76 @@ export default function MiRutinaScreen() {
         <Tarjeta>
           <ThemedText type="smallBold">Todavía no tienes rutinas propias</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Crea una eligiendo ejercicios del catálogo. Podrás hacerla el día que quieras.
+            Crea una eligiendo ejercicios del catálogo y los días en que toca. Luego podrás
+            organizar tu semana aquí.
           </ThemedText>
         </Tarjeta>
       ) : (
-        rutinas.map((rutina) => (
-          <Tarjeta key={rutina.id}>
-            <View style={styles.cabecera}>
-              <ThemedText style={[styles.titulo, { color: theme.accent }]}>{rutina.titulo}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {rutina.ejercicios.length === 1
-                  ? '1 ejercicio'
-                  : `${rutina.ejercicios.length} ejercicios`}
-              </ThemedText>
-            </View>
-
-            <View style={styles.lista}>
-              {rutina.ejercicios.map((ejercicio, indice) => (
-                <View key={`${indice}-${ejercicio.nombre}`} style={styles.ejercicio}>
-                  <ThemedText type="small" style={styles.nombre}>
-                    {ejercicio.nombre}
-                  </ThemedText>
-                  <ThemedText type="small" style={{ color: theme.accent }}>
-                    {describirObjetivo(ejercicio.objetivo)}
+        <>
+          <MiSemana />
+          {rutinas.map((rutina) => {
+            const dias = diasDe(rutina.id);
+            const permitidos = diasPermitidos(rutina, dias);
+            const hoyPuede = puedeEmpezarseEl(permitidos, hoy);
+            return (
+              <Tarjeta key={rutina.id}>
+                <View style={styles.cabecera}>
+                  {dias.length > 0 && (
+                    <View style={[styles.marca, { backgroundColor: theme.accentFill }]}>
+                      <Icono nombre="reloj" color={theme.onAccent} tamano={14} />
+                      <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+                        {dias.map((d) => NOMBRE_DIA_CORTO[d]).join(' · ')}
+                      </ThemedText>
+                    </View>
+                  )}
+                  <ThemedText style={[styles.titulo, { color: '#FFFFFF' }]}>{rutina.titulo}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {rutina.ejercicios.length === 1
+                      ? '1 ejercicio'
+                      : `${rutina.ejercicios.length} ejercicios`}
                   </ThemedText>
                 </View>
-              ))}
-            </View>
 
-            <Boton
-              titulo="Comenzar rutina"
-              icono="play"
-              onPress={() =>
-                router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutina.id } })
-              }
-            />
-            <Boton
-              titulo="Eliminar"
-              icono="papelera"
-              variante="secundario"
-              onPress={() => eliminarRutina(rutina.id)}
-            />
-          </Tarjeta>
-        ))
+                <View style={styles.lista}>
+                  {rutina.ejercicios.map((ejercicio, indice) => (
+                    <View key={`${indice}-${ejercicio.nombre}`} style={styles.ejercicio}>
+                      <ThemedText type="small" style={styles.nombre}>
+                        {ejercicio.nombre}
+                      </ThemedText>
+                      <ThemedText type="small" style={{ color: theme.accent }}>
+                        {describirObjetivo(ejercicio.objetivo)}
+                      </ThemedText>
+                    </View>
+                  ))}
+                </View>
+
+                {hoyPuede ? (
+                  <Boton
+                    titulo="Comenzar rutina"
+                    icono="play"
+                    onPress={() =>
+                      router.push({ pathname: '/sesion/[rutinaId]', params: { rutinaId: rutina.id } })
+                    }
+                  />
+                ) : (
+                  // Hoy no le toca: bloqueado hasta su día.
+                  <Boton
+                    titulo={textoDisponible(permitidos, hoy)}
+                    icono="reloj"
+                    variante="secundario"
+                    deshabilitado
+                  />
+                )}
+                <Boton
+                  titulo="Eliminar"
+                  icono="papelera"
+                  variante="secundario"
+                  onPress={() => eliminarRutina(rutina.id)}
+                />
+              </Tarjeta>
+            );
+          })}
+        </>
       )}
     </Pantalla>
   );
@@ -81,6 +155,16 @@ export default function MiRutinaScreen() {
 const styles = StyleSheet.create({
   cabecera: {
     gap: 2,
+  },
+  marca: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: Spacing.one,
+    borderRadius: Radius.chip,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 2,
+    marginBottom: Spacing.one,
   },
   titulo: {
     fontSize: 20,

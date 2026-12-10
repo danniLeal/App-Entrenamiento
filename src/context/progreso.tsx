@@ -12,16 +12,20 @@
  * además de XP_POR_RUTINA, un extra según la racha (ver utils/racha.ts).
  * Se guarda como un solo movimiento con el total.
  *
+ * Los movimientos de MOVIMIENTOS_ANULADOS (constants/xp.ts) se ignoran al
+ * leer: siguen guardados, pero no suman XP.
+ *
  * Se guarda en el almacén de la cuenta (ver context/cuenta.tsx): en el
  * dispositivo sin sesión, o en la nube con la sesión iniciada. Al abrir la
  * app, o al iniciar o cerrar sesión, se vuelve a leer (`cargando` = true).
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { XP_POR_RUTINA } from '@/constants/xp';
+import { MOVIMIENTOS_ANULADOS, XP_POR_RUTINA } from '@/constants/xp';
 import { useCuenta } from '@/context/cuenta';
 import { RUTINAS } from '@/data/rutina-basica';
 import type { MotivoXP, MovimientoXP, RutinaCompletada } from '@/types/progreso';
+import type { Rutina } from '@/types/rutina';
 import { bonoRacha, calcularRacha } from '@/utils/racha';
 import { fechaLocal } from '@/utils/rutina';
 
@@ -52,7 +56,7 @@ interface ValorProgreso {
    * Marca la rutina como hecha hoy y suma su XP con la bonificación por racha
    * (una sola vez por sesión). Devuelve el desglose, o null si ya se premió.
    */
-  completarRutina: (rutinaId: string, sesionId: string) => Premio | null;
+  completarRutina: (rutinaId: string, sesionId: string, plan?: readonly Rutina[]) => Premio | null;
   /** ¿Se completó esta rutina en ese día? */
   rutinaCompletadaEl: (rutinaId: string, fecha: Date) => boolean;
   /** XP total que dio esta rutina ese día (con bonificación), o null si no se completó. */
@@ -85,7 +89,8 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
       })
       .then(({ movimientos: guardados, completadas }) => {
         if (!activo) return;
-        cambiarMovimientos(guardados);
+        // Los anulados siguen guardados, pero no cuentan.
+        cambiarMovimientos(guardados.filter((m) => !MOVIMIENTOS_ANULADOS.includes(m.id)));
         cambiarRutinasCompletadas(completadas);
         setCargadoDe(almacen.id);
       });
@@ -110,13 +115,18 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
     avisarSiFalla(almacen.guardarMovimiento(movimiento), 'la XP');
   };
 
-  const completarRutina = (rutinaId: string, sesionId: string): Premio | null => {
+  /** `plan`: el plan semanal con el que se calcula la racha (por defecto, el del PDF). */
+  const completarRutina = (
+    rutinaId: string,
+    sesionId: string,
+    plan: readonly Rutina[] = RUTINAS,
+  ): Premio | null => {
     if (rutinasCompletadas.some((r) => r.sesionId === sesionId)) return null;
     const ahora = new Date();
     const hoy = fechaLocal(ahora);
     // La bonificación solo la da la primera rutina del día (repetir rutinas no suma más).
     const yaEntrenoHoy = rutinasCompletadas.some((r) => r.fecha === hoy);
-    const racha = calcularRacha([...rutinasCompletadas.map((r) => r.fecha), hoy], RUTINAS, ahora);
+    const racha = calcularRacha([...rutinasCompletadas.map((r) => r.fecha), hoy], plan, ahora);
     const premio: Premio = { base: XP_POR_RUTINA, bono: yaEntrenoHoy ? 0 : bonoRacha(racha), racha };
     const completada: RutinaCompletada = {
       rutinaId,

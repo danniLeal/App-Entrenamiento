@@ -1321,6 +1321,16 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
   },
   {
+    "id": "propio-trote",
+    "nombre": "Trote",
+    "nombreOriginal": "Jogging",
+    "nivel": "principiante",
+    "categoria": "cardio",
+    "grupo": "cardio_core",
+    "equipo": "ninguno",
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trail_Running_Walking/0.jpg"
+  },
+  {
     "id": "Stomach_Vacuum",
     "nombre": "Vacío abdominal",
     "nombreOriginal": "Stomach Vacuum",

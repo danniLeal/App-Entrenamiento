@@ -10,6 +10,9 @@
  *    Cuando ya se completó, sigue visible con el mensaje "Rutina completada"
  *    y debajo aparece una tarjeta pequeña con la PRÓXIMA rutina, bloqueada
  *    hasta que llegue su día.
+ *    Si en "Mi rutina" armaste tu plan semanal, sale la rutina propia de ese
+ *    día (o descanso si no tiene), también con castigo (ver planSemanal).
+ *    Mientras se leen las rutinas guardadas, esta sección no se muestra.
  * Las rutinas por grupo muscular están en el menú lateral (☰).
 
  */
@@ -30,7 +33,7 @@ import { NOMBRE_DIA_CORTO } from '@/constants/dias';
 import { Radius, Spacing } from '@/constants/theme';
 import { MULTIPLICADOR_CASTIGO, XP_POR_RUTINA } from '@/constants/xp';
 import { useProgreso } from '@/context/progreso';
-import { RUTINAS } from '@/data/rutina-basica';
+import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useTheme } from '@/hooks/use-theme';
 import { aplicarCastigo, bonoRacha, calcularRacha, hayCastigo } from '@/utils/racha';
 import { diaDeLaSemana, fechaLocal, proximaRutina, rutinaDelDia } from '@/utils/rutina';
@@ -41,19 +44,25 @@ export default function InicioScreen() {
   const { xp, cargando, rutinaCompletadaEl, rutinasCompletadas, xpGanadaEl } = useProgreso();
   // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
   const enPantalla = useIsFocused();
+  // Tu plan semanal (ver "Mi rutina") o, si no asignaste días, el del PDF.
+  const { plan, cargando: cargandoRutinas } = useRutinasUsuario();
 
   const fecha = new Date();
   const hoy = diaDeLaSemana(fecha);
-  const rutinaPlan = rutinaDelDia(RUTINAS, hoy);
+  const rutinaPlan = rutinaDelDia(plan, hoy);
   const hoyCompletada = rutinaPlan !== undefined && rutinaCompletadaEl(rutinaPlan.id, fecha);
   // Solo hace falta buscar la próxima cuando la de hoy ya está hecha.
-  const proxima = hoyCompletada ? proximaRutina(RUTINAS, fecha) : undefined;
+  const proxima = hoyCompletada ? proximaRutina(plan, fecha) : undefined;
   const fechasCompletadas = rutinasCompletadas.map((r) => r.fecha);
-  const racha = calcularRacha(fechasCompletadas, RUTINAS, fecha);
+  const racha = calcularRacha(fechasCompletadas, plan, fecha);
 
-  // Castigo: solo mientras la rutina de hoy está pendiente (y ya se leyó el progreso).
+  // Castigo (plan del PDF o tu plan semanal): mientras la rutina de hoy está
+  // pendiente (y ya se leyó el progreso).
   const castigo =
-    !cargando && rutinaPlan !== undefined && !hoyCompletada && hayCastigo(fechasCompletadas, RUTINAS, fecha);
+    !cargando &&
+    rutinaPlan !== undefined &&
+    !hoyCompletada &&
+    hayCastigo(fechasCompletadas, plan, fecha);
   const rutinaHoy = rutinaPlan && castigo ? aplicarCastigo(rutinaPlan) : rutinaPlan;
 
   // XP que dará completarla: la base más el bono de la racha que tendrías al terminar
@@ -61,7 +70,7 @@ export default function InicioScreen() {
   const yaEntrenoHoy = fechasCompletadas.includes(fechaLocal(fecha));
   const bonoHoy = yaEntrenoHoy
     ? 0
-    : bonoRacha(calcularRacha([...fechasCompletadas, fechaLocal(fecha)], RUTINAS, fecha));
+    : bonoRacha(calcularRacha([...fechasCompletadas, fechaLocal(fecha)], plan, fecha));
   const xpGanadaHoy = rutinaPlan ? xpGanadaEl(rutinaPlan.id, fecha) : null;
 
   return (
@@ -106,7 +115,7 @@ export default function InicioScreen() {
       />
 
       {/* 3. Rutina de hoy. Si ya se completó, en lugar del botón sale el mensaje. */}
-      {rutinaHoy ? (
+      {cargandoRutinas ? null : rutinaHoy ? (
         <VistaPreviaRutina rutina={rutinaHoy} fecha={fecha}>
           {hoyCompletada ? (
             <View style={[styles.completada, { backgroundColor: theme.accentSoft }]}>

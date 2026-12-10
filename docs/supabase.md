@@ -14,11 +14,14 @@ Estos pasos se hacen **una sola vez**.
 1. En el panel del proyecto, abre **SQL Editor**.
 2. Copia **todo** el archivo [supabase/esquema.sql](../supabase/esquema.sql), pégalo y pulsa **Run**.
 3. En **Table Editor** deberían aparecer cuatro tablas: `rutinas_propias`, `movimientos_xp`, `rutinas_completadas` y `ajustes_usuario`, cada una con el candado de **RLS** activado.
+   - El final del archivo da **permisos** (`grant`) a los usuarios con sesión. Los proyectos nuevos de Supabase no los dan solos: sin ellos, la app recibe "permission denied" aunque hayas iniciado sesión.
 4. Si el archivo cambia más adelante (por ejemplo, con tablas nuevas), vuelve a pegarlo entero y pulsa **Run**: no borra datos.
 
 ## 3. Conectar la app
 
-1. En el panel, pulsa **Connect** → pestaña **Mobile** (Expo React Native). Copia el **Project URL** y la **Publishable key**.
+1. En el panel, pulsa **Connect** → **Framework** ("Use a client library") y elige **Expo React Native**. En la pestaña `.env.local` del paso 2 están la URL y la clave.
+   - **Solo copia esos dos valores.** No hagas el `npm install` (ya está instalado) ni copies `utils/supabase.ts` ni `App.tsx`: RankUp ya tiene su conexión en `src/services/supabase.ts`, y un `App.tsx` rompería Expo Router.
+   - **Ojo con el nombre:** Supabase llama a la clave `EXPO_PUBLIC_SUPABASE_KEY`, pero RankUp la busca como `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cambia el nombre de la izquierda del `=`.
 2. En la carpeta del proyecto, copia `.env.example` como **`.env.local`** y pon esos dos valores:
 
    ```
@@ -27,7 +30,7 @@ Estos pasos se hacen **una sola vez**.
    ```
 
    `.env.local` no se sube a git. La publishable key es pública por diseño: lo que protege los datos son las reglas RLS del paso 2.
-3. Reinicia la vista previa (`Ctrl + C` y `npm run web`): las variables solo se leen al arrancar.
+3. Reinicia el servidor de Expo (`Ctrl + C` y `npx expo start`): las variables solo se leen al arrancar. Al arrancar debe aparecer `env: load .env.local`.
 
 ## 4. Confirmación de correo
 

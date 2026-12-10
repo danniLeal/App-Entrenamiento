@@ -8,6 +8,8 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { Ajustes } from '@/types/ajustes';
+
 import {
   esCompletadaValida,
   esMovimientoValido,
@@ -24,18 +26,10 @@ const CLAVES = {
 } as const;
 
 /**
- * Los ajustes van aparte: NO se borran al pasar los datos a una cuenta. Así,
- * al cerrar sesión, la app sigue con el último modo de color usado.
+ * Los ajustes van aparte: el modo de color se conserva siempre. Así, al
+ * cerrar sesión, la app sigue con el último modo de color usado.
  */
 const CLAVE_AJUSTES = 'rankup:ajustes:v1';
-
-// ⚠ TEMPORAL (pruebas): cada vez que se abre o recarga la app, borra la XP y
-// las rutinas completadas guardadas en el dispositivo, para volver a empezar
-// desde 0 XP y con la rutina de hoy sin completar. No toca "Mi rutina" ni los
-// ajustes. Para quitarlo: poner false (o borrar este bloque y su uso).
-const REINICIAR_PROGRESO_AL_ABRIR = true;
-/** true cuando ya se borró en esta apertura (solo se borra una vez). */
-let progresoReiniciado = false;
 
 /**
  * Cola: las escrituras se hacen de una en una. Sin ella, dos cambios muy
@@ -66,11 +60,32 @@ function agregar<T>(
   });
 }
 
+/**
+ * SIN CUENTA, TODO ES DE PRUEBA: cada vez que se abre o recarga la app se
+ * borra lo guardado en el dispositivo (XP, rutinas completadas, rutinas
+ * creadas y el plan semanal). Solo se conserva el modo de color.
+ * Con cuenta no aplica: todo vive en la nube y no se borra.
+ * Al iniciar sesión también se borra (ver vaciarAlmacenLocal), y nada de esto
+ * pasa a la cuenta.
+ *
+ * Se hace una sola vez por apertura, antes de la primera lectura.
+ */
+let reinicio: Promise<void> | null = null;
+function reiniciarAlAbrir(): Promise<void> {
+  reinicio ??= vaciarAlmacenLocal().catch((error: unknown) =>
+    console.warn('No se pudieron borrar los datos de prueba', error),
+  );
+  return reinicio;
+}
+
 export const almacenLocal: Almacen = {
   id: 'local',
   usuarioId: 'local',
 
-  cargarRutinas: () => leer(CLAVES.rutinas, esRutinaValida),
+  cargarRutinas: async () => {
+    await reiniciarAlAbrir();
+    return leer(CLAVES.rutinas, esRutinaValida);
+  },
 
   guardarRutina: (rutina) =>
     agregar(CLAVES.rutinas, esRutinaValida, rutina, (a, b) => a.id === b.id),
@@ -82,10 +97,7 @@ export const almacenLocal: Almacen = {
     }),
 
   cargarProgreso: async () => {
-    if (REINICIAR_PROGRESO_AL_ABRIR && !progresoReiniciado) {
-      progresoReiniciado = true;
-      await enCola(() => AsyncStorage.multiRemove([CLAVES.movimientos, CLAVES.completadas]));
-    }
+    await reiniciarAlAbrir();
     return {
       movimientos: await leer(CLAVES.movimientos, esMovimientoValido),
       completadas: await leer(CLAVES.completadas, esCompletadaValida),
@@ -99,6 +111,7 @@ export const almacenLocal: Almacen = {
     agregar(CLAVES.completadas, esCompletadaValida, completada, (a, b) => a.sesionId === b.sesionId),
 
   cargarAjustes: async () => {
+    await reiniciarAlAbrir();
     try {
       return limpiarAjustes(JSON.parse((await AsyncStorage.getItem(CLAVE_AJUSTES)) ?? '{}'));
     } catch {
@@ -110,7 +123,20 @@ export const almacenLocal: Almacen = {
     enCola(() => AsyncStorage.setItem(CLAVE_AJUSTES, JSON.stringify(limpiarAjustes(ajustes)))),
 };
 
-/** Borra rutinas y progreso locales (no los ajustes). Se usa después de pasarlos a una cuenta. */
+/**
+ * Borra los datos de prueba del dispositivo: rutinas creadas, XP, rutinas
+ * completadas y el plan semanal. Conserva solo el modo de color.
+ * Se usa al abrir la app y al iniciar sesión.
+ */
 export function vaciarAlmacenLocal(): Promise<void> {
-  return enCola(() => AsyncStorage.multiRemove(Object.values(CLAVES)));
+  return enCola(async () => {
+    await AsyncStorage.multiRemove(Object.values(CLAVES));
+    let tema: Ajustes['tema'];
+    try {
+      tema = limpiarAjustes(JSON.parse((await AsyncStorage.getItem(CLAVE_AJUSTES)) ?? '{}')).tema;
+    } catch {
+      tema = undefined;
+    }
+    await AsyncStorage.setItem(CLAVE_AJUSTES, JSON.stringify(limpiarAjustes({ tema })));
+  });
 }

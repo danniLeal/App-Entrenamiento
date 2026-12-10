@@ -3,8 +3,8 @@
  *
  * - Sin sesión: los datos se guardan en el dispositivo (almacenLocal).
  * - Con sesión: se guardan en la nube, en la cuenta del usuario.
- * - Al iniciar sesión, lo que se hizo sin cuenta (rutinas, XP) se pasa a la
- *   cuenta y se borra del dispositivo. Si el paso falla, no se borra nada.
+ * - Sin cuenta, todo es de prueba: al iniciar sesión no pasa nada a la cuenta
+ *   (solo el modo de color, si la cuenta no tiene) y se borra del dispositivo.
  *
  * Los contextos de progreso y rutinas leen `almacen` y recargan sus datos
  * cada vez que cambia (al iniciar o cerrar sesión).
@@ -43,7 +43,19 @@ interface ValorCuenta {
   crearCuenta: (datos: { nombre: string; correo: string; contrasena: string }) => Promise<ResultadoCuenta>;
   iniciarSesion: (datos: { correo: string; contrasena: string }) => Promise<ResultadoCuenta>;
   cerrarSesion: () => Promise<void>;
+  /** Cambia el nombre de usuario (se guarda con la cuenta). */
+  cambiarNombre: (nombre: string) => Promise<ResultadoCambio>;
+  /** Cambia el correo. Pide la contraseña actual para confirmar que eres tú. */
+  cambiarCorreo: (datos: { correo: string; contrasenaActual: string }) => Promise<ResultadoCambio>;
+  /** Cambia la contraseña. Pide la actual para confirmar que eres tú. */
+  cambiarContrasena: (datos: { actual: string; nueva: string }) => Promise<ResultadoCambio>;
 }
+
+/**
+ * Resultado de cambiar un dato de la cuenta. pendiente: Supabase pide
+ * confirmar el cambio desde el correo antes de aplicarlo.
+ */
+export type ResultadoCambio = { ok: true; pendiente: boolean } | { ok: false; mensaje: string };
 
 const ContextoCuenta = createContext<ValorCuenta | null>(null);
 
@@ -71,18 +83,18 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // 2. Al iniciar sesión: pasar los datos del dispositivo a la cuenta y
-  //    después dejar lista la nube de ese usuario.
+  // 2. Al iniciar sesión: pasar el modo de color, borrar las pruebas del
+  //    dispositivo y después dejar lista la nube de ese usuario.
   const usuarioId = sesion?.user.id ?? null;
   useEffect(() => {
     if (!supabase || usuarioId === null) return;
     const nube = crearAlmacenNube(supabase, usuarioId);
     let activo = true;
     pasarDatosANube(almacenLocal, nube)
+      .catch((error: unknown) => console.warn('No se pudo pasar el modo de color a la cuenta', error))
+      // Las pruebas sin cuenta se borran siempre, aunque falle lo anterior.
       .then(() => vaciarAlmacenLocal())
-      .catch((error: unknown) =>
-        console.warn('No se pudieron pasar los datos del dispositivo a la cuenta', error),
-      )
+      .catch((error: unknown) => console.warn('No se pudieron borrar los datos de prueba', error))
       .finally(() => {
         if (activo) setAlmacenNube(nube);
       });
@@ -126,6 +138,59 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut();
   };
 
+  const SIN_SESION: ResultadoCambio = { ok: false, mensaje: 'Inicia sesión para cambiar tus datos.' };
+
+  /**
+   * Comprueba la contraseña actual volviendo a iniciar sesión con ella: así,
+   * si alguien encuentra la app abierta, no puede cambiar el correo ni la
+   * contraseña sin saberla.
+   */
+  const comprobarContrasena = async (contrasena: string): Promise<string | null> => {
+    if (!supabase || !sesion?.user.email) return SIN_SESION.mensaje;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: sesion.user.email,
+      password: contrasena,
+    });
+    if (!error) return null;
+    return error.code === 'invalid_credentials'
+      ? 'La contraseña actual no es correcta.'
+      : mensajeErrorCuenta(error);
+  };
+
+  const cambiarNombre: ValorCuenta['cambiarNombre'] = async (nombre) => {
+    if (!supabase || !sesion) return SIN_SESION;
+    const { error } = await supabase.auth.updateUser({ data: { nombre: nombre.trim() } });
+    if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
+    return { ok: true, pendiente: false };
+  };
+
+  const cambiarCorreo: ValorCuenta['cambiarCorreo'] = async ({ correo, contrasenaActual }) => {
+    if (!supabase || !sesion) return SIN_SESION;
+    const problema = await comprobarContrasena(contrasenaActual);
+    if (problema) return { ok: false, mensaje: problema };
+    const nuevo = correo.trim().toLowerCase();
+    const { data, error } = await supabase.auth.updateUser({ email: nuevo });
+    if (error) {
+      const mensaje =
+        error.code === 'email_exists' || error.code === 'user_already_exists'
+          ? 'Ya existe una cuenta con ese correo.'
+          : mensajeErrorCuenta(error);
+      return { ok: false, mensaje };
+    }
+    // Si Supabase pide confirmación, el correo nuevo queda en "new_email"
+    // hasta que se abra el enlace; si no, ya es el correo de la cuenta.
+    return { ok: true, pendiente: data.user.email?.toLowerCase() !== nuevo };
+  };
+
+  const cambiarContrasena: ValorCuenta['cambiarContrasena'] = async ({ actual, nueva }) => {
+    if (!supabase || !sesion) return SIN_SESION;
+    const problema = await comprobarContrasena(actual);
+    if (problema) return { ok: false, mensaje: problema };
+    const { error } = await supabase.auth.updateUser({ password: nueva });
+    if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
+    return { ok: true, pendiente: false };
+  };
+
   // 3. El almacén en uso: el de la nube si es de quien tiene la sesión;
   //    si no, el del dispositivo. Con sesión, hasta que la nube esté lista
   //    se sigue "preparando" (los demás contextos esperan).
@@ -143,6 +208,9 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
         crearCuenta,
         iniciarSesion,
         cerrarSesion,
+        cambiarNombre,
+        cambiarCorreo,
+        cambiarContrasena,
       }}>
       {children}
     </ContextoCuenta.Provider>

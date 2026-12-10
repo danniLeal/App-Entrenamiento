@@ -26,20 +26,27 @@
  *
  * `pausado` congela la animación mientras la pantalla no se ve; al volver
  * a estar a la vista, cuenta desde el valor anterior hasta el nuevo.
+ *
+ * SUBIDA DE RANGO: cuando el número animado cruza el umbral de un rango
+ * mayor, se abre la celebración a pantalla completa (celebracion-rango.tsx).
+ * Al abrir la app no se muestra: solo con los cambios de XP.
  */
 import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BarraProgreso } from '@/components/ui/barra-progreso';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
-import { colorRango, INSIGNIA_RANGO } from '@/constants/rangos';
+import { colorRango, INSIGNIA_RANGO, RANGOS } from '@/constants/rangos';
 import { Radius, Spacing } from '@/constants/theme';
 import { usePreferenciaTema } from '@/context/preferencia-tema';
 import { useNumeroAnimado } from '@/hooks/use-numero-animado';
 import { useTheme } from '@/hooks/use-theme';
+import type { RangoId } from '@/types/progreso';
 import { calcularProgresoRango } from '@/utils/rangos';
 
+import { CelebracionRango } from './celebracion-rango';
 import { InsigniaRango, MarcasNivel } from './insignia-rango';
 
 type TarjetaRangoProps = {
@@ -65,6 +72,11 @@ const IZQUIERDA_FRANJA = RELLENO_TARJETA + ANCHO_PESA + (TAMANO_INSIGNIA - ANCHO
 /** Espera a que termine la transición entre pantallas antes de contar. */
 const RETRASO_ANIMACION_MS = 400;
 
+/** Posición del rango en la escala (E = 0 … S = 5), para saber si se subió. */
+function ordenRango(id: RangoId): number {
+  return RANGOS.findIndex((r) => r.id === id);
+}
+
 export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   const theme = useTheme();
   const { valor: xpAnimada, ganancia } = useNumeroAnimado(xp, {
@@ -77,6 +89,17 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
   const xpFaltante = siguiente ? siguiente.xpMinima - xpVisible : null;
   const { esquema } = usePreferenciaTema();
   const color = colorRango(actual.id, esquema);
+
+  // ── Subida de rango ──
+  /** Rango recién alcanzado mientras se ve la celebración; null el resto del tiempo. */
+  const [subida, setSubida] = useState<RangoId | null>(null);
+  const rangoAnterior = useRef(actual.id);
+
+  useEffect(() => {
+    const anterior = rangoAnterior.current;
+    rangoAnterior.current = actual.id;
+    if (ordenRango(actual.id) > ordenRango(anterior)) setSubida(actual.id);
+  }, [actual.id]);
 
   return (
     <Tarjeta style={styles.tarjeta}>
@@ -123,6 +146,9 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
           </View>
         </View>
       </View>
+
+      {/* Celebración a pantalla completa al subir de rango */}
+      <CelebracionRango rango={subida} onCerrar={() => setSubida(null)} />
 
       {/* Progreso hacia el siguiente rango */}
       {siguiente ? (

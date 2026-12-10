@@ -83,6 +83,13 @@ create table if not exists public.ajustes_usuario (
   actualizado_en timestamptz not null default now()
 );
 
+-- Plan semanal propio: qué rutina propia toca cada día, por ejemplo
+-- {"lunes": "propia-123", "martes": "propia-456"}. null = plan del PDF.
+-- "if exists / if not exists" permite volver a ejecutar el archivo sin errores.
+-- rutina_inicio_id (una sola rutina para todos los días) se sustituyó por esto.
+alter table public.ajustes_usuario drop column if exists rutina_inicio_id;
+alter table public.ajustes_usuario add column if not exists plan_semanal jsonb;
+
 alter table public.ajustes_usuario enable row level security;
 
 drop policy if exists "ajustes: ver los mios" on public.ajustes_usuario;
@@ -96,3 +103,18 @@ create policy "ajustes: cambiar los mios" on public.ajustes_usuario
   for update to authenticated
   using ((select auth.uid()) = usuario_id)
   with check ((select auth.uid()) = usuario_id);
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- PERMISOS DE LA API
+-- Los proyectos nuevos de Supabase no dan acceso automático a las tablas
+-- nuevas: sin estas líneas, la app recibe "permission denied" aunque el
+-- usuario haya iniciado sesión. Las reglas RLS de arriba siguen decidiendo
+-- QUÉ filas ve cada uno; esto solo permite QUÉ operaciones puede intentar.
+-- Solo para usuarios con sesión ("authenticated"); sin sesión ("anon"), nada.
+-- Son las operaciones justas que usa la app (services/almacen-nube.ts):
+-- la XP y las rutinas completadas solo se leen y se crean, nunca se cambian.
+-- ─────────────────────────────────────────────────────────────────────────
+grant select, insert, delete on public.rutinas_propias to authenticated;
+grant select, insert on public.movimientos_xp to authenticated;
+grant select, insert on public.rutinas_completadas to authenticated;
+grant select, insert, update on public.ajustes_usuario to authenticated;

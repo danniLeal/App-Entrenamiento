@@ -238,6 +238,16 @@
       "fotoDe": null
     },
     {
+      "id": "propio-trote",
+      "nombre": "Trote",
+      "nombreOriginal": "Jogging",
+      "nivel": "principiante",
+      "categoria": "cardio",
+      "grupo": "cardio_core",
+      "equipo": "ninguno",
+      "fotoDe": "Trail_Running_Walking"
+    },
+    {
       "id": "propio-rotacion-tronco-polea",
       "nombre": "Rotación de tronco de pie en polea",
       "nombreOriginal": "Standing cable trunk rotation",

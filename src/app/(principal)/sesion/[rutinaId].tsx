@@ -37,9 +37,15 @@ import { useAhora } from '@/hooks/use-ahora';
 import { useTheme } from '@/hooks/use-theme';
 import { cancelarAlarma, programarAlarma } from '@/services/alarma';
 import { NOMBRE_DIA } from '@/constants/dias';
-import { RUTINAS } from '@/data/rutina-basica';
+import type { DiaSemana } from '@/types/rutina';
 import { aplicarCastigo, hayCastigo } from '@/utils/racha';
-import { describirDuracion, diaDeLaSemana, puedeIniciarse } from '@/utils/rutina';
+import {
+  describirDuracion,
+  diaDeLaSemana,
+  diasPermitidos,
+  puedeEmpezarseEl,
+  rutinaDelDia,
+} from '@/utils/rutina';
 import {
   crearSesion,
   ejerciciosCompletados,
@@ -47,6 +53,14 @@ import {
   sesionCompletada,
   type AccionSesion,
 } from '@/utils/sesion';
+
+/** ['martes', 'jueves'] → "del martes y el jueves" */
+function listarDias(dias: readonly DiaSemana[]): string {
+  const nombres = dias.map((d, i) => `${i === 0 ? 'del' : 'el'} ${NOMBRE_DIA[d].toLowerCase()}`);
+  return nombres.length <= 1
+    ? (nombres[0] ?? '')
+    : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+}
 
 export default function SesionScreen() {
   // Las rutinas propias se leen del dispositivo al abrir la app. Hasta que
@@ -70,15 +84,19 @@ function Sesion() {
   const { rutinaId } = useLocalSearchParams<{ rutinaId: string }>();
   const { completarRutina, rutinasCompletadas } = useProgreso();
   // Busca entre las rutinas del PDF y las creadas por el usuario.
-  const original = useRutinasUsuario().buscarRutina(rutinaId);
+  // `plan`: el plan semanal de Inicio, para calcular la racha al terminar.
+  const { buscarRutina, plan, diasDe } = useRutinasUsuario();
+  const original = buscarRutina(rutinaId);
   // El castigo se decide al abrir la sesión y ya no cambia mientras dura.
+  // Se aplica a la rutina que toca hoy en el plan (del PDF o el tuyo).
   const [castigada] = useState(() => {
     const hoy = new Date();
     return (
-      original?.dia === diaDeLaSemana(hoy) &&
+      original !== undefined &&
+      rutinaDelDia(plan, diaDeLaSemana(hoy))?.id === original.id &&
       hayCastigo(
         rutinasCompletadas.map((r) => r.fecha),
-        RUTINAS,
+        plan,
         hoy,
       )
     );
@@ -98,7 +116,7 @@ function Sesion() {
     const siguiente = reducirSesion(estado, accion);
     if (!sesionCompletada(estado) && sesionCompletada(siguiente)) {
       if (rutina) {
-        const ganado = completarRutina(rutina.id, sesionId);
+        const ganado = completarRutina(rutina.id, sesionId, plan);
         if (ganado) setPremio(ganado);
       }
     }
@@ -123,7 +141,8 @@ function Sesion() {
   // El reloj solo corre mientras hay un descanso o un temporizador en marcha.
   const ahora = useAhora(ejercicioActivo?.fase === 'descanso' || temporizador !== null);
 
-  // La alarma del temporizador que esté corriendo (descanso o ejercicio).
+  // La alarma del temporizador que esté corriendo (descanso o ejercicio):
+  // notificación con sonido y, si la app está a la vista, vibración.
   let alarma: { fin: number; titulo: string; cuerpo: string } | null = null;
   if (ejercicioActivo?.fase === 'descanso') {
     alarma = {
@@ -146,15 +165,8 @@ function Sesion() {
   const alarmaCuerpo = alarma?.cuerpo ?? '';
   useEffect(() => {
     if (alarmaFin === null) return;
-    let cancelado = false;
-    let alarmaId: string | null = null;
-    programarAlarma(alarmaFin, { titulo: alarmaTitulo, cuerpo: alarmaCuerpo }).then((id) => {
-      alarmaId = id;
-      // Si el temporizador terminó mientras se programaba, se cancela enseguida.
-      if (cancelado && id) cancelarAlarma(id);
-    });
+    const alarmaId = programarAlarma(alarmaFin, { titulo: alarmaTitulo, cuerpo: alarmaCuerpo });
     return () => {
-      cancelado = true;
       if (alarmaId) cancelarAlarma(alarmaId);
     };
   }, [alarmaFin, alarmaTitulo, alarmaCuerpo]);
@@ -168,16 +180,18 @@ function Sesion() {
     );
   }
 
-  // Una rutina de otro día no se puede empezar antes de tiempo
-  // (por ejemplo, entrando a "/sesion/jueves" un miércoles).
-  if (!puedeIniciarse(rutina, new Date()) && rutina.dia) {
+  // Una rutina de otro día no se puede empezar antes de tiempo (por ejemplo,
+  // entrando a "/sesion/jueves" un miércoles). Vale para las del PDF (su día
+  // fijo) y para las propias con días asignados en "Mi semana".
+  const permitidos = diasPermitidos(rutina, diasDe(rutina.id));
+  if (!puedeEmpezarseEl(permitidos, new Date())) {
     return (
       <Pantalla>
         <Stack.Screen options={{ title: rutina.titulo }} />
         <Tarjeta>
           <ThemedText style={styles.numero}>Todavía no</ThemedText>
           <ThemedText themeColor="textSecondary">
-            Esta rutina es del {NOMBRE_DIA[rutina.dia].toLowerCase()}. Podrás empezarla ese día.
+            Esta rutina es {listarDias(permitidos)}. Podrás empezarla {permitidos.length === 1 ? 'ese día' : 'esos días'}.
           </ThemedText>
           <Boton titulo="Volver al inicio" onPress={() => router.dismissTo('/')} />
         </Tarjeta>

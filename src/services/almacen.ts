@@ -10,7 +10,8 @@
  */
 import type { Ajustes } from '@/types/ajustes';
 import type { MovimientoXP, RutinaCompletada } from '@/types/progreso';
-import type { Rutina } from '@/types/rutina';
+import type { DiaSemana, Rutina } from '@/types/rutina';
+import { ORDEN_DIAS } from '@/constants/dias';
 
 export interface DatosProgreso {
   movimientos: MovimientoXP[];
@@ -82,6 +83,15 @@ export function limpiarAjustes(valor: unknown): Ajustes {
   if (!esObjeto(valor)) return {};
   const ajustes: Ajustes = {};
   if (valor.tema === 'claro' || valor.tema === 'oscuro') ajustes.tema = valor.tema;
+  if (esObjeto(valor.planSemanal)) {
+    // Solo días conocidos con un id de texto razonable; lo demás se descarta.
+    const plan: Partial<Record<DiaSemana, string>> = {};
+    for (const dia of ORDEN_DIAS) {
+      const id = valor.planSemanal[dia];
+      if (typeof id === 'string' && id.length > 0 && id.length <= 100) plan[dia] = id;
+    }
+    if (Object.keys(plan).length > 0) ajustes.planSemanal = plan;
+  }
   return ajustes;
 }
 

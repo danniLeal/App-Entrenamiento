@@ -23,6 +23,10 @@ const ICONOS = {
   estrella: { ios: 'star.fill', android: 'star', web: 'star' },
   corona: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },
   rayo: { ios: 'bolt.fill', android: 'bolt', web: 'bolt' },
+  correo: { ios: 'envelope', android: 'mail', web: 'mail' },
+  persona: { ios: 'person', android: 'person', web: 'person' },
+  ojo: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  ojoTachado: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

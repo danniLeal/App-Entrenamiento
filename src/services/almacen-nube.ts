@@ -113,39 +113,35 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
     // Una sola fila por usuario; maybeSingle() devuelve null si aún no tiene ajustes.
     async cargarAjustes() {
       const fila = comprobar(
-        await supabase.from('ajustes_usuario').select('tema').maybeSingle(),
+        await supabase.from('ajustes_usuario').select('tema, plan_semanal').maybeSingle(),
       );
-      return limpiarAjustes(fila ?? {});
+      return limpiarAjustes({ tema: fila?.tema, planSemanal: fila?.plan_semanal });
     },
 
     // upsert: crea la fila la primera vez y la actualiza las siguientes.
     async guardarAjustes(ajustes) {
-      const { tema = null } = limpiarAjustes(ajustes);
+      const { tema = null, planSemanal = null } = limpiarAjustes(ajustes);
       comprobar(
-        await supabase
-          .from('ajustes_usuario')
-          .upsert({ tema, actualizado_en: new Date().toISOString() }, { onConflict: 'usuario_id' }),
+        await supabase.from('ajustes_usuario').upsert(
+          { tema, plan_semanal: planSemanal, actualizado_en: new Date().toISOString() },
+          { onConflict: 'usuario_id' },
+        ),
       );
     },
   };
 }
 
 /**
- * Pasa los datos guardados sin cuenta a la cuenta recién iniciada.
- * Si algo falla, lanza un error y los datos locales NO se borran.
+ * Al iniciar sesión, solo pasa a la cuenta el MODO DE COLOR del dispositivo
+ * (si la cuenta aún no tiene uno). Lo demás hecho sin cuenta (XP, rutinas
+ * completadas, rutinas creadas, plan semanal) es de prueba: no se pasa, y
+ * después se borra del dispositivo (vaciarAlmacenLocal).
  */
 export async function pasarDatosANube(origen: Almacen, destino: Almacen): Promise<void> {
-  const [rutinas, { movimientos, completadas }] = await Promise.all([
-    origen.cargarRutinas(),
-    origen.cargarProgreso(),
-  ]);
-  for (const rutina of rutinas) await destino.guardarRutina(rutina);
-  for (const movimiento of movimientos) await destino.guardarMovimiento(movimiento);
-  for (const completada of completadas) await destino.guardarCompletada(completada);
   // Ajustes: los de la cuenta mandan. Solo se suben los del dispositivo si
   // la cuenta todavía no tiene (por ejemplo, recién creada).
   const [locales, deLaCuenta] = await Promise.all([origen.cargarAjustes(), destino.cargarAjustes()]);
   if (deLaCuenta.tema === undefined && locales.tema !== undefined) {
-    await destino.guardarAjustes(locales);
+    await destino.guardarAjustes({ ...deLaCuenta, tema: locales.tema });
   }
 }

@@ -341,3 +341,134 @@ Las reglas están en `utils/racha.ts` y los valores en `constants/xp.ts`:
 - **`components/entrenamiento/temporizador-ejercicio.tsx`** (nuevo): tiene tres momentos (sin iniciar, corriendo y terminado). `ejercicio-sesion.tsx` lo muestra en lugar del bloque "Serie 1 de 1" cuando el ejercicio es por tiempo.
 - **`services/alarma-descanso.ts` → `services/alarma.ts`:** `programarAlarma(fin, { titulo, cuerpo })` y `cancelarAlarma(id)` sirven para los dos temporizadores. El canal de Android mantiene su id (`descanso`) y pasa a llamarse "Fin de temporizadores".
 - **`sesion/[rutinaId].tsx`:** calcula el tiempo restante del ejercicio igual que el del descanso (a partir de la hora de inicio) y programa la alarma del temporizador que esté corriendo. La cancela con "Saltar descanso", "Terminar antes", la ✕ o al salir de la pantalla.
+
+## Parte 27: vibración con la pantalla encendida ✅
+
+- **`services/alarma.ts`:** cada alarma tiene ahora dos partes: la **notificación** del sistema (sonido, también con la pantalla apagada) y un **temporizador interno que hace vibrar** el teléfono si la app está abierta y a la vista al llegar a 0. Usa `Vibration` de React Native (sin paquetes nuevos). Vibra aunque no se haya dado permiso de notificaciones.
+- Si la app estuvo dormida y el temporizador interno llega tarde (más de 3 s), no vibra al volver: ya avisó la notificación.
+- `programarAlarma()` ya no es asíncrona: devuelve el identificador al instante, y `cancelarAlarma()` se encarga de esperar a la notificación si aún se estaba programando.
+- La vibración de la web (Parte 23) ahora sale de este mismo temporizador.
+- `app.json`: permiso `android.permission.VIBRATE`, necesario en Android para una compilación propia (Expo Go ya lo trae).
+- **iPhone:** la app solo puede dar una vibración corta (no sigue el patrón de tres pulsos).
+
+## Parte 28: animación de subida de rango ✅
+
+- **`components/progreso/tarjeta-rango.tsx`:** cuando la XP animada cruza el umbral de un rango mayor, la insignia **da un salto** (crece un 30 % y rebota), detrás se abre un **destello** del color del rango nuevo y aparece el aviso **"¡Subiste de rango! · Rango D · Aprendiz"** durante 4 s. Al abrir la app no se anima (solo los cambios). Con "reducir movimiento" solo aparece el aviso. Usa `react-native-reanimated`, que ya estaba instalado.
+- **⚠ PRUEBA TEMPORAL** (`constants/xp.ts`): `XP_PRUEBA_RANGO = 500`. La primera rutina completada suma además 500 XP, como un movimiento aparte (`actividad_adicional`, referencia `prueba-animacion-rango`). Al ser una referencia fija, solo se da **una vez** en total. La pantalla de entrenamiento lo muestra como "+500 XP de prueba". Va aparte porque la base de datos admite como mucho 500 XP por movimiento.
+- **Prueba terminada (Parte 29):** el código de la XP de prueba se quitó y los 500 XP ya dados se anularon.
+
+## Parte 29: fin de la prueba de XP ✅
+
+- Se quitó `XP_PRUEBA_RANGO`: al completar una rutina se vuelve a ganar lo normal (`XP_POR_RUTINA` + bono de racha).
+- **`MOVIMIENTOS_ANULADOS`** (`constants/xp.ts`): ids de movimientos de XP que ya no cuentan. `context/progreso.tsx` los descarta al leer el progreso. La app no puede borrar XP de la base de datos (regla de seguridad), así que los 500 XP de prueba (`actividad_adicional:prueba-animacion-rango`) siguen guardados, pero no suman.
+- Para borrarlo de verdad en Supabase (opcional), en el SQL Editor: `delete from public.movimientos_xp where id = 'actividad_adicional:prueba-animacion-rango';`
+
+## Parte 30: celebración de rango a pantalla completa ✅
+
+- **`components/progreso/celebracion-rango.tsx`** (nuevo): al subir de rango se abre una pantalla completa (Modal de React Native, por encima de toda la app) con el estilo de la cabecera de Rangos: degradado del color del rango, círculos decorativos, la insignia en grande (entra con rebote y con un brillo que late detrás) y los textos "¡FELICIDADES!", "Subiste al rango D", el nombre y el lema, que aparecen uno tras otro. Se cierra con **Continuar** o con "atrás" en Android. Con "reducir movimiento" se muestra sin animaciones.
+- **`tarjeta-rango.tsx`:** sustituye el aviso pequeño, el salto y el destello de la Parte 28 por esta celebración. Solo detecta el cambio de rango y abre la pantalla.
+- **⚠ PRUEBA TEMPORAL otra vez** (`constants/xp.ts`): `XP_PRUEBA_RANGO = 500` con la referencia nueva `prueba-animacion-rango-2` (la primera está anulada y la base de datos no deja repetir una referencia). Ya se quitó (Parte 31).
+
+## Parte 31: fin de la segunda prueba de XP ✅
+
+- Se quitó otra vez `XP_PRUEBA_RANGO`: cada rutina da solo lo normal (`XP_POR_RUTINA` + bono de racha), así que se sube de rango poco a poco.
+- `MOVIMIENTOS_ANULADOS` incluye ahora también `actividad_adicional:prueba-animacion-rango-2`: esos 500 XP siguen guardados, pero no suman.
+- Para borrarlos de verdad en Supabase (opcional): `delete from public.movimientos_xp where id like 'actividad_adicional:prueba-animacion-rango%';`
+- La celebración a pantalla completa sirve para **todos los rangos** (D, C, B, A y S): toma el color, el nombre y el lema de cada uno de `INSIGNIA_RANGO`.
+
+## Parte 32: elegir una rutina propia para Inicio (sustituida por la Parte 33)
+
+- **Mi rutina** (`rutinas/index.tsx`): cada rutina tiene el botón **Usar en Inicio**. La elegida se ve resaltada, con la marca ★ "En Inicio" y el botón **Volver al plan del PDF**.
+- **Inicio** muestra la rutina elegida como "Rutina de hoy" **todos los días con rutina del plan** (lunes a sábado), con el día de la semana, sus ejercicios, la XP y "Comenzar rutina", igual que antes. El **domingo sigue siendo de descanso**. Las rutinas propias no tienen castigo.
+- **`utils/rutina.ts` → `planSemanal(plan, elegida)`:** el plan del PDF con la rutina elegida en cada día. Inicio, la racha, el bono y la "próxima rutina" usan ese plan sin cambiar sus reglas. `completarRutina()` recibe el plan para calcular la racha.
+- **`context/rutinas-usuario.tsx`:** carga los ajustes junto a las rutinas y expone `rutinaInicio`, `elegirRutinaInicio(id | null)` y `plan`. Si se elimina la rutina elegida, Inicio vuelve al plan del PDF.
+- **Se guarda** en los ajustes (`rutinaInicioId` en `types/ajustes.ts`): en el dispositivo y, con cuenta, en la columna nueva `rutina_inicio_id` de `ajustes_usuario`. **Hay que volver a ejecutar `supabase/esquema.sql`** en el SQL Editor para crear esa columna.
+- Inicio no muestra la sección de la rutina hasta terminar de leer las rutinas guardadas, para no enseñar un momento la del PDF.
+
+## Parte 33: plan semanal propio (una rutina por día) ✅
+
+Sustituye a "Usar en Inicio" de la Parte 32.
+
+- **Crear rutina** (`rutinas/nueva.tsx`): chips **Lun…Dom** para elegir en qué días toca (opcional; puede ir en varios). Si un día ya tenía otra rutina, avisa y pasa a tener esta.
+- **Mi rutina** (`rutinas/index.tsx`): arriba, **"Mi semana"** (`components/rutinas/mi-semana.tsx`) con los 7 días y la rutina de cada uno; al tocar un día se elige otra rutina o "Descanso". Cada rutina muestra sus días ("Mar · Jue").
+- **Inicio**: muestra la rutina del día según tu plan. **Los días sin rutina son de descanso** (no rompen la racha). Si no hay ningún día asignado, Inicio usa el plan del PDF como siempre. Las rutinas propias no tienen castigo.
+- **`utils/rutina.ts` → `planSemanal(pdf, propias, asignaciones)`**: arma el plan con tus rutinas en sus días (o el del PDF si no hay ninguno). Inicio, la racha, el bono y la "próxima rutina" lo usan sin cambiar sus reglas.
+- **`context/rutinas-usuario.tsx`**: `asignaciones`, `asignarDia(dia, id | null)`, `diasDe(id)`, `plan` y `planPropio`. `crearRutina()` acepta `dias`. Al eliminar una rutina, sus días quedan de descanso.
+- **Se guarda** en los ajustes (`planSemanal` en `types/ajustes.ts`): en el dispositivo y, con cuenta, en la columna `plan_semanal` (jsonb) de `ajustes_usuario`; la columna `rutina_inicio_id` de la Parte 32 se borra. **Hay que volver a ejecutar `supabase/esquema.sql`.**
+
+## Parte 34: Trote y ejercicios de cardio por minutos ✅
+
+- **Catálogo:** nuevo ejercicio propio **Trote** (`propio-trote` en `datos-externos/ejercicios-propios.json`): Cardio y core, sin equipo, principiante, con la foto de "Trail Running/Walking". El catálogo pasa a 134 ejercicios.
+- **Crear rutina** (`rutinas/nueva.tsx`): los ejercicios de **cardio** se configuran en **minutos** (contador "Minutos", 20 por defecto, de 1 a 120) en vez de series y repeticiones, y se guardan con objetivo `tiempo`. En la sesión tienen el temporizador con botón "Iniciar" (Parte 26).
+- **Mi rutina:** los títulos de las rutinas van en blanco.
+
+## Parte 35: tus rutinas solo se empiezan su día ✅
+
+- Una rutina propia **con días asignados** ("Mi semana") solo se puede empezar esos días, igual que las del PDF con su día fijo. Las rutinas propias **sin días** se pueden hacer cualquier día.
+- **`utils/rutina.ts`:** `diasPermitidos(rutina, diasAsignados)`, `puedeEmpezarseEl(dias, fecha)` y `diasHastaPermitido(dias, fecha)`.
+- **Mi rutina:** si hoy no le toca, en lugar de "Comenzar rutina" sale un botón gris bloqueado: "Disponible mañana" o "Disponible el lunes".
+- **Pantalla de entrenamiento:** si se entra a una rutina que hoy no toca (por ejemplo, escribiendo la dirección en la web), muestra "Todavía no" con sus días ("Esta rutina es del martes y el jueves").
+- **Inicio** ya funcionaba así desde la Parte 7: al completar la rutina del día muestra "Rutina completada" y debajo la "Próxima rutina" en gris y bloqueada; al llegar el día siguiente, solo se ve la rutina nueva.
+
+## Parte 36: el progreso ya no se borra ✅
+
+- Se quitó `REINICIAR_PROGRESO_AL_ABRIR` de `src/services/almacen-local.ts`. Era una prueba temporal: cada vez que se abría o recargaba la app, borraba la XP y las rutinas completadas del dispositivo. Además, como se ejecutaba también al iniciar sesión, borraba el progreso del teléfono **antes** de pasarlo a la cuenta.
+- Con sesión iniciada, todo se guarda en Supabase: XP (`movimientos_xp`), rutinas completadas, rutinas propias y plan semanal (`ajustes_usuario.plan_semanal`). El rango se calcula a partir de la XP, así que no se guarda aparte. Al recargar, la sesión se recupera del dispositivo y los datos se leen de la nube.
+- El plan semanal necesita la columna `plan_semanal`: si falta, hay que volver a ejecutar `supabase/esquema.sql` (no borra datos).
+
+## Parte 37: ver u ocultar la contraseña ✅
+
+- `src/components/ui/campo-contrasena.tsx` (nuevo): campo de contraseña con un botón de ojo a la derecha para mostrarla u ocultarla. Empieza oculta.
+- `CampoTexto` acepta ahora un `accesorio` a la derecha; `Icono` suma `ojo` y `ojoTachado`.
+- En Mi cuenta lo usan los dos campos de contraseña al crear cuenta (y el de iniciar sesión).
+
+## Parte 38: recordar el correo ✅
+
+- `src/services/correo-recordado.ts` (nuevo): guarda en el dispositivo **solo el correo** si se marca "Recordar mi correo en este dispositivo" (se guarda al entrar o crear la cuenta; desmarcarla y entrar lo borra).
+- Al abrir Mi cuenta con un correo recordado, se rellena y el formulario empieza en "Iniciar sesión".
+- La contraseña **no** la guarda la app: los campos llevan `autoComplete`/`textContentType` (`username`, `password`, `newPassword`) para que el gestor de contraseñas del teléfono o del navegador ofrezca guardarla cifrada y rellenarla.
+
+## Parte 39: nuevo diseño del inicio de sesión ✅
+
+- `Mi cuenta` (sin sesión) es ahora una tarjeta inspirada en un login clásico, con la estética de RankUp: título "Inicia sesión" / "Crea tu cuenta", campos con ícono (persona, correo, candado), ojo para la contraseña, casilla "Recordarme", botón principal y, bajo un separador, un botón secundario para cambiar entre entrar y crear cuenta (sustituye a los chips).
+- `CampoTexto` pinta el borde con el color de acento mientras se escribe en él.
+- `Icono` suma `correo` y `persona`.
+- No se añadió "Olvidé mi contraseña": necesita el flujo de recuperación de Supabase (correo con enlace y pantalla para la contraseña nueva).
+
+## Parte 40: castigo también en tu plan semanal ✅
+
+- El castigo (repeticiones ×2 si te saltaste tu último día con rutina) se aplica ahora también a las rutinas de **tu plan semanal** ("Mi semana"), no solo al plan del PDF. Esto sustituye a la frase "Las rutinas propias no tienen castigo" de las Partes 18, 32 y 33.
+- Inicio (`src/app/(principal)/index.tsx`) ya no excluye el plan propio, y la sesión (`sesion/[rutinaId].tsx`) castiga la rutina que toca hoy en el plan en uso (`rutinaDelDia(plan, hoy)`), calculando el día saltado con ese mismo plan.
+- Los días de **Descanso** de tu plan no cuentan como saltados. Una rutina propia sin días asignados no lleva castigo (no es la "rutina de hoy").
+
+## Parte 41: Inicio tras entrar, editar la cuenta y pantalla Progreso ✅
+
+- **Al iniciar sesión o crear la cuenta** (sin confirmación de correo pendiente), `cuenta.tsx` lleva directamente a Inicio con `router.dismissTo('/')`.
+- **Editar la cuenta** (`src/components/cuenta/editar-cuenta.tsx`, nuevo): en Mi cuenta, con sesión, tres tarjetas (nombre de usuario, correo, contraseña), cada una con "Cambiar" y un pequeño formulario. El correo y la contraseña piden la **contraseña actual**: el contexto la comprueba volviendo a iniciar sesión con ella antes de cambiar nada.
+- `src/context/cuenta.tsx`: `cambiarNombre`, `cambiarCorreo` y `cambiarContrasena` (con `supabase.auth.updateUser`). Si Supabase pide confirmar el correo nuevo, se avisa de que llegó un enlace (`pendiente`).
+- **Progreso** (`src/app/(principal)/progreso.tsx`, nueva ruta, ya no está en "Próximamente"): cabecera del rango actual con XP y barra, días entrenados (días distintos con alguna rutina completada), racha, XP total, el siguiente rango (insignia bloqueada, XP mínima y XP que falta) y un botón a Rangos.
+
+## Parte 42: menú sin "Próximamente" ✅
+
+- Se quitó "Perfil" del menú lateral. Era lo último de la sección "Próximamente", así que esa sección desaparece entera (`menu-lateral.tsx`).
+
+## Parte 43: sin cuenta, el progreso es de prueba ✅
+
+- **Sin cuenta**, al abrir o recargar la app se borran la XP y las rutinas completadas del dispositivo (`progresoReiniciado` en `almacen-local.ts`): sirve para probar. "Mi rutina", el plan semanal y los ajustes se conservan.
+- **Con cuenta** no se borra nada: todo vive en Supabase.
+- `pasarDatosANube` ya **no pasa la XP ni las rutinas completadas** a la cuenta al iniciar sesión (solo las rutinas creadas y los ajustes), para que las pruebas sin cuenta no ensucien el progreso real.
+- Para empezar de 0 en una cuenta, el progreso se borra desde el SQL Editor de Supabase (la app no puede borrar XP, a propósito):
+  `delete from public.movimientos_xp where usuario_id = (select id from auth.users where email = 'CORREO');`
+  `delete from public.rutinas_completadas where usuario_id = (select id from auth.users where email = 'CORREO');`
+
+## Parte 44: sin cuenta, todo es de prueba ✅
+
+- Sustituye a la Parte 43. **Sin cuenta**, al abrir o recargar la app se borra **todo** lo guardado en el dispositivo: XP, rutinas completadas, rutinas creadas y plan semanal. Solo se conserva el modo de color (`reiniciarAlAbrir` y `vaciarAlmacenLocal` en `almacen-local.ts`).
+- **Al iniciar sesión**, nada de lo hecho sin cuenta pasa a la cuenta: `pasarDatosANube` solo sube el modo de color si la cuenta no tiene uno, y después se borran siempre las pruebas del dispositivo (aunque falle la subida).
+- **Con cuenta**, todo se guarda en Supabase: no se borra al recargar ni al cerrar sesión, y vuelve al iniciar sesión otra vez.
+
+## Parte 45: avisos al guardar rutinas ✅
+
+- `rutinas-usuario.tsx` expone `errorGuardado` y `descartarError`: si leer o guardar rutinas o el plan semanal falla (en la cuenta o en el dispositivo), además de la consola se avisa en pantalla.
+- **Mi rutina** muestra ese aviso con un botón "Entendido" y, sin sesión iniciada, una tarjeta que recuerda que las rutinas creadas sin sesión son de prueba y se borran al recargar.
+- Con sesión, las rutinas ya se guardaban en `rutinas_propias` y el plan en `ajustes_usuario.plan_semanal` (esta columna necesita volver a ejecutar `supabase/esquema.sql`).

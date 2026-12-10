@@ -3,7 +3,14 @@
  * (mismo patrón que ProveedorProgreso).
  *
  * Las rutinas propias no tienen día fijo (dia: null): se pueden empezar
- * cualquier día y no reemplazan a la "Rutina de hoy" de Inicio.
+ * cualquier día.
+ *
+ * PLAN SEMANAL PROPIO: cada día de la semana puede tener una rutina propia
+ * asignada (una misma rutina puede ir en varios días). Los días sin rutina
+ * son de descanso; sin ningún día asignado, Inicio usa el plan del PDF.
+ * Las asignaciones se guardan en los ajustes (planSemanal) y `plan` es el
+ * plan semanal que resulta (ver planSemanal en utils/rutina.ts).
+ * Al eliminar una rutina, sus días quedan de descanso.
  *
  * Se guardan en el almacén de la cuenta (ver context/cuenta.tsx): en el
  * dispositivo sin sesión, o en la nube con la sesión iniciada.
@@ -12,15 +19,20 @@
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { ORDEN_DIAS } from '@/constants/dias';
 import type { GrupoId } from '@/constants/grupos';
 import { useCuenta } from '@/context/cuenta';
 import { CATALOGO_EJERCICIOS } from '@/data/catalogo-ejercicios';
 import { RUTINAS } from '@/data/rutina-basica';
-import type { EjercicioRutina, Rutina } from '@/types/rutina';
+import type { Ajustes } from '@/types/ajustes';
+import type { DiaSemana, EjercicioRutina, Rutina } from '@/types/rutina';
+import { planSemanal, type AsignacionesSemana } from '@/utils/rutina';
 
 export interface NuevaRutina {
   titulo: string;
   ejercicios: EjercicioRutina[];
+  /** Días en que toca. Si un día ya tenía otra rutina, pasa a tener esta. */
+  dias?: DiaSemana[];
 }
 
 interface ValorRutinasUsuario {
@@ -32,6 +44,22 @@ interface ValorRutinasUsuario {
   eliminarRutina: (id: string) => void;
   /** Busca entre las rutinas del PDF y las propias. */
   buscarRutina: (id: string) => Rutina | undefined;
+  /** Qué rutina propia toca cada día (solo las que siguen existiendo). */
+  asignaciones: AsignacionesSemana;
+  /** Asigna una rutina a un día; null lo deja de descanso. */
+  asignarDia: (dia: DiaSemana, rutinaId: string | null) => void;
+  /** Días en que toca una rutina propia. */
+  diasDe: (rutinaId: string) => DiaSemana[];
+  /** Plan semanal que usa Inicio: el propio si hay días asignados; si no, el del PDF. */
+  plan: readonly Rutina[];
+  /** true si Inicio usa el plan propio (hay al menos un día asignado). */
+  planPropio: boolean;
+  /**
+   * Último problema al leer o guardar en tu cuenta (o en el dispositivo), para
+   * mostrarlo en pantalla. null si todo fue bien.
+   */
+  errorGuardado: string | null;
+  descartarError: () => void;
 }
 
 const ContextoRutinasUsuario = createContext<ValorRutinasUsuario | null>(null);
@@ -46,41 +74,70 @@ function gruposDe(ejercicios: EjercicioRutina[]): GrupoId[] {
   return [...grupos];
 }
 
-/** Muestra el problema en la consola sin romper la app. */
-function avisarSiFalla(promesa: Promise<void>, que: string) {
-  promesa.catch((error: unknown) => console.warn(`No se pudo ${que}`, error));
+/**
+ * Id de una rutina nueva. El prefijo evita que choque con los ids del PDF
+ * ('lunes', 'variante-...'). Va fuera del componente porque usa la hora
+ * actual: solo se llama al guardar, nunca al dibujar la pantalla.
+ */
+function nuevoIdRutina(): string {
+  return `propia-${Date.now()}`;
 }
 
 export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
   const { almacen, preparando } = useCuenta();
   const [rutinas, setRutinas] = useState<Rutina[]>([]);
+  // Ajustes guardados: se conservan enteros para no borrar otros al cambiar uno.
+  const [ajustes, setAjustes] = useState<Ajustes>({});
   // Id del almacén cuyas rutinas ya están en pantalla.
   const [cargadoDe, setCargadoDe] = useState<string | null>(null);
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+
+  /** Si falla, lo deja en la consola y avisa en pantalla (sin romper la app). */
+  const avisarSiFalla = (promesa: Promise<void>, que: string) => {
+    promesa.catch((error: unknown) => {
+      console.warn(`No se pudo ${que}`, error);
+      setErrorGuardado(`No se pudo ${que}. Revisa tu conexión e inténtalo de nuevo.`);
+    });
+  };
 
   // Leer las rutinas guardadas cada vez que cambia el almacén.
   useEffect(() => {
     if (preparando) return;
     let activo = true;
-    almacen
-      .cargarRutinas()
-      .catch((error: unknown) => {
+    Promise.all([
+      almacen.cargarRutinas().catch((error: unknown) => {
         console.warn('No se pudieron leer las rutinas guardadas', error);
+        if (activo) setErrorGuardado('No se pudieron leer tus rutinas guardadas.');
         return [];
-      })
-      .then((guardadas) => {
-        if (!activo) return;
-        setRutinas(guardadas);
-        setCargadoDe(almacen.id);
-      });
+      }),
+      almacen.cargarAjustes().catch((error: unknown): Ajustes => {
+        console.warn('No se pudieron leer los ajustes guardados', error);
+        if (activo) setErrorGuardado('No se pudo leer tu plan semanal guardado.');
+        return {};
+      }),
+    ]).then(([guardadas, ajustesGuardados]) => {
+      if (!activo) return;
+      setRutinas(guardadas);
+      setAjustes(ajustesGuardados);
+      setCargadoDe(almacen.id);
+    });
     return () => {
       activo = false;
     };
   }, [almacen, preparando]);
 
-  const crearRutina = ({ titulo, ejercicios }: NuevaRutina): Rutina => {
+  /** Guarda las asignaciones nuevas (sin tocar los demás ajustes). */
+  const guardarAsignaciones = (nuevas: AsignacionesSemana) => {
+    const nuevos: Ajustes = { ...ajustes };
+    if (Object.keys(nuevas).length === 0) delete nuevos.planSemanal;
+    else nuevos.planSemanal = nuevas;
+    setAjustes(nuevos);
+    avisarSiFalla(almacen.guardarAjustes(nuevos), 'guardar tu plan semanal');
+  };
+
+  const crearRutina = ({ titulo, ejercicios, dias = [] }: NuevaRutina): Rutina => {
     const rutina: Rutina = {
-      // El prefijo evita que choque con los ids del PDF ('lunes', 'variante-...').
-      id: `propia-${Date.now()}`,
+      id: nuevoIdRutina(),
       titulo: titulo.trim(),
       dia: null,
       grupos: gruposDe(ejercicios),
@@ -88,22 +145,62 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
     };
     setRutinas((actuales) => [...actuales, rutina]);
     avisarSiFalla(almacen.guardarRutina(rutina), 'guardar la rutina');
+    if (dias.length > 0) {
+      const nuevas = { ...asignaciones };
+      for (const dia of dias) nuevas[dia] = rutina.id;
+      guardarAsignaciones(nuevas);
+    }
     return rutina;
   };
+
+  const asignarDia = (dia: DiaSemana, rutinaId: string | null) => {
+    const nuevas = { ...asignaciones };
+    if (rutinaId === null) delete nuevas[dia];
+    else nuevas[dia] = rutinaId;
+    guardarAsignaciones(nuevas);
+  };
+
+  const diasDe = (rutinaId: string) => ORDEN_DIAS.filter((dia) => asignaciones[dia] === rutinaId);
 
   const eliminarRutina = (id: string) => {
     setRutinas((actuales) => actuales.filter((r) => r.id !== id));
     avisarSiFalla(almacen.eliminarRutina(id), 'eliminar la rutina');
+    // Sus días quedan de descanso.
+    if (diasDe(id).length > 0) {
+      guardarAsignaciones(
+        Object.fromEntries(Object.entries(asignaciones).filter(([, rid]) => rid !== id)),
+      );
+    }
   };
 
   const buscarRutina = (id: string) =>
     RUTINAS.find((r) => r.id === id) ?? rutinas.find((r) => r.id === id);
 
+  // Solo cuentan los días cuya rutina sigue existiendo.
+  const asignaciones: AsignacionesSemana = Object.fromEntries(
+    Object.entries(ajustes.planSemanal ?? {}).filter(([, id]) => rutinas.some((r) => r.id === id)),
+  );
+  const plan = planSemanal(RUTINAS, rutinas, asignaciones);
+  const planPropio = plan !== RUTINAS;
+
   const cargando = preparando || cargadoDe !== almacen.id;
 
   return (
     <ContextoRutinasUsuario.Provider
-      value={{ rutinas, cargando, crearRutina, eliminarRutina, buscarRutina }}>
+      value={{
+        rutinas,
+        cargando,
+        crearRutina,
+        eliminarRutina,
+        buscarRutina,
+        asignaciones,
+        asignarDia,
+        diasDe,
+        plan,
+        planPropio,
+        errorGuardado,
+        descartarError: () => setErrorGuardado(null),
+      }}>
       {children}
     </ContextoRutinasUsuario.Provider>
   );
