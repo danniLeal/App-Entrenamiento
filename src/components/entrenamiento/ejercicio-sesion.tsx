@@ -186,8 +186,8 @@ export function EjercicioSesion({
               <TemporizadorDescanso
                 restante={descansoRestante}
                 duracion={descansoDuracion}
-                serieSiguiente={estado.serieSiguiente}
-                totalSeries={totalSeries}
+                siguiente={`serie ${estado.serieSiguiente} de ${totalSeries}`}
+                tituloComenzar={`Comenzar serie ${estado.serieSiguiente}`}
                 onTerminar={onTerminarDescanso}
               />
             </View>

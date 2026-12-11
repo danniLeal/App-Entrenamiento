@@ -96,6 +96,15 @@ export const almacenLocal: Almacen = {
       await AsyncStorage.setItem(CLAVES.rutinas, JSON.stringify(lista.filter((r) => r.id !== id)));
     }),
 
+  renombrarRutina: (id, titulo) =>
+    enCola(async () => {
+      const lista = await leer(CLAVES.rutinas, esRutinaValida);
+      await AsyncStorage.setItem(
+        CLAVES.rutinas,
+        JSON.stringify(lista.map((r) => (r.id === id ? { ...r, titulo } : r))),
+      );
+    }),
+
   cargarProgreso: async () => {
     await reiniciarAlAbrir();
     return {

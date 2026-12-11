@@ -4,6 +4,8 @@
  * Muestra cada ejercicio de la rutina con su botón "Comenzar". Durante un
  * ejercicio: al terminar las repeticiones de una serie se pulsa "Descanso",
  * corre el temporizador de descanso (2 min 30 s) y luego se pasa a la siguiente serie.
+ * Al terminar TODAS las series de un ejercicio hay un descanso de 3 min antes
+ * del siguiente ejercicio (se muestra debajo del ejercicio terminado).
  * Los ejercicios POR TIEMPO (calentamiento, cardio) tienen su propio
  * temporizador, que arranca al pulsar "Iniciar".
  * Al terminar el descanso o el temporizador de un ejercicio suena una alarma,
@@ -20,16 +22,17 @@
  * volver a Inicio, la tarjeta de rango anima el aumento.
  */
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useReducer, useState } from 'react';
+import { Fragment, useEffect, useReducer, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EjercicioSesion } from '@/components/entrenamiento/ejercicio-sesion';
+import { TemporizadorDescanso } from '@/components/entrenamiento/temporizador-descanso';
 import { BarraProgreso } from '@/components/ui/barra-progreso';
 import { Boton } from '@/components/ui/boton';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
-import { DESCANSO_SEG } from '@/constants/entrenamiento';
+import { DESCANSO_EJERCICIO_SEG, DESCANSO_SEG } from '@/constants/entrenamiento';
 import { MULTIPLICADOR_CASTIGO } from '@/constants/xp';
 import { useProgreso, type Premio } from '@/context/progreso';
 import { useRutinasUsuario } from '@/context/rutinas-usuario';
@@ -51,6 +54,7 @@ import {
   ejerciciosCompletados,
   reducirSesion,
   sesionCompletada,
+  siguientePendiente,
   type AccionSesion,
 } from '@/utils/sesion';
 
@@ -138,8 +142,18 @@ function Sesion() {
         }
       : null;
 
+  // Descanso entre ejercicios (tras completar todas las series de uno) y
+  // el ejercicio que toca después.
+  const descansoEjercicio = estado.descansoEjercicio;
+  const indiceSiguiente =
+    descansoEjercicio !== null ? siguientePendiente(estado, descansoEjercicio.tras) : null;
+  const nombreSiguiente =
+    indiceSiguiente !== null ? rutina?.ejercicios[indiceSiguiente]?.nombre : undefined;
+
   // El reloj solo corre mientras hay un descanso o un temporizador en marcha.
-  const ahora = useAhora(ejercicioActivo?.fase === 'descanso' || temporizador !== null);
+  const ahora = useAhora(
+    ejercicioActivo?.fase === 'descanso' || temporizador !== null || descansoEjercicio !== null,
+  );
 
   // La alarma del temporizador que esté corriendo (descanso o ejercicio):
   // notificación con sonido y, si la app está a la vista, vibración.
@@ -149,6 +163,14 @@ function Sesion() {
       fin: ejercicioActivo.desde + DESCANSO_SEG * 1000,
       titulo: '¡Descanso terminado!',
       cuerpo: `A por la serie ${ejercicioActivo.serieSiguiente}.`,
+    };
+  } else if (descansoEjercicio) {
+    alarma = {
+      fin: descansoEjercicio.desde + DESCANSO_EJERCICIO_SEG * 1000,
+      titulo: '¡Descanso terminado!',
+      cuerpo: nombreSiguiente
+        ? `A por el siguiente ejercicio: ${nombreSiguiente}.`
+        : 'A por el siguiente ejercicio.',
     };
   } else if (temporizador) {
     alarma = {
@@ -191,7 +213,8 @@ function Sesion() {
         <Tarjeta>
           <ThemedText style={styles.numero}>Todavía no</ThemedText>
           <ThemedText themeColor="textSecondary">
-            Esta rutina es {listarDias(permitidos)}. Podrás empezarla {permitidos.length === 1 ? 'ese día' : 'esos días'}.
+            Esta rutina es {listarDias(permitidos)}. Podrás empezarla{' '}
+            {permitidos.length === 1 ? 'ese día' : 'esos días'}.
           </ThemedText>
           <Boton titulo="Volver al inicio" onPress={() => router.dismissTo('/')} />
         </Tarjeta>
@@ -204,6 +227,19 @@ function Sesion() {
     ejercicioActivo?.fase === 'descanso'
       ? Math.max(0, DESCANSO_SEG - Math.floor((ahora - ejercicioActivo.desde) / 1000))
       : DESCANSO_SEG;
+
+  // Segundos que faltan del descanso entre ejercicios (nunca menos de 0).
+  const descansoEjercicioRestante = descansoEjercicio
+    ? Math.max(0, DESCANSO_EJERCICIO_SEG - Math.floor((ahora - descansoEjercicio.desde) / 1000))
+    : 0;
+
+  /** Al acabar el descanso entre ejercicios, el botón empieza directamente el siguiente. */
+  const terminarDescansoEjercicio = () => {
+    enviar({ tipo: 'terminar_descanso_ejercicio' });
+    if (descansoEjercicioRestante <= 0 && indiceSiguiente !== null) {
+      enviar({ tipo: 'comenzar', indice: indiceSiguiente });
+    }
+  };
 
   // Segundos que faltan del ejercicio por tiempo en marcha (nunca menos de 0).
   const tiempoRestante = temporizador
@@ -238,6 +274,9 @@ function Sesion() {
             <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
               {describirDuracion(DESCANSO_SEG)} entre series
             </ThemedText>
+            <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
+              {describirDuracion(DESCANSO_EJERCICIO_SEG)} entre ejercicios
+            </ThemedText>
           </View>
         </View>
         <BarraProgreso
@@ -260,22 +299,38 @@ function Sesion() {
       )}
 
       {rutina.ejercicios.map((ejercicio, indice) => (
-        <EjercicioSesion
-          key={`${indice}-${ejercicio.nombre}`}
-          numero={indice + 1}
-          ejercicio={ejercicio}
-          estado={estado.ejercicios[indice]}
-          totalSeries={estado.totales[indice]}
-          descansoRestante={descansoRestante}
-          descansoDuracion={DESCANSO_SEG}
-          tiempoRestante={tiempoRestante}
-          bloqueado={estado.activo !== null}
-          onComenzar={() => enviar({ tipo: 'comenzar', indice })}
-          onIniciarTemporizador={() => enviar({ tipo: 'iniciar_temporizador', ahora: Date.now() })}
-          onTerminarSerie={() => enviar({ tipo: 'terminar_serie', ahora: Date.now() })}
-          onTerminarDescanso={() => enviar({ tipo: 'terminar_descanso' })}
-          onCancelar={() => enviar({ tipo: 'cancelar' })}
-        />
+        <Fragment key={`${indice}-${ejercicio.nombre}`}>
+          <EjercicioSesion
+            numero={indice + 1}
+            ejercicio={ejercicio}
+            estado={estado.ejercicios[indice]}
+            totalSeries={estado.totales[indice]}
+            descansoRestante={descansoRestante}
+            descansoDuracion={DESCANSO_SEG}
+            tiempoRestante={tiempoRestante}
+            bloqueado={estado.activo !== null || descansoEjercicio !== null}
+            onComenzar={() => enviar({ tipo: 'comenzar', indice })}
+            onIniciarTemporizador={() =>
+              enviar({ tipo: 'iniciar_temporizador', ahora: Date.now() })
+            }
+            onTerminarSerie={() => enviar({ tipo: 'terminar_serie', ahora: Date.now() })}
+            onTerminarDescanso={() => enviar({ tipo: 'terminar_descanso' })}
+            onCancelar={() => enviar({ tipo: 'cancelar' })}
+          />
+
+          {/* Descanso antes del siguiente ejercicio, debajo del que se acaba de terminar */}
+          {descansoEjercicio?.tras === indice && (
+            <Tarjeta variante="destacada">
+              <TemporizadorDescanso
+                restante={descansoEjercicioRestante}
+                duracion={DESCANSO_EJERCICIO_SEG}
+                siguiente={nombreSiguiente ?? 'otro ejercicio'}
+                tituloComenzar={nombreSiguiente ? `Comenzar ${nombreSiguiente}` : 'Continuar'}
+                onTerminar={terminarDescansoEjercicio}
+              />
+            </Tarjeta>
+          )}
+        </Fragment>
       ))}
 
       {sesionCompletada(estado) && (

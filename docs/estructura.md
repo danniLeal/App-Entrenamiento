@@ -472,3 +472,33 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - `rutinas-usuario.tsx` expone `errorGuardado` y `descartarError`: si leer o guardar rutinas o el plan semanal falla (en la cuenta o en el dispositivo), además de la consola se avisa en pantalla.
 - **Mi rutina** muestra ese aviso con un botón "Entendido" y, sin sesión iniciada, una tarjeta que recuerda que las rutinas creadas sin sesión son de prueba y se borran al recargar.
 - Con sesión, las rutinas ya se guardaban en `rutinas_propias` y el plan en `ajustes_usuario.plan_semanal` (esta columna necesita volver a ejecutar `supabase/esquema.sql`).
+
+## Parte 46: descanso de 3 min entre ejercicios ✅
+
+- `constants/entrenamiento.ts`: `DESCANSO_EJERCICIO_SEG = 180` (3 min).
+- **`utils/sesion.ts`:** al terminar la **última serie** de un ejercicio, si quedan ejercicios pendientes, empieza el descanso entre ejercicios (`descansoEjercicio: { tras, desde }`). Mientras dura, "Comenzar" está bloqueado en los demás ejercicios. Acción nueva `terminar_descanso_ejercicio`. `siguientePendiente()` dice qué ejercicio toca después. Tras el último ejercicio no hay descanso.
+- **`temporizador-descanso.tsx`:** ahora recibe `siguiente` ("serie 2 de 4" o el nombre del ejercicio) y `tituloComenzar`, así sirve para los dos descansos.
+- **`sesion/[rutinaId].tsx`:** muestra el temporizador **debajo del ejercicio terminado**, con la misma alarma que el descanso entre series. Antes de los 3 min: "Saltar descanso". Al terminar, "Comenzar <siguiente ejercicio>" lo empieza directamente. El resumen de arriba muestra "3 min entre ejercicios".
+- También se aplica tras los ejercicios por tiempo (por ejemplo, después del calentamiento).
+
+## Parte 47: tercera prueba de XP para la subida de rango ⚠ TEMPORAL
+
+- **⚠ PRUEBA TEMPORAL** (`constants/xp.ts`): `XP_PRUEBA_RANGO = 500` con la referencia nueva `REFERENCIA_PRUEBA_RANGO = 'prueba-animacion-rango-3'` (las dos anteriores están anuladas y la base de datos no deja repetirlas).
+- `context/progreso.tsx`: la primera rutina completada suma además esos 500 XP como un movimiento aparte (`actividad_adicional`). `Premio` tiene un campo nuevo, `prueba` (0 si ya se dio). Con cuenta se da una sola vez en total; sin cuenta, una vez cada vez que se abre la app (todo se borra al recargar).
+- La pantalla de entrenamiento lo muestra como "+500 XP de prueba" y lo suma al total.
+- **Para terminar la prueba:** quitar `XP_PRUEBA_RANGO`, `REFERENCIA_PRUEBA_RANGO`, el campo `prueba` y su uso, y añadir `'actividad_adicional:prueba-animacion-rango-3'` a `MOVIMIENTOS_ANULADOS`.
+
+## Parte 48: fin de la tercera prueba de XP ✅
+
+- Se quitaron `XP_PRUEBA_RANGO`, `REFERENCIA_PRUEBA_RANGO` y el campo `prueba` de `Premio`: cada rutina vuelve a dar solo lo normal (`XP_POR_RUTINA` = 100 + bono de racha).
+- `MOVIMIENTOS_ANULADOS` incluye ahora `actividad_adicional:prueba-animacion-rango-3`: esos 500 XP siguen guardados en la cuenta, pero no suman.
+- Para borrarlos de verdad en Supabase (opcional): `delete from public.movimientos_xp where id like 'actividad_adicional:prueba-animacion-rango%';`
+
+## Parte 49: cambiar el nombre de una rutina propia ✅
+
+- **Mi rutina** (`rutinas/index.tsx`): cada rutina tiene un **lápiz** junto al nombre. Al pulsarlo, el nombre se cambia por un formulario (**`components/rutinas/editar-nombre-rutina.tsx`**, nuevo) con el nombre actual, "Cancelar" y "Guardar". "Guardar" solo se activa si el nombre no está vacío y es distinto. Máximo 40 caracteres, como al crearla. Se edita una rutina a la vez.
+- `context/rutinas-usuario.tsx`: `renombrarRutina(id, titulo)`. Si falla al guardar, se avisa en pantalla como los demás errores.
+- `services/almacen.ts`: método nuevo `renombrarRutina`, en el dispositivo (`almacen-local.ts`) y en la cuenta (`almacen-nube.ts`, con `update`). Antes no se podía usar `guardarRutina`, porque ignora una rutina que ya existe.
+- `components/ui/icono.tsx`: icono nuevo `lapiz`.
+- **`supabase/esquema.sql`:** regla nueva "rutinas: cambiar las mias" y `grant update (titulo)`: cada usuario solo puede cambiar el **nombre** de **sus** rutinas, no los ejercicios ni el dueño. ⚠ **Hay que volver a ejecutar el archivo** en el SQL Editor de Supabase; si no, renombrar con sesión iniciada da "No se pudo cambiar el nombre de la rutina".
+- El nuevo nombre aparece en todas partes (Mi semana, Inicio, la sesión), porque se buscan por su id.

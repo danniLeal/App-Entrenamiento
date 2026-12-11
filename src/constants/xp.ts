@@ -20,13 +20,14 @@ export const BONO_RACHA_MAXIMO = 100;
  * de seguridad: nadie puede tocar su propio historial), así que lo que hay
  * que deshacer se anula aquí.
  *
- * - 'actividad_adicional:prueba-animacion-rango' y '…-rango-2': 500 XP de
- *   prueba que se dieron para ver la animación de subida de rango
- *   (Partes 28 y 30).
+ * - 'actividad_adicional:prueba-animacion-rango', '…-rango-2' y '…-rango-3':
+ *   500 XP de prueba que se dieron para ver la animación de subida de rango
+ *   (Partes 28, 30 y 47).
  */
 export const MOVIMIENTOS_ANULADOS: readonly string[] = [
   'actividad_adicional:prueba-animacion-rango',
   'actividad_adicional:prueba-animacion-rango-2',
+  'actividad_adicional:prueba-animacion-rango-3',
 ];
 
 /** Castigo por saltarse un día: las repeticiones de la rutina siguiente se multiplican por esto. */

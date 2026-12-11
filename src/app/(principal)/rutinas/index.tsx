@@ -9,11 +9,15 @@
  * Una rutina con días asignados solo se puede empezar esos días: los demás,
  * su botón sale bloqueado ("Disponible el jueves"). Sin días, cualquier día.
  * El botón de arriba abre "Crear rutina" (también está en el menú lateral).
+ * El lápiz junto al nombre permite cambiarlo (components/rutinas/editar-nombre-rutina.tsx).
  */
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { EditarNombreRutina } from '@/components/rutinas/editar-nombre-rutina';
 import { Boton } from '@/components/ui/boton';
+import { BotonIcono } from '@/components/ui/boton-icono';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { MiSemana } from '@/components/rutinas/mi-semana';
@@ -45,8 +49,17 @@ function textoDisponible(dias: readonly DiaSemana[], hoy: Date): string {
 
 export default function MiRutinaScreen() {
   const theme = useTheme();
-  const { rutinas, cargando, eliminarRutina, diasDe, errorGuardado, descartarError } =
-    useRutinasUsuario();
+  const {
+    rutinas,
+    cargando,
+    eliminarRutina,
+    renombrarRutina,
+    diasDe,
+    errorGuardado,
+    descartarError,
+  } = useRutinasUsuario();
+  // Id de la rutina cuyo nombre se está cambiando (solo una a la vez).
+  const [editando, setEditando] = useState<string | null>(null);
   const { configurado, usuario } = useCuenta();
   const hoy = new Date();
 
@@ -99,7 +112,27 @@ export default function MiRutinaScreen() {
                       </ThemedText>
                     </View>
                   )}
-                  <ThemedText style={[styles.titulo, { color: '#FFFFFF' }]}>{rutina.titulo}</ThemedText>
+                  {editando === rutina.id ? (
+                    <EditarNombreRutina
+                      nombreActual={rutina.titulo}
+                      onCancelar={() => setEditando(null)}
+                      onGuardar={(nombre) => {
+                        renombrarRutina(rutina.id, nombre);
+                        setEditando(null);
+                      }}
+                    />
+                  ) : (
+                    <View style={styles.filaTitulo}>
+                      <ThemedText style={[styles.titulo, { color: '#FFFFFF' }]}>
+                        {rutina.titulo}
+                      </ThemedText>
+                      <BotonIcono
+                        icono="lapiz"
+                        etiqueta={`Cambiar el nombre de ${rutina.titulo}`}
+                        onPress={() => setEditando(rutina.id)}
+                      />
+                    </View>
+                  )}
                   <ThemedText type="small" themeColor="textSecondary">
                     {rutina.ejercicios.length === 1
                       ? '1 ejercicio'
@@ -166,7 +199,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginBottom: Spacing.one,
   },
+  filaTitulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   titulo: {
+    flex: 1,
     fontSize: 20,
     lineHeight: 26,
     fontWeight: 800,

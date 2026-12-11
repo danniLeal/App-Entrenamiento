@@ -19,6 +19,7 @@ const ICONOS = {
   menos: { ios: 'minus', android: 'remove', web: 'remove' },
   buscar: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   papelera: { ios: 'trash', android: 'delete', web: 'delete' },
+  lapiz: { ios: 'pencil', android: 'edit', web: 'edit' },
   candado: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   estrella: { ios: 'star.fill', android: 'star', web: 'star' },
   corona: { ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' },

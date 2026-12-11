@@ -1,7 +1,8 @@
 /**
- * Temporizador de descanso entre series: cuenta atrás grande y una barra
- * que se vacía. Al llegar a 0 invita a empezar la siguiente serie;
- * antes de eso, permite saltarse el descanso.
+ * Temporizador de descanso: cuenta atrás grande y una barra que se vacía.
+ * Sirve para el descanso entre series y para el descanso entre ejercicios.
+ * Al llegar a 0 invita a empezar lo siguiente; antes de eso, permite
+ * saltarse el descanso.
  */
 import { StyleSheet, View } from 'react-native';
 
@@ -16,16 +17,18 @@ type TemporizadorDescansoProps = {
   restante: number;
   /** Duración total del descanso, para dibujar la barra. */
   duracion: number;
-  serieSiguiente: number;
-  totalSeries: number;
+  /** Qué viene después, para la etiqueta: "serie 2 de 4", "Sentadillas"… */
+  siguiente: string;
+  /** Texto del botón cuando el descanso termina: "Comenzar serie 2"… */
+  tituloComenzar: string;
   onTerminar: () => void;
 };
 
 export function TemporizadorDescanso({
   restante,
   duracion,
-  serieSiguiente,
-  totalSeries,
+  siguiente,
+  tituloComenzar,
   onTerminar,
 }: TemporizadorDescansoProps) {
   const terminado = restante <= 0;
@@ -34,8 +37,7 @@ export function TemporizadorDescanso({
   return (
     <View style={styles.contenedor}>
       <ThemedText type="small" themeColor="textSecondary" style={styles.etiqueta}>
-        {terminado ? '¡Descanso terminado!' : 'Descanso'} · siguiente: serie {serieSiguiente} de{' '}
-        {totalSeries}
+        {terminado ? '¡Descanso terminado!' : 'Descanso'} · siguiente: {siguiente}
       </ThemedText>
 
       <ThemedText
@@ -49,7 +51,7 @@ export function TemporizadorDescanso({
       <BarraProgreso fraccion={fraccion} etiqueta="Tiempo de descanso restante" />
 
       <Boton
-        titulo={terminado ? `Comenzar serie ${serieSiguiente}` : 'Saltar descanso'}
+        titulo={terminado ? tituloComenzar : 'Saltar descanso'}
         icono={terminado ? 'play' : undefined}
         variante={terminado ? 'primario' : 'secundario'}
         onPress={onTerminar}

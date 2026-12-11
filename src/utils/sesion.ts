@@ -10,6 +10,10 @@
  *   pendiente → serie 1 → descanso → serie 2 → descanso → … → última serie → completado
  *   ("cancelar" devuelve el ejercicio en curso a pendiente y se pierde su avance)
  *
+ * Al completar un ejercicio, si quedan otros pendientes, empieza el DESCANSO
+ * ENTRE EJERCICIOS (`descansoEjercicio`). Mientras dura no se puede comenzar
+ * otro ejercicio; termina con "terminar_descanso_ejercicio" (Saltar o Comenzar).
+ *
  * Ejercicios POR TIEMPO (calentamiento 5 min, cardio 10 min): tienen una sola
  * "serie" y su temporizador NO arranca solo. Al pulsar "Iniciar" se guarda la
  * hora de inicio en `desde`; la cuenta atrás se calcula con ella, igual que el
@@ -35,6 +39,12 @@ export interface EstadoSesion {
   totales: number[];
   /** Índice del ejercicio en curso; null si ninguno. Solo puede haber uno a la vez. */
   activo: number | null;
+  /**
+   * Descanso antes del siguiente ejercicio: `tras` = índice del ejercicio que
+   * se acaba de completar, `desde` = momento en que empezó (milisegundos).
+   * null si no hay ninguno en marcha.
+   */
+  descansoEjercicio: { tras: number; desde: number } | null;
 }
 
 export type AccionSesion =
@@ -43,6 +53,8 @@ export type AccionSesion =
   | { tipo: 'iniciar_temporizador'; ahora: number }
   | { tipo: 'terminar_serie'; ahora: number }
   | { tipo: 'terminar_descanso' }
+  /** Termina (o salta) el descanso entre ejercicios. */
+  | { tipo: 'terminar_descanso_ejercicio' }
   | { tipo: 'cancelar' };
 
 /** Cuántas series tiene un ejercicio. Los de tiempo o sin series cuentan como 1. */
@@ -56,6 +68,7 @@ export function crearSesion(ejercicios: readonly EjercicioRutina[]): EstadoSesio
     ejercicios: ejercicios.map(() => ({ fase: 'pendiente' })),
     totales: ejercicios.map((e) => totalSeries(e.objetivo)),
     activo: null,
+    descansoEjercicio: null,
   };
 }
 
@@ -70,6 +83,8 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
     case 'comenzar': {
       // No se puede empezar otro ejercicio mientras hay uno en curso.
       if (estado.activo !== null) return estado;
+      // Tampoco durante el descanso entre ejercicios.
+      if (estado.descansoEjercicio !== null) return estado;
       if (estado.ejercicios[accion.indice]?.fase !== 'pendiente') return estado;
       return {
         ...estado,
@@ -94,12 +109,16 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
       const actual = estado.ejercicios[estado.activo];
       if (actual.fase !== 'serie') return estado;
 
-      // Última serie: el ejercicio termina y queda libre el siguiente.
+      // Última serie: el ejercicio termina. Si quedan ejercicios, empieza
+      // el descanso antes del siguiente; si era el último, no hace falta.
       if (actual.serie >= estado.totales[estado.activo]) {
+        const ejercicios = conEjercicio(estado, estado.activo, { fase: 'completado' });
+        const quedanPendientes = ejercicios.some((e) => e.fase === 'pendiente');
         return {
           ...estado,
           activo: null,
-          ejercicios: conEjercicio(estado, estado.activo, { fase: 'completado' }),
+          ejercicios,
+          descansoEjercicio: quedanPendientes ? { tras: estado.activo, desde: accion.ahora } : null,
         };
       }
       return {
@@ -122,6 +141,11 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
       };
     }
 
+    case 'terminar_descanso_ejercicio': {
+      if (estado.descansoEjercicio === null) return estado;
+      return { ...estado, descansoEjercicio: null };
+    }
+
     case 'cancelar': {
       // Cierra el ejercicio en curso: vuelve a pendiente y queda libre para empezar otro.
       if (estado.activo === null) return estado;
@@ -137,6 +161,17 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
 /** true cuando todos los ejercicios están completados. */
 export function sesionCompletada(estado: EstadoSesion): boolean {
   return estado.ejercicios.length > 0 && estado.ejercicios.every((e) => e.fase === 'completado');
+}
+
+/**
+ * El ejercicio que toca después de `tras`: el primero pendiente que venga
+ * detrás o, si no hay, el primero pendiente desde el principio. null si no queda ninguno.
+ */
+export function siguientePendiente(estado: EstadoSesion, tras: number): number | null {
+  const pendientes = estado.ejercicios
+    .map((e, i) => (e.fase === 'pendiente' ? i : -1))
+    .filter((i) => i >= 0);
+  return pendientes.find((i) => i > tras) ?? pendientes[0] ?? null;
 }
 
 /** Cuántos ejercicios se han completado. */

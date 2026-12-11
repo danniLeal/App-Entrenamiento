@@ -42,6 +42,8 @@ interface ValorRutinasUsuario {
   /** Guarda la rutina y la devuelve con su id. */
   crearRutina: (nueva: NuevaRutina) => Rutina;
   eliminarRutina: (id: string) => void;
+  /** Cambia el nombre de una rutina propia (sin espacios sobrantes; vacío no hace nada). */
+  renombrarRutina: (id: string, titulo: string) => void;
   /** Busca entre las rutinas del PDF y las propias. */
   buscarRutina: (id: string) => Rutina | undefined;
   /** Qué rutina propia toca cada día (solo las que siguen existiendo). */
@@ -173,6 +175,13 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
     }
   };
 
+  const renombrarRutina = (id: string, titulo: string) => {
+    const limpio = titulo.trim();
+    if (limpio === '') return;
+    setRutinas((actuales) => actuales.map((r) => (r.id === id ? { ...r, titulo: limpio } : r)));
+    avisarSiFalla(almacen.renombrarRutina(id, limpio), 'cambiar el nombre de la rutina');
+  };
+
   const buscarRutina = (id: string) =>
     RUTINAS.find((r) => r.id === id) ?? rutinas.find((r) => r.id === id);
 
@@ -192,6 +201,7 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
         cargando,
         crearRutina,
         eliminarRutina,
+        renombrarRutina,
         buscarRutina,
         asignaciones,
         asignarDia,

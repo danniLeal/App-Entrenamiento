@@ -26,6 +26,8 @@ export interface Almacen {
   cargarRutinas(): Promise<Rutina[]>;
   guardarRutina(rutina: Rutina): Promise<void>;
   eliminarRutina(id: string): Promise<void>;
+  /** Cambia el nombre de una rutina propia. */
+  renombrarRutina(id: string, titulo: string): Promise<void>;
   cargarProgreso(): Promise<DatosProgreso>;
   guardarMovimiento(movimiento: MovimientoXP): Promise<void>;
   guardarCompletada(completada: RutinaCompletada): Promise<void>;

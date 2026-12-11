@@ -52,6 +52,11 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
       comprobar(await supabase.from('rutinas_propias').delete().eq('id', id));
     },
 
+    async renombrarRutina(id, titulo) {
+      // Las reglas de la base de datos solo dejan cambiar el nombre de TUS rutinas.
+      comprobar(await supabase.from('rutinas_propias').update({ titulo }).eq('id', id));
+    },
+
     async cargarProgreso() {
       const movimientos = comprobar(
         await supabase
