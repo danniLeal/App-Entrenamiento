@@ -3,7 +3,7 @@
  * - Encabezado con el botón ✕ a la derecha, que cierra el menú y
  *   vuelve a Inicio (por eso no hay un enlace "Inicio").
  * - Mi cuenta, lo primero (muestra el nombre si hay sesión iniciada; si no,
- *   "Crear cuenta").
+ *   "Iniciar sesión").
  * - Enlaces a Progreso, Crear rutina, Mi rutina (las guardadas) y Explorar ejercicios.
  */
 import { router } from 'expo-router';
@@ -24,7 +24,7 @@ type Seccion = {
 };
 
 /** Va la primera del menú. */
-const CUENTA: Seccion = { titulo: 'Mi cuenta', detalle: 'Crear cuenta', ruta: '/cuenta' };
+const CUENTA: Seccion = { titulo: 'Mi cuenta', detalle: 'Iniciar sesión', ruta: '/cuenta' };
 
 /** Secciones con pantalla propia, debajo de Mi cuenta. */
 const SECCIONES: Seccion[] = [
