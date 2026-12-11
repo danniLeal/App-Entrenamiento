@@ -54,8 +54,8 @@ export default function ProgresoScreen() {
       <CabeceraRangos xp={xp} />
 
       <View style={styles.cifras}>
-        <Cifra icono="check" valor={diasEntrenados} etiqueta={diasEntrenados === 1 ? 'Día entrenado' : 'Días entrenados'} />
-        <Cifra icono="rayo" valor={racha} etiqueta={racha === 1 ? 'Día de racha' : 'Días de racha'} />
+        <Cifra icono="check" valor={diasEntrenados} etiqueta="Días entrenados" />
+        <Cifra icono="rayo" valor={racha} etiqueta="Días de racha" />
         <Cifra icono="estrella" valor={miles(Math.floor(xp))} etiqueta="XP total" />
       </View>
 
