@@ -13,17 +13,12 @@ export function rutinaDelDia(rutinas: readonly Rutina[], dia: DiaSemana): Rutina
 export type AsignacionesSemana = Partial<Record<DiaSemana, string>>;
 
 /**
- * Plan semanal que ve Inicio.
- * - Con días asignados: cada día asignado lleva su rutina propia (con ese
- *   `dia`); los días sin rutina son de DESCANSO.
- * - Sin ningún día asignado (o si las rutinas asignadas ya no existen): el
- *   plan del PDF tal cual.
- * Las variantes del PDF (sin día) se conservan en los dos casos.
- *
- * Así la racha, el bono y la "próxima rutina" funcionan igual con los dos planes.
+ * Plan semanal que ve Inicio: cada día asignado lleva su rutina (con ese
+ * `dia`); los días sin rutina son de DESCANSO. Sin ningún día asignado (o si
+ * las rutinas asignadas ya no existen), el plan está vacío.
+ * También lo usan la racha, las faltas y la "próxima rutina".
  */
 export function planSemanal(
-  pdf: readonly Rutina[],
   propias: readonly Rutina[],
   asignaciones: AsignacionesSemana,
 ): readonly Rutina[] {
@@ -32,8 +27,7 @@ export function planSemanal(
     const rutina = propias.find((r) => r.id === asignaciones[dia]);
     if (rutina) asignadas.push({ ...rutina, dia });
   }
-  if (asignadas.length === 0) return pdf;
-  return [...asignadas, ...pdf.filter((r) => r.dia === null)];
+  return asignadas;
 }
 
 /** getDay() de JavaScript devuelve 0 para domingo, 1 para lunes, etc. */
@@ -68,8 +62,8 @@ export function puedeIniciarse(rutina: Rutina, fecha: Date): boolean {
 }
 
 /**
- * Días en que se puede empezar una rutina: su día fijo (rutinas del PDF) o,
- * si es propia, los días que tiene asignados en el plan semanal.
+ * Días en que se puede empezar una rutina: su día fijo (en el plan semanal) o
+ * los días que tiene asignados en el plan semanal.
  * Lista vacía = se puede hacer cualquier día (rutina propia sin días).
  */
 export function diasPermitidos(rutina: Rutina, diasAsignados: readonly DiaSemana[]): readonly DiaSemana[] {

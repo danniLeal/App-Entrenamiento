@@ -1,7 +1,6 @@
 /**
- * Secciones de la rutina por grupo muscular.
- * Cada rutina indica a qué grupos pertenece (ver data/rutina-basica.ts)
- * y aparece en la sección de cada uno de ellos.
+ * Grupos musculares: clasifican los ejercicios del catálogo.
+ * Cada rutina tiene los grupos de sus ejercicios (ver context/rutinas-usuario.tsx).
  */
 export const GRUPOS = [
   { id: 'brazo', nombre: 'Brazo' },

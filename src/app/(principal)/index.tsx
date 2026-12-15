@@ -10,8 +10,9 @@
  *    Cuando ya se completó, sigue visible con el mensaje "Rutina completada"
  *    y debajo aparece una tarjeta pequeña con la PRÓXIMA rutina, bloqueada
  *    hasta que llegue su día.
- *    Si en "Mi rutina" armaste tu plan semanal, sale la rutina propia de ese
- *    día (o descanso si no tiene), también con castigo (ver planSemanal).
+ *    Sale la rutina que asignaste a ese día en "Mi rutina", o descanso.
+ *    - Sin ninguna rutina creada: solo la tarjeta "Arma tu rutina".
+ *    - Con rutinas pero sin días asignados: "Organiza tu semana".
  *    Mientras se leen las rutinas guardadas, esta sección no se muestra.
  * Las rutinas por grupo muscular están en el menú lateral (☰).
 
@@ -21,6 +22,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { TarjetaRango } from '@/components/progreso/tarjeta-rango';
 import { InsigniaDia } from '@/components/rutinas/insignia-dia';
+import { TarjetaArmaTuRutina } from '@/components/rutinas/tarjeta-arma-tu-rutina';
 import { TarjetaProximaRutina } from '@/components/rutinas/tarjeta-proxima-rutina';
 import { VistaPreviaRutina } from '@/components/rutinas/vista-previa-rutina';
 import { Boton } from '@/components/ui/boton';
@@ -45,8 +47,10 @@ export default function InicioScreen() {
     useProgreso();
   // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
   const enPantalla = useIsFocused();
-  // Tu plan semanal (ver "Mi rutina") o, si no asignaste días, el del PDF.
-  const { plan, cargando: cargandoRutinas } = useRutinasUsuario();
+  // Tu plan semanal (ver "Mi rutina"); vacío si no asignaste días.
+  const { plan, hayPlan, rutinas, lecturaFallida, cargando: cargandoRutinas } = useRutinasUsuario();
+  // Si falló la lectura no sabemos si tiene rutinas: mejor no invitar a crear la primera.
+  const sinRutinas = !lecturaFallida && rutinas.length === 0;
 
   const fecha = new Date();
   const hoy = diaDeLaSemana(fecha);
@@ -57,7 +61,7 @@ export default function InicioScreen() {
   const fechasCompletadas = rutinasCompletadas.map((r) => r.fecha);
   const racha = calcularRacha(fechasCompletadas, plan, fecha);
 
-  // Castigo (plan del PDF o tu plan semanal): mientras la rutina de hoy está
+  // Castigo: mientras la rutina de hoy está
   // pendiente (y ya se leyó el progreso).
   const castigo =
     !cargando &&
@@ -164,6 +168,25 @@ export default function InicioScreen() {
             </>
           )}
         </VistaPreviaRutina>
+      ) : sinRutinas ? (
+        <TarjetaArmaTuRutina />
+      ) : lecturaFallida ? (
+        <Tarjeta>
+          <ThemedText style={styles.tituloSeccion}>No se pudieron leer tus rutinas</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Revisa tu conexión y vuelve a abrir la app.
+          </ThemedText>
+        </Tarjeta>
+      ) : !hayPlan ? (
+        <Tarjeta variante="destacada">
+          <View style={styles.textos}>
+            <ThemedText style={styles.tituloSeccion}>Organiza tu semana</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Ya tienes rutinas. Elige qué días toca cada una para verlas aquí.
+            </ThemedText>
+          </View>
+          <Boton titulo="Asignar días" icono="reloj" onPress={() => router.push('/rutinas')} />
+        </Tarjeta>
       ) : (
         <Tarjeta style={styles.descanso}>
           <View style={styles.textoDescanso}>
@@ -248,6 +271,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  textos: {
+    gap: Spacing.one,
   },
   textoDescanso: {
     flex: 1,

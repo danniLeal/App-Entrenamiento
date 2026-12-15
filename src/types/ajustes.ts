@@ -13,7 +13,7 @@ export interface Ajustes {
   tema?: PreferenciaTema;
   /**
    * Plan semanal propio: qué rutina propia (su id) toca cada día. Los días
-   * sin rutina son de descanso. Sin ningún día asignado, Inicio usa el plan del PDF.
+   * sin rutina son de descanso. Sin ningún día asignado, no hay rutina de hoy.
    */
   planSemanal?: Partial<Record<DiaSemana, string>>;
 }

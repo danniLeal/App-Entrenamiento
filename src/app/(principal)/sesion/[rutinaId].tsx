@@ -87,12 +87,12 @@ function Sesion() {
   const theme = useTheme();
   const { rutinaId } = useLocalSearchParams<{ rutinaId: string }>();
   const { completarRutina, rutinasCompletadas } = useProgreso();
-  // Busca entre las rutinas del PDF y las creadas por el usuario.
+  // Busca entre las rutinas creadas por el usuario.
   // `plan`: el plan semanal de Inicio, para calcular la racha al terminar.
   const { buscarRutina, plan, diasDe } = useRutinasUsuario();
   const original = buscarRutina(rutinaId);
   // El castigo se decide al abrir la sesión y ya no cambia mientras dura.
-  // Se aplica a la rutina que toca hoy en el plan (del PDF o el tuyo).
+  // Se aplica a la rutina que toca hoy en tu plan semanal.
   const [castigada] = useState(() => {
     const hoy = new Date();
     return (
@@ -203,8 +203,8 @@ function Sesion() {
   }
 
   // Una rutina de otro día no se puede empezar antes de tiempo (por ejemplo,
-  // entrando a "/sesion/jueves" un miércoles). Vale para las del PDF (su día
-  // fijo) y para las propias con días asignados en "Mi semana".
+  // entrando a "/sesion/jueves" un miércoles). Vale para las rutinas con
+  // días asignados en "Mi semana".
   const permitidos = diasPermitidos(rutina, diasDe(rutina.id));
   if (!puedeEmpezarseEl(permitidos, new Date())) {
     return (

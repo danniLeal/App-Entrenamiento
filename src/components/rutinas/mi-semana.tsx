@@ -7,7 +7,7 @@
  *     [Espalda y bíceps] [Pierna] [✓ Descanso]
  *
  * Cada día tiene una rutina propia o es de descanso. Una misma rutina puede
- * ir en varios días. Si no hay ningún día asignado, Inicio usa el plan del PDF.
+ * ir en varios días. Sin ningún día asignado, Inicio invita a organizar la semana.
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,7 +24,7 @@ import type { DiaSemana } from '@/types/rutina';
 
 export function MiSemana() {
   const theme = useTheme();
-  const { rutinas, asignaciones, asignarDia, planPropio } = useRutinasUsuario();
+  const { rutinas, asignaciones, asignarDia, hayPlan } = useRutinasUsuario();
   /** Día cuyas opciones están abiertas (solo uno a la vez). */
   const [abierto, setAbierto] = useState<DiaSemana | null>(null);
 
@@ -38,9 +38,9 @@ export function MiSemana() {
       <View style={styles.cabecera}>
         <ThemedText style={styles.titulo}>Mi semana</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {planPropio
+          {hayPlan
             ? 'Inicio muestra la rutina de cada día. Los días sin rutina son de descanso.'
-            : 'Asigna tus rutinas a los días. Mientras no asignes ninguno, Inicio usa el plan del PDF.'}
+            : 'Asigna tus rutinas a los días para que Inicio te muestre la que toca.'}
         </ThemedText>
       </View>
 

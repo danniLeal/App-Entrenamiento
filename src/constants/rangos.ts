@@ -2,7 +2,7 @@
  * Umbrales de XP de cada rango (valores PROVISIONALES del documento de contexto).
  * Deben ir ordenados de menor a mayor xpMinima.
  *
- *   E: 0–499 · D: 500–1.199 · C: 1.200–2.499 · B: 2.500–4.499 · A: 4.500–6.999 · S: 7.000+
+ *   E: 0–499 · D: 500–1.199 · C: 1.200–8.999 · B: 9.000–15.999 · A: 16.000–24.999 · S: 25.000+
  */
 import type { Rango, RangoId } from '@/types/progreso';
 
@@ -10,9 +10,9 @@ export const RANGOS: readonly Rango[] = [
   { id: 'E', xpMinima: 0 },
   { id: 'D', xpMinima: 500 },
   { id: 'C', xpMinima: 1200 },
-  { id: 'B', xpMinima: 2500 },
-  { id: 'A', xpMinima: 4500 },
-  { id: 'S', xpMinima: 7000 },
+  { id: 'B', xpMinima: 9000 },
+  { id: 'A', xpMinima: 16000 },
+  { id: 'S', xpMinima: 25000 },
 ];
 
 /**

@@ -26,7 +26,6 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { MOVIMIENTOS_ANULADOS, XP_POR_RUTINA } from '@/constants/xp';
 import { useCuenta } from '@/context/cuenta';
-import { RUTINAS } from '@/data/rutina-basica';
 import type { MotivoXP, MovimientoXP, RutinaCompletada } from '@/types/progreso';
 import type { Rutina } from '@/types/rutina';
 import { bonoRacha, calcularRacha } from '@/utils/racha';
@@ -60,7 +59,7 @@ interface ValorProgreso {
    * Marca la rutina como hecha hoy y suma su XP con la bonificación por racha
    * (una sola vez por sesión). Devuelve el desglose, o null si ya se premió.
    */
-  completarRutina: (rutinaId: string, sesionId: string, plan?: readonly Rutina[]) => Premio | null;
+  completarRutina: (rutinaId: string, sesionId: string, plan: readonly Rutina[]) => Premio | null;
   /** ¿Se completó esta rutina en ese día? */
   rutinaCompletadaEl: (rutinaId: string, fecha: Date) => boolean;
   /** XP total que dio esta rutina ese día (con bonificación), o null si no se completó. */
@@ -121,11 +120,11 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
 
   const xp = sumarXP(movimientos);
 
-  /** `plan`: el plan semanal con el que se calcula la racha (por defecto, el del PDF). */
+  /** `plan`: el plan semanal con el que se calcula la racha. */
   const completarRutina = (
     rutinaId: string,
     sesionId: string,
-    plan: readonly Rutina[] = RUTINAS,
+    plan: readonly Rutina[],
   ): Premio | null => {
     if (rutinasCompletadas.some((r) => r.sesionId === sesionId)) return null;
     const ahora = new Date();

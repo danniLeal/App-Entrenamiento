@@ -515,3 +515,25 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - **Dónde se ve:** la tarjeta de rango muestra "−10 XP" en rojo mientras baja la XP, y el aviso de castigo de Inicio indica la XP perdida.
 - **Sin cuenta** no hay pérdida al reabrir la app, porque todo se borra (Parte 44).
 - ⚠ **Hay que volver a ejecutar `supabase/esquema.sql`** en el SQL Editor: la base de datos solo aceptaba XP positiva. Hasta entonces, las faltas no se guardan en la cuenta.
+
+## Parte 51: más XP para Élite y Leyenda ✅
+
+- `constants/rangos.ts`: **A (Élite)** empieza en **9.000 XP** (antes 4.500) y **S (Leyenda)** en **12.000 XP** (antes 7.000). Los demás rangos no cambian; Disciplinado (B) ahora va de 2.500 a 8.999.
+- Todas las pantallas leen estos valores de ahí, así que no hubo que cambiar nada más.
+
+## Parte 52: rangos altos más difíciles ✅
+
+- `constants/rangos.ts` (sustituye los valores de la Parte 51): **B (Disciplinado)** empieza en **9.000 XP** (antes 2.500), **A (Élite)** en **16.000** y **S (Leyenda)** en **25.000**. C (Constante) ahora va de 1.200 a 8.999.
+- El bono de racha reducido (+2) empieza en Disciplinado, así que ahora se aplica desde 9.000 XP.
+
+## Parte 53: tarjeta "Arma tu rutina" en Inicio ✅
+
+- **`components/rutinas/tarjeta-arma-tu-rutina.tsx`** (nuevo): invita a crear la primera rutina; su botón abre `/rutinas/nueva`.
+- **Inicio** la muestra entre el rango y la rutina de hoy solo si no hay ninguna rutina propia. No sale mientras se cargan las rutinas ni si falló su lectura, y desaparece al crear la primera.
+
+## Parte 54: se quita la rutina de ejemplo del PDF ✅
+
+- Era solo una muestra mientras se construía la app. Se borró `data/rutina-basica.ts` (sigue en el historial de git); las partes anteriores que hablan del "plan del PDF" ya no aplican.
+- **`planSemanal(propias, asignaciones)`** (`utils/rutina.ts`) usa solo tus rutinas. Sin días asignados, el plan está vacío: no hay castigo ni se resta XP. `planPropio` pasa a llamarse `hayPlan`.
+- **Inicio**, en lugar de la rutina de hoy, muestra: "Arma tu rutina" si no hay ninguna creada; "Organiza tu semana" (abre Mi rutina) si hay rutinas sin días; o un aviso si no se pudieron leer.
+- Los ejercicios del PDF siguen en el catálogo, para armar rutinas con ellos.
