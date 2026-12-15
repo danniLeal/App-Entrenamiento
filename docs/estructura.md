@@ -266,6 +266,8 @@ Inicio sigue una referencia visual nueva. La fuente y la barra de XP no cambiaro
 
 ## Parte 17: bonificación por racha y castigo por saltarse un día ✅
 
+> Los valores de la bonificación cambiaron en la Parte 50, que además añade la pérdida de XP.
+
 Las reglas están en `utils/racha.ts` y los valores en `constants/xp.ts`:
 
 - **Bonificación:** la primera rutina completada de cada día suma `XP_POR_RUTINA` (100) más **10 XP por cada día de racha**, hasta **+100** (`BONO_RACHA_POR_DIA`, `BONO_RACHA_MAXIMO`). Repetir rutinas el mismo día no da más bono. Se guarda como un solo movimiento con el total (máximo 200, dentro del límite de 500 de la base de datos).
@@ -502,3 +504,14 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - `components/ui/icono.tsx`: icono nuevo `lapiz`.
 - **`supabase/esquema.sql`:** regla nueva "rutinas: cambiar las mias" y `grant update (titulo)`: cada usuario solo puede cambiar el **nombre** de **sus** rutinas, no los ejercicios ni el dueño. ⚠ **Hay que volver a ejecutar el archivo** en el SQL Editor de Supabase; si no, renombrar con sesión iniciada da "No se pudo cambiar el nombre de la rutina".
 - El nuevo nombre aparece en todas partes (Mi semana, Inicio, la sesión), porque se buscan por su id.
+
+## Parte 50: bono fijo por racha y −10 XP por día fallado ✅
+
+- **Bono por racha fijo** (`constants/xp.ts`): **+5 XP** (`BONO_RACHA`), sin importar cuántos días lleves. Desde el rango B, Disciplinado, en adelante (también A y S) es de **+2 XP** (`BONO_RACHA_REDUCIDO`). Cuenta el rango que tienes antes de completar la rutina. Sigue siendo solo para la primera rutina del día.
+- **Día fallado:** cada día con rutina sin completar resta **10 XP** (`PENALIZACION_DIA_FALLADO`). Se suma al castigo de repeticiones ×2, que no cambia. Los días de descanso no cuentan, ni los anteriores a tu primera rutina o al 15/12/2026 (`PENALIZACION_DESDE`).
+- **`utils/racha.ts` → `diasFallados()`** decide qué días son falta; solo mira después de tu último día entrenado o ya descontado.
+- **`hooks/use-penalizar-faltas.ts`** (nuevo): registra las faltas al abrir la app, al iniciar sesión o al volver a ella otro día. Cada una es un movimiento `dia_fallado` con la fecha como referencia, así que no se descuenta dos veces. Se usa en `app/_layout.tsx` (`RevisorFaltas`). Si no se pudo leer tu plan (`lecturaFallida` en `rutinas-usuario.tsx`), no descuenta nada.
+- **`utils/rangos.ts` → `sumarXP()`**: la XP total nunca baja de 0. Sí se puede bajar de rango.
+- **Dónde se ve:** la tarjeta de rango muestra "−10 XP" en rojo mientras baja la XP, y el aviso de castigo de Inicio indica la XP perdida.
+- **Sin cuenta** no hay pérdida al reabrir la app, porque todo se borra (Parte 44).
+- ⚠ **Hay que volver a ejecutar `supabase/esquema.sql`** en el SQL Editor: la base de datos solo aceptaba XP positiva. Hasta entonces, las faltas no se guardan en la cuenta.

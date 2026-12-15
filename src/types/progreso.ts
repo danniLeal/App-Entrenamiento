@@ -8,7 +8,9 @@ export type MotivoXP =
   | 'desafio_completado'
   | 'record_personal'
   | 'objetivo_semanal'
-  | 'actividad_adicional';
+  | 'actividad_adicional'
+  /** El único que RESTA: un día con rutina sin completar. */
+  | 'dia_fallado';
 
 /**
  * Cada concesión de XP queda registrada como un movimiento.
@@ -19,9 +21,10 @@ export type MotivoXP =
 export interface MovimientoXP {
   id: string;
   usuarioId: string;
+  /** Negativa solo en 'dia_fallado'. */
   cantidad: number;
   motivo: MotivoXP;
-  /** Id de lo que se premia: la sesión, el desafío, el récord... */
+  /** Id de lo que se premia: la sesión, el desafío, el récord... (en 'dia_fallado', la fecha). */
   referenciaId: string;
   /** Fecha en formato ISO 8601, en UTC. */
   otorgadoEn: string;

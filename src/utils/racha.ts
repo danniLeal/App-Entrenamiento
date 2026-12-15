@@ -8,16 +8,26 @@
  *   en el plan) → no suma ni rompe la racha.
  * - Cualquier otro día sin entrenar → la racha se corta ahí.
  *
- * Además, aquí están las dos reglas de constancia:
- * - BONIFICACIÓN: XP extra al completar la primera rutina del día, según la racha.
+ * Además, aquí están las reglas de constancia:
+ * - BONIFICACIÓN: XP extra fija al completar la primera rutina del día
+ *   (menor desde el rango Disciplinado).
+ * - PENALIZACIÓN: cada día con rutina sin completar resta XP.
  * - CASTIGO: si te saltaste tu último día de entrenamiento, la rutina de hoy
  *   lleva el doble de repeticiones.
  *
  * Son funciones puras: reciben las fechas y el plan, y devuelven un resultado.
  */
-import { BONO_RACHA_MAXIMO, BONO_RACHA_POR_DIA, MULTIPLICADOR_CASTIGO } from '@/constants/xp';
+import { RANGOS } from '@/constants/rangos';
+import {
+  BONO_RACHA,
+  BONO_RACHA_REDUCIDO,
+  MULTIPLICADOR_CASTIGO,
+  PENALIZACION_DESDE,
+  RANGO_BONO_REDUCIDO,
+} from '@/constants/xp';
 import type { Rutina } from '@/types/rutina';
 
+import { obtenerRango } from './rangos';
 import { diaDeLaSemana, fechaLocal, rutinaDelDia } from './rutina';
 
 /** Límite de seguridad: nunca mira más de un año hacia atrás. */
@@ -54,9 +64,46 @@ export function calcularRacha(
   return racha;
 }
 
-/** Racha de 3 días → +30 XP. Nunca pasa de BONO_RACHA_MAXIMO. */
-export function bonoRacha(racha: number): number {
-  return Math.min(Math.max(racha, 0) * BONO_RACHA_POR_DIA, BONO_RACHA_MAXIMO);
+/**
+ * XP extra por tener racha: siempre la misma, sin importar cuántos días lleves.
+ * Depende del rango que tienes ANTES de completar la rutina: +5, o +2 desde
+ * Disciplinado (B) en adelante.
+ */
+export function bonoRacha(racha: number, xp: number): number {
+  if (racha <= 0) return 0;
+  const reducido =
+    RANGOS.indexOf(obtenerRango(xp)) >= RANGOS.findIndex((r) => r.id === RANGO_BONO_REDUCIDO);
+  return reducido ? BONO_RACHA_REDUCIDO : BONO_RACHA;
+}
+
+/**
+ * Días con rutina que no se completaron y aún no se han descontado
+ * ("AAAA-MM-DD", del más antiguo al más reciente).
+ *
+ * - Hoy no cuenta: todavía hay tiempo. Los días de descanso tampoco.
+ * - Solo mira DESPUÉS de tu último día entrenado o ya descontado. Lo anterior
+ *   ya se revisó, y así cambiar el plan semanal no crea faltas en el pasado.
+ * - Sin ninguna rutina completada no hay faltas: aún no has empezado.
+ */
+export function diasFallados(
+  fechasCompletadas: readonly string[],
+  fechasPenalizadas: readonly string[],
+  rutinas: readonly Rutina[],
+  hoy: Date,
+): string[] {
+  if (fechasCompletadas.length === 0) return [];
+  // Las fechas "AAAA-MM-DD" se ordenan bien como texto.
+  const ultima = [...fechasCompletadas, ...fechasPenalizadas].sort().at(-1) ?? '';
+  const faltas: string[] = [];
+  const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 12);
+
+  for (let i = 0; i < MAXIMO_DIAS; i++) {
+    dia.setDate(dia.getDate() - 1);
+    const fecha = fechaLocal(dia);
+    if (fecha <= ultima || fecha < PENALIZACION_DESDE) break;
+    if (!esDiaDeDescanso(rutinas, dia)) faltas.unshift(fecha);
+  }
+  return faltas;
 }
 
 /**

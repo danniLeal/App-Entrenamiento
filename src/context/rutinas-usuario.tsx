@@ -39,6 +39,8 @@ interface ValorRutinasUsuario {
   rutinas: Rutina[];
   /** true mientras se leen las rutinas guardadas. */
   cargando: boolean;
+  /** true si no se pudieron leer las rutinas o el plan: `plan` puede no ser el tuyo. */
+  lecturaFallida: boolean;
   /** Guarda la rutina y la devuelve con su id. */
   crearRutina: (nueva: NuevaRutina) => Rutina;
   eliminarRutina: (id: string) => void;
@@ -92,6 +94,7 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
   const [ajustes, setAjustes] = useState<Ajustes>({});
   // Id del almacén cuyas rutinas ya están en pantalla.
   const [cargadoDe, setCargadoDe] = useState<string | null>(null);
+  const [lecturaFallida, setLecturaFallida] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
 
   /** Si falla, lo deja en la consola y avisa en pantalla (sin romper la app). */
@@ -106,14 +109,17 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (preparando) return;
     let activo = true;
+    let fallo = false;
     Promise.all([
       almacen.cargarRutinas().catch((error: unknown) => {
         console.warn('No se pudieron leer las rutinas guardadas', error);
+        fallo = true;
         if (activo) setErrorGuardado('No se pudieron leer tus rutinas guardadas.');
         return [];
       }),
       almacen.cargarAjustes().catch((error: unknown): Ajustes => {
         console.warn('No se pudieron leer los ajustes guardados', error);
+        fallo = true;
         if (activo) setErrorGuardado('No se pudo leer tu plan semanal guardado.');
         return {};
       }),
@@ -121,6 +127,7 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
       if (!activo) return;
       setRutinas(guardadas);
       setAjustes(ajustesGuardados);
+      setLecturaFallida(fallo);
       setCargadoDe(almacen.id);
     });
     return () => {
@@ -199,6 +206,7 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
       value={{
         rutinas,
         cargando,
+        lecturaFallida,
         crearRutina,
         eliminarRutina,
         renombrarRutina,

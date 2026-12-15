@@ -41,7 +41,8 @@ import { diaDeLaSemana, fechaLocal, proximaRutina, rutinaDelDia } from '@/utils/
 export default function InicioScreen() {
   const navigation = useNavigation();
   const theme = useTheme();
-  const { xp, cargando, rutinaCompletadaEl, rutinasCompletadas, xpGanadaEl } = useProgreso();
+  const { xp, cargando, rutinaCompletadaEl, rutinasCompletadas, xpGanadaEl, movimientos } =
+    useProgreso();
   // Inicio sigue cargado detrás de otras pantallas; solo animamos la XP cuando se ve.
   const enPantalla = useIsFocused();
   // Tu plan semanal (ver "Mi rutina") o, si no asignaste días, el del PDF.
@@ -65,12 +66,18 @@ export default function InicioScreen() {
     hayCastigo(fechasCompletadas, plan, fecha);
   const rutinaHoy = rutinaPlan && castigo ? aplicarCastigo(rutinaPlan) : rutinaPlan;
 
+  // XP descontada por los días fallados desde tu último entrenamiento.
+  const ultimoEntreno = [...fechasCompletadas].sort().at(-1) ?? '';
+  const xpPerdida = movimientos
+    .filter((m) => m.motivo === 'dia_fallado' && m.referenciaId > ultimoEntreno)
+    .reduce((total, m) => total - m.cantidad, 0);
+
   // XP que dará completarla: la base más el bono de la racha que tendrías al terminar
   // (sin bono si hoy ya completaste otra rutina).
   const yaEntrenoHoy = fechasCompletadas.includes(fechaLocal(fecha));
   const bonoHoy = yaEntrenoHoy
     ? 0
-    : bonoRacha(calcularRacha([...fechasCompletadas, fechaLocal(fecha)], plan, fecha));
+    : bonoRacha(calcularRacha([...fechasCompletadas, fechaLocal(fecha)], plan, fecha), xp);
   const xpGanadaHoy = rutinaPlan ? xpGanadaEl(rutinaPlan.id, fecha) : null;
 
   return (
@@ -137,6 +144,7 @@ export default function InicioScreen() {
                   </ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     Te saltaste tu último día de entrenamiento.
+                    {xpPerdida > 0 ? ` Penalización por días fallados: −${xpPerdida} XP.` : ''}
                   </ThemedText>
                 </View>
               )}

@@ -36,6 +36,7 @@ import { ProveedorCuenta } from '@/context/cuenta';
 import { ProveedorTema, usePreferenciaTema } from '@/context/preferencia-tema';
 import { ProveedorProgreso } from '@/context/progreso';
 import { ProveedorRutinasUsuario } from '@/context/rutinas-usuario';
+import { usePenalizarFaltas } from '@/hooks/use-penalizar-faltas';
 
 // La pantalla de carga se queda hasta que Poppins esté lista.
 SplashScreen.preventAutoHideAsync();
@@ -73,6 +74,7 @@ export default function RootLayout() {
         <ProveedorTema>
           <ProveedorProgreso>
             <ProveedorRutinasUsuario>
+              <RevisorFaltas />
               <NavegacionConTema />
             </ProveedorRutinasUsuario>
           </ProveedorProgreso>
@@ -80,6 +82,15 @@ export default function RootLayout() {
       </ProveedorCuenta>
     </GestureHandlerRootView>
   );
+}
+
+/**
+ * No dibuja nada: solo descuenta la XP de los días fallados. Va aquí para que
+ * funcione en cualquier pantalla, dentro de los proveedores que necesita.
+ */
+function RevisorFaltas() {
+  usePenalizarFaltas();
+  return null;
 }
 
 /**

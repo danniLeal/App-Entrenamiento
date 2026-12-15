@@ -20,20 +20,32 @@ create table if not exists public.rutinas_propias (
   primary key (usuario_id, id)
 );
 
--- Cada premio de XP es un movimiento; la XP total es la suma.
+-- Cada premio (o penalización) de XP es un movimiento; la XP total es la suma.
 -- La pareja (motivo, referencia_id) es única: el mismo logro no se premia dos veces.
 create table if not exists public.movimientos_xp (
   usuario_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   id text not null,
-  cantidad integer not null check (cantidad between 1 and 500),
-  motivo text not null check (motivo in (
-    'rutina_completada', 'desafio_completado', 'record_personal',
-    'objetivo_semanal', 'actividad_adicional')),
+  cantidad integer not null,
+  motivo text not null,
   referencia_id text not null,
   otorgado_en timestamptz not null default now(),
   primary key (usuario_id, id),
   unique (usuario_id, motivo, referencia_id)
 );
+
+-- Qué motivos y cantidades se aceptan. Van fuera de "create table" para que,
+-- al ejecutar el archivo otra vez, también se actualicen en una tabla que ya existe.
+-- 'dia_fallado' es el único motivo que resta XP; los demás solo suman.
+alter table public.movimientos_xp drop constraint if exists movimientos_xp_motivo_check;
+alter table public.movimientos_xp add constraint movimientos_xp_motivo_check
+  check (motivo in (
+    'rutina_completada', 'desafio_completado', 'record_personal',
+    'objetivo_semanal', 'actividad_adicional', 'dia_fallado'));
+alter table public.movimientos_xp drop constraint if exists movimientos_xp_cantidad_check;
+alter table public.movimientos_xp add constraint movimientos_xp_cantidad_check
+  check (case when motivo = 'dia_fallado'
+    then cantidad between -500 and -1
+    else cantidad between 1 and 500 end);
 
 -- Rutinas terminadas y en qué día (para la "Rutina de hoy" y la próxima).
 create table if not exists public.rutinas_completadas (

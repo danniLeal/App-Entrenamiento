@@ -3,14 +3,23 @@
  * PROVISIONAL: el valor definitivo se decidirá al diseñar el sistema de XP.
  */
 
+import type { RangoId } from '@/types/progreso';
+
 /** XP por completar todos los ejercicios de una rutina (una sola vez por sesión). */
 export const XP_POR_RUTINA = 100;
 
-/** Bonificación por constancia: XP extra por cada día de racha (ver utils/racha.ts). */
-export const BONO_RACHA_POR_DIA = 10;
+/** Bonificación por racha: XP extra FIJA, no crece con los días (ver utils/racha.ts). */
+export const BONO_RACHA = 5;
 
-/** Tope de la bonificación por racha (se alcanza con 10 días seguidos). */
-export const BONO_RACHA_MAXIMO = 100;
+/** Desde este rango (B, Disciplinado) en adelante, la bonificación es la reducida. */
+export const RANGO_BONO_REDUCIDO: RangoId = 'B';
+export const BONO_RACHA_REDUCIDO = 2;
+
+/** XP que se pierde por cada día con rutina que no se completó. */
+export const PENALIZACION_DIA_FALLADO = 10;
+
+/** Día en que empezó esta regla: las faltas anteriores no restan XP. */
+export const PENALIZACION_DESDE = '2026-12-15';
 
 /**
  * Movimientos de XP que ya NO cuentan: se ignoran al leer el progreso

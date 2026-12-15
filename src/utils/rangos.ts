@@ -4,7 +4,7 @@
  * pantallas ni base de datos. Por eso son fáciles de probar.
  */
 import { RANGOS } from '@/constants/rangos';
-import type { Rango } from '@/types/progreso';
+import type { MovimientoXP, Rango } from '@/types/progreso';
 
 export interface ProgresoRango {
   actual: Rango;
@@ -19,6 +19,14 @@ export interface ProgresoRango {
 /** Convierte valores inválidos (negativos, NaN) en 0. */
 function normalizarXp(xp: number): number {
   return Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0;
+}
+
+/**
+ * XP total: suma los movimientos en orden, sin bajar nunca de 0. Así, quien
+ * falla muchos días con poca XP no acumula una "deuda" que pagar después.
+ */
+export function sumarXP(movimientos: readonly Pick<MovimientoXP, 'cantidad'>[]): number {
+  return movimientos.reduce((total, m) => Math.max(0, total + m.cantidad), 0);
 }
 
 /** Devuelve el rango que corresponde a una cantidad de XP. */

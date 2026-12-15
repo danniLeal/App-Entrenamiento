@@ -22,7 +22,8 @@
  * todo lo demás (barra, rango, XP que falta) se calcula a partir de ese
  * número animado. Así la barra crece al mismo ritmo que el contador y, si
  * se alcanza un rango nuevo, la insignia cambia justo al cruzar el umbral.
- * Mientras sube, junto a la XP aparece la ganancia ("+100 XP").
+ * Mientras cambia, junto a la XP aparece la ganancia ("+100 XP") o, en rojo,
+ * la pérdida por días fallados ("−10 XP").
  *
  * `pausado` congela la animación mientras la pantalla no se ve; al volver
  * a estar a la vista, cuenta desde el valor anterior hasta el nuevo.
@@ -133,10 +134,17 @@ export function TarjetaRango({ xp, pausado = false }: TarjetaRangoProps) {
             <ThemedText type="smallBold" style={{ color }}>
               Rango {actual.id} · {xpVisible} XP
             </ThemedText>
-            {ganancia > 0 && (
-              <View style={[styles.ganancia, { backgroundColor: theme.accentFill }]}>
-                <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-                  +{ganancia} XP
+            {ganancia !== 0 && (
+              <View
+                style={[
+                  styles.ganancia,
+                  { backgroundColor: ganancia > 0 ? theme.accentFill : theme.peligroSuave },
+                ]}>
+                <ThemedText
+                  type="smallBold"
+                  style={{ color: ganancia > 0 ? theme.onAccent : theme.peligro }}>
+                  {ganancia > 0 ? '+' : '−'}
+                  {Math.abs(ganancia)} XP
                 </ThemedText>
               </View>
             )}

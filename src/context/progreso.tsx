@@ -9,8 +9,11 @@
  * sepa si la rutina de hoy ya está hecha.
  *
  * BONIFICACIÓN POR RACHA: la primera rutina completada de cada día suma,
- * además de XP_POR_RUTINA, un extra según la racha (ver utils/racha.ts).
+ * además de XP_POR_RUTINA, un extra fijo (ver utils/racha.ts).
  * Se guarda como un solo movimiento con el total.
+ *
+ * Los días fallados restan XP con movimientos negativos: los registra
+ * hooks/use-penalizar-faltas.ts. La XP total nunca baja de 0.
  *
  * Los movimientos de MOVIMIENTOS_ANULADOS (constants/xp.ts) se ignoran al
  * leer: siguen guardados, pero no suman XP.
@@ -27,6 +30,7 @@ import { RUTINAS } from '@/data/rutina-basica';
 import type { MotivoXP, MovimientoXP, RutinaCompletada } from '@/types/progreso';
 import type { Rutina } from '@/types/rutina';
 import { bonoRacha, calcularRacha } from '@/utils/racha';
+import { sumarXP } from '@/utils/rangos';
 import { fechaLocal } from '@/utils/rutina';
 
 interface NuevoMovimiento {
@@ -49,7 +53,7 @@ interface ValorProgreso {
   /** true mientras se leen la XP y las rutinas completadas guardadas. */
   cargando: boolean;
   movimientos: MovimientoXP[];
-  /** Suma XP. Si ese logro ya se premió, no hace nada. */
+  /** Suma XP (o la resta, si es negativa). Si ese motivo y referencia ya están, no hace nada. */
   registrarXP: (nuevo: NuevoMovimiento) => void;
   rutinasCompletadas: RutinaCompletada[];
   /**
@@ -115,6 +119,8 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
     avisarSiFalla(almacen.guardarMovimiento(movimiento), 'la XP');
   };
 
+  const xp = sumarXP(movimientos);
+
   /** `plan`: el plan semanal con el que se calcula la racha (por defecto, el del PDF). */
   const completarRutina = (
     rutinaId: string,
@@ -127,7 +133,11 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
     // La bonificación solo la da la primera rutina del día (repetir rutinas no suma más).
     const yaEntrenoHoy = rutinasCompletadas.some((r) => r.fecha === hoy);
     const racha = calcularRacha([...rutinasCompletadas.map((r) => r.fecha), hoy], plan, ahora);
-    const premio: Premio = { base: XP_POR_RUTINA, bono: yaEntrenoHoy ? 0 : bonoRacha(racha), racha };
+    const premio: Premio = {
+      base: XP_POR_RUTINA,
+      bono: yaEntrenoHoy ? 0 : bonoRacha(racha, xp),
+      racha,
+    };
     const completada: RutinaCompletada = {
       rutinaId,
       sesionId,
@@ -161,7 +171,6 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
     return movimiento?.cantidad ?? null;
   };
 
-  const xp = movimientos.reduce((total, m) => total + m.cantidad, 0);
   const cargando = preparando || cargadoDe !== almacen.id;
 
   return (
