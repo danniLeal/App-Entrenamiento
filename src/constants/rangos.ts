@@ -98,7 +98,7 @@ export const INSIGNIA_RANGO: Record<
     letra: '#DC143C',
     // Para texto, un carmesí más vivo: el puro (#DC143C) no llega a 4,5:1 sobre fondo oscuro.
     texto: { claro: '#A50E2D', oscuro: '#FF2E44' },
-    lema: 'El rango más alto de RankUp.',
+    lema: 'Eres una leyenda.',
   },
 };
 
