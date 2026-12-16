@@ -356,15 +356,21 @@ export function FormularioRutina({ rutina }: FormularioRutinaProps) {
                 </View>
               )}
             </View>
-            {/* Para no elegir los mismos tiempos en cada ejercicio. */}
-            {indice === 0 && elegidos.length > 1 && !faltaDescanso(elegido, indice) && (
-              <View style={styles.copiar}>
-                <Chip texto="Usar estos descansos en todos" icono="reloj" onPress={copiarDescansos} />
-              </View>
-            )}
           </Tarjeta>
         );
       })}
+
+      {/* Para no elegir los mismos tiempos en cada ejercicio. Se activa al
+          completar los del primero, que son los que se copian. */}
+      {elegidos.length > 1 && (
+        <Boton
+          titulo="Descansos del ejercicio 1 en todos"
+          icono="reloj"
+          variante="secundario"
+          deshabilitado={faltaDescanso(elegidos[0], 0)}
+          onPress={copiarDescansos}
+        />
+      )}
 
       <Boton
         titulo="Añadir ejercicios"
@@ -439,8 +445,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: Spacing.two,
     rowGap: Spacing.three,
-  },
-  copiar: {
-    alignItems: 'flex-start',
   },
 });

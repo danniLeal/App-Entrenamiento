@@ -554,7 +554,7 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 ## Parte 57: descansos elegidos al crear la rutina ✅
 
 - **Crear rutina** (`rutinas/nueva.tsx`): cada ejercicio lleva sus descansos junto a Series y Repeticiones: **entre series** (si tiene más de una) y **al terminar** (menos el último). Se eligen con desplegables de minutos y segundos (**`components/rutinas/campo-descanso.tsx`**, nuevo). Empiezan en "--" y son obligatorios; 00:00 = sin descanso.
-- "Usar estos descansos en todos", en el primer ejercicio, los copia a los demás.
+- "Descansos del ejercicio 1 en todos", debajo de la lista, los copia a los demás.
 - Se guardan en cada ejercicio (`descansoSeriesSeg` y `descansoDespuesSeg` en `types/rutina.ts`), dentro de la columna `ejercicios`: **no hay que cambiar Supabase**. El último guarda el "al terminar" del anterior, por si en la sesión se hace antes que otros.
 - **Sesión:** usa esos tiempos en los temporizadores y la alarma. Con 0 pasa directamente a lo siguiente (`utils/sesion.ts`).
 - **Mi rutina** muestra los descansos de cada rutina.
