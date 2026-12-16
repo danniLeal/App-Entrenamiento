@@ -42,6 +42,8 @@ interface ValorRutinasUsuario {
   lecturaFallida: boolean;
   /** Guarda la rutina y la devuelve con su id. */
   crearRutina: (nueva: NuevaRutina) => Rutina;
+  /** Guarda los cambios de una rutina: nombre, ejercicios y días. */
+  actualizarRutina: (id: string, cambios: NuevaRutina) => void;
   eliminarRutina: (id: string) => void;
   /** Cambia el nombre de una rutina propia (sin espacios sobrantes; vacío no hace nada). */
   renombrarRutina: (id: string, titulo: string) => void;
@@ -160,6 +162,43 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
     return rutina;
   };
 
+  const actualizarRutina = (id: string, { titulo, ejercicios, dias = [] }: NuevaRutina) => {
+    const anterior = rutinas.find((r) => r.id === id);
+    if (!anterior) return;
+    // Un ejercicio retirado del catálogo ya no dice su grupo: se conservan los que había.
+    const todosEnCatalogo = ejercicios.every((e) =>
+      CATALOGO_EJERCICIOS.some((c) => c.id === e.ejercicioId),
+    );
+    const grupos = gruposDe(ejercicios);
+    const rutina: Rutina = {
+      ...anterior,
+      titulo: titulo.trim(),
+      ejercicios,
+      grupos: todosEnCatalogo ? grupos : [...new Set([...anterior.grupos, ...grupos])],
+    };
+    const poner = (nueva: Rutina) =>
+      setRutinas((actuales) => actuales.map((r) => (r.id === id ? nueva : r)));
+    poner(rutina);
+    avisarSiFalla(
+      almacen.actualizarRutina(rutina).catch((error: unknown) => {
+        // No se guardó: se vuelve a mostrar como estaba.
+        poner(anterior);
+        throw error;
+      }),
+      'guardar los cambios de la rutina',
+    );
+
+    // Días: se quitan los que tenía y se ponen los elegidos, si cambiaron.
+    const antes = diasDe(id);
+    if (antes.length !== dias.length || antes.some((dia) => !dias.includes(dia))) {
+      const nuevas: AsignacionesSemana = Object.fromEntries(
+        Object.entries(asignaciones).filter(([, rid]) => rid !== id),
+      );
+      for (const dia of dias) nuevas[dia] = id;
+      guardarAsignaciones(nuevas);
+    }
+  };
+
   const asignarDia = (dia: DiaSemana, rutinaId: string | null) => {
     const nuevas = { ...asignaciones };
     if (rutinaId === null) delete nuevas[dia];
@@ -205,6 +244,7 @@ export function ProveedorRutinasUsuario({ children }: { children: ReactNode }) {
         cargando,
         lecturaFallida,
         crearRutina,
+        actualizarRutina,
         eliminarRutina,
         renombrarRutina,
         buscarRutina,

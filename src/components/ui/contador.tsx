@@ -15,11 +15,20 @@ type ContadorProps = {
   min: number;
   max: number;
   onCambiar: (valor: number) => void;
+  /** Espacio entre la etiqueta y los botones. */
+  separacion?: number;
 };
 
-export function Contador({ etiqueta, valor, min, max, onCambiar }: ContadorProps) {
+export function Contador({
+  etiqueta,
+  valor,
+  min,
+  max,
+  onCambiar,
+  separacion = Spacing.three,
+}: ContadorProps) {
   return (
-    <View style={styles.contenedor}>
+    <View style={[styles.contenedor, { gap: separacion }]}>
       <ThemedText type="small" themeColor="textSecondary">
         {etiqueta}
       </ThemedText>
@@ -46,7 +55,8 @@ export function Contador({ etiqueta, valor, min, max, onCambiar }: ContadorProps
 
 const styles = StyleSheet.create({
   contenedor: {
-    gap: Spacing.one,
+    // La etiqueta queda centrada sobre los botones.
+    alignItems: 'center',
   },
   fila: {
     flexDirection: 'row',

@@ -1,10 +1,11 @@
 /**
  * ARCHIVO GENERADO por scripts/generar-catalogo.mjs. No editar a mano:
- * cambia datos-externos/traducciones-es.json y ejecuta `npm run ejercicios:generar`.
+ * cambia los JSON de datos-externos/ y ejecuta `npm run ejercicios:generar`.
  *
  * Ejercicios de peso corporal de Free Exercise DB (dominio público),
  * traducidos al español, más los de tu rutina del PDF (id "propio-…",
- * desde datos-externos/ejercicios-propios.json).
+ * desde datos-externos/ejercicios-propios.json). Las descripciones salen de
+ * datos-externos/descripciones-es.json.
  * Las imágenes se cargan desde GitHub (necesitan internet).
  */
 import type { EjercicioCatalogo } from '@/types/ejercicio';
@@ -18,7 +19,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/3_4_Sit-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/3_4_Sit-Up/0.jpg",
+    "descripcion": "Tumbado con los pies sujetos, sube el torso hacia las rodillas y baja solo tres cuartos del recorrido, sin apoyar la espalda del todo."
   },
   {
     "id": "Cocoons",
@@ -28,7 +30,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cocoons/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cocoons/0.jpg",
+    "descripcion": "Tumbado con brazos y piernas estirados, lleva a la vez las rodillas y los brazos hacia el pecho hasta encogerte, y vuelve a estirarte."
   },
   {
     "id": "Sit-Up",
@@ -38,7 +41,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sit-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sit-Up/0.jpg",
+    "descripcion": "Tumbado con las rodillas dobladas y los pies sujetos, sube el torso por completo hacia los muslos y baja despacio."
   },
   {
     "id": "Crunch_-_Hands_Overhead",
@@ -48,7 +52,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunch_-_Hands_Overhead/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunch_-_Hands_Overhead/0.jpg",
+    "descripcion": "Tumbado con las rodillas dobladas y los brazos estirados por encima de la cabeza, despega los hombros del suelo y baja con control."
   },
   {
     "id": "Cross-Body_Crunch",
@@ -58,17 +63,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross-Body_Crunch/0.jpg"
-  },
-  {
-    "id": "Decline_Crunch",
-    "nombre": "Abdominal declinado",
-    "nombreOriginal": "Decline Crunch",
-    "nivel": "intermedio",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Crunch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross-Body_Crunch/0.jpg",
+    "descripcion": "Tumbado con las rodillas dobladas, sube llevando un codo hacia la rodilla contraria. Alterna los lados."
   },
   {
     "id": "Reverse_Crunch",
@@ -78,7 +74,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/0.jpg",
+    "descripcion": "Tumbado boca arriba con los muslos en vertical, lleva las rodillas hacia el pecho despegando la cadera del suelo."
   },
   {
     "id": "Decline_Reverse_Crunch",
@@ -88,7 +85,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Reverse_Crunch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Reverse_Crunch/0.jpg",
+    "descripcion": "Tumbado en un banco declinado y agarrado al borde superior, lleva las piernas hacia el pecho levantando la cadera."
   },
   {
     "id": "Janda_Sit-Up",
@@ -98,17 +96,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Janda_Sit-Up/0.jpg"
-  },
-  {
-    "id": "Jackknife_Sit-Up",
-    "nombre": "Abdominal navaja",
-    "nombreOriginal": "Jackknife Sit-Up",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Jackknife_Sit-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Janda_Sit-Up/0.jpg",
+    "descripcion": "Con las rodillas dobladas, aprieta glúteos y femorales mientras subes el torso muy despacio, para que trabaje más el abdomen."
   },
   {
     "id": "Decline_Oblique_Crunch",
@@ -118,27 +107,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Oblique_Crunch/0.jpg"
-  },
-  {
-    "id": "Frog_Sit-Ups",
-    "nombre": "Abdominal rana",
-    "nombreOriginal": "Frog Sit-Ups",
-    "nivel": "intermedio",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Frog_Sit-Ups/0.jpg"
-  },
-  {
-    "id": "Tuck_Crunch",
-    "nombre": "Abdominal recogido",
-    "nombreOriginal": "Tuck Crunch",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Tuck_Crunch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Oblique_Crunch/0.jpg",
+    "descripcion": "En un banco declinado con los pies sujetos, sube el torso girándolo hacia un lado. Completa las repeticiones y cambia de lado."
   },
   {
     "id": "Crunches",
@@ -148,7 +118,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/0.jpg",
+    "descripcion": "Tumbado con las rodillas dobladas, despega solo los hombros del suelo apretando el abdomen, y baja despacio."
   },
   {
     "id": "Oblique_Crunches",
@@ -158,17 +129,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Oblique_Crunches/0.jpg"
-  },
-  {
-    "id": "Oblique_Crunches_-_On_The_Floor",
-    "nombre": "Abdominales oblicuos en el suelo",
-    "nombreOriginal": "Oblique Crunches - On The Floor",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Oblique_Crunches_-_On_The_Floor/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Oblique_Crunches/0.jpg",
+    "descripcion": "Tumbado con los pies en alto y una mano junto a la cabeza, sube ese hombro en diagonal hacia la rodilla contraria."
   },
   {
     "id": "propio-apertura-gluteo-maquina",
@@ -178,7 +140,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "maquina",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Abductor/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Abductor/0.jpg",
+    "descripcion": "Sentado en la máquina, abre las piernas empujando las almohadillas hacia fuera y vuelve despacio."
   },
   {
     "id": "Dead_Bug",
@@ -188,7 +151,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/0.jpg",
+    "descripcion": "Boca arriba con brazos y rodillas en alto, estira a la vez un brazo y la pierna contraria sin despegar la zona lumbar del suelo."
   },
   {
     "id": "Air_Bike",
@@ -198,7 +162,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/0.jpg",
+    "descripcion": "Tumbado con los hombros elevados, pedalea en el aire llevando cada codo hacia la rodilla contraria."
   },
   {
     "id": "Body-Up",
@@ -208,7 +173,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Body-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Body-Up/0.jpg",
+    "descripcion": "Desde la plancha sobre los antebrazos, empuja con las palmas hasta estirar los brazos y vuelve a bajar con el cuerpo recto."
   },
   {
     "id": "Shadow_Boxing",
@@ -218,7 +184,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "cardio",
     "grupo": "cardio_core",
     "equipo": "ninguno",
-    "imagen": null
+    "imagen": null,
+    "descripcion": "En guardia de boxeo, lanza golpes al aire combinándolos con desplazamientos y esquivas."
   },
   {
     "id": "Burpees",
@@ -228,27 +195,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "cardio",
     "grupo": "cardio_core",
     "equipo": "ninguno",
-    "imagen": null
-  },
-  {
-    "id": "Standing_Hip_Circles",
-    "nombre": "Círculos de cadera de pie",
-    "nombreOriginal": "Standing Hip Circles",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Hip_Circles/0.jpg"
-  },
-  {
-    "id": "Hip_Circles_prone",
-    "nombre": "Círculos de cadera en cuadrupedia",
-    "nombreOriginal": "Hip Circles (prone)",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hip_Circles_prone/0.jpg"
+    "imagen": null,
+    "descripcion": "Agáchate, apoya las manos, lleva los pies atrás, haz una flexión, recoge los pies y salta con los brazos arriba."
   },
   {
     "id": "Wrist_Circles",
@@ -258,17 +206,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wrist_Circles/0.jpg"
-  },
-  {
-    "id": "Knee_Circles",
-    "nombre": "Círculos de rodilla",
-    "nombreOriginal": "Knee Circles",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Circles/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wrist_Circles/0.jpg",
+    "descripcion": "De pie con los brazos abiertos en forma de T, haz círculos con las muñecas hacia un lado y luego hacia el otro."
   },
   {
     "id": "Elbow_to_Knee",
@@ -278,17 +217,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elbow_to_Knee/0.jpg"
-  },
-  {
-    "id": "Isometric_Chest_Squeezes",
-    "nombre": "Contracción isométrica de pecho",
-    "nombreOriginal": "Isometric Chest Squeezes",
-    "nivel": "principiante",
-    "categoria": "pliometria",
-    "grupo": "pecho",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Chest_Squeezes/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elbow_to_Knee/0.jpg",
+    "descripcion": "Tumbado con una pierna cruzada sobre la otra rodilla, sube girando el torso para acercar el codo contrario a la rodilla cruzada."
   },
   {
     "id": "propio-curl-femoral-banda",
@@ -298,7 +228,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "banda",
-    "imagen": null
+    "imagen": null,
+    "descripcion": "De pie con la banda en el tobillo, dobla la rodilla llevando el talón hacia el glúteo y baja resistiendo la tensión."
   },
   {
     "id": "Natural_Glute_Ham_Raise",
@@ -308,17 +239,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Natural_Glute_Ham_Raise/0.jpg"
-  },
-  {
-    "id": "Gorilla_Chin_Crunch",
-    "nombre": "Dominada con encogimiento (gorila)",
-    "nombreOriginal": "Gorilla Chin/Crunch",
-    "nivel": "intermedio",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Gorilla_Chin_Crunch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Natural_Glute_Ham_Raise/0.jpg",
+    "descripcion": "De rodillas con los tobillos sujetos, baja el cuerpo recto hacia delante lo más lento posible y vuelve a subir con los femorales."
   },
   {
     "id": "Pullups",
@@ -328,7 +250,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg",
+    "descripcion": "Colgado de la barra con las palmas hacia delante, sube hasta pasar la barbilla por encima y baja con control."
   },
   {
     "id": "propio-dominadas-abiertas-prono",
@@ -338,7 +261,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg",
+    "descripcion": "Dominada con las palmas hacia delante y las manos más abiertas que los hombros. Da más trabajo a la espalda."
   },
   {
     "id": "propio-dominadas-cerrado-prono",
@@ -348,7 +272,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg",
+    "descripcion": "Dominada con las palmas hacia delante y las manos más juntas que los hombros. Los brazos ayudan más."
   },
   {
     "id": "Wide-Grip_Rear_Pull-Up",
@@ -358,7 +283,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Rear_Pull-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Rear_Pull-Up/0.jpg",
+    "descripcion": "Dominada con agarre abierto en la que subes hasta acercar la barra a la nuca. Exige buena movilidad de hombros."
   },
   {
     "id": "Chin-Up",
@@ -368,7 +294,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/0.jpg",
+    "descripcion": "Colgado de la barra con las palmas hacia ti y las manos juntas, sube hasta pasar la barbilla. Trabaja mucho el bíceps."
   },
   {
     "id": "propio-drop-set-bulgaras",
@@ -378,7 +305,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "mancuernas",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squat_with_Dumbbells/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squat_with_Dumbbells/0.jpg",
+    "descripcion": "Sentadilla a una pierna con el pie de atrás sobre un banco. Al acercarte al fallo, baja el peso y sigue sin descansar."
   },
   {
     "id": "Bent-Knee_Hip_Raise",
@@ -388,27 +316,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Knee_Hip_Raise/0.jpg"
-  },
-  {
-    "id": "Bottoms_Up",
-    "nombre": "Elevación de cadera tumbado (bottoms up)",
-    "nombreOriginal": "Bottoms Up",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bottoms_Up/0.jpg"
-  },
-  {
-    "id": "Butt-Ups",
-    "nombre": "Elevación de glúteos en plancha",
-    "nombreOriginal": "Butt-Ups",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt-Ups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Knee_Hip_Raise/0.jpg",
+    "descripcion": "Boca arriba con las rodillas dobladas, llévalas hacia el pecho hasta despegar la cadera del suelo y baja sin apoyar los pies."
   },
   {
     "id": "Leg_Lift",
@@ -418,7 +327,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Lift/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Lift/0.jpg",
+    "descripcion": "De pie y agarrado a un apoyo, lleva una pierna hacia atrás mientras la otra te sostiene. Cambia de pierna."
   },
   {
     "id": "propio-elevacion-pierna-brazo",
@@ -428,7 +338,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": null
+    "imagen": null,
+    "descripcion": "Sube a la vez un brazo y la pierna contraria, mantén un instante la postura y alterna los lados."
   },
   {
     "id": "propio-elevacion-piernas",
@@ -438,7 +349,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg",
+    "descripcion": "Tumbado boca arriba, sube las piernas juntas y casi estiradas hasta la vertical y bájalas sin apoyarlas."
   },
   {
     "id": "Hanging_Leg_Raise",
@@ -448,37 +360,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Leg_Raise/0.jpg"
-  },
-  {
-    "id": "Flat_Bench_Lying_Leg_Raise",
-    "nombre": "Elevación de piernas en banco",
-    "nombreOriginal": "Flat Bench Lying Leg Raise",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg"
-  },
-  {
-    "id": "Rear_Leg_Raises",
-    "nombre": "Elevaciones de pierna hacia atrás",
-    "nombreOriginal": "Rear Leg Raises",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rear_Leg_Raises/0.jpg"
-  },
-  {
-    "id": "Front_Leg_Raises",
-    "nombre": "Elevaciones frontales de pierna",
-    "nombreOriginal": "Front Leg Raises",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Leg_Raises/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Leg_Raise/0.jpg",
+    "descripcion": "Colgado de la barra, sube las piernas hasta formar un ángulo de 90° con el torso y baja sin balancearte."
   },
   {
     "id": "Side_Leg_Raises",
@@ -488,17 +371,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Leg_Raises/0.jpg"
-  },
-  {
-    "id": "Flat_Bench_Leg_Pull-In",
-    "nombre": "Encogimiento de piernas en banco",
-    "nombreOriginal": "Flat Bench Leg Pull-In",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Leg_Pull-In/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Leg_Raises/0.jpg",
+    "descripcion": "De pie junto a un apoyo, balancea una pierna estirada hacia fuera y luego por delante de la otra. Cambia de pierna."
   },
   {
     "id": "Leg_Pull-In",
@@ -508,17 +382,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Pull-In/0.jpg"
-  },
-  {
-    "id": "Seated_Flat_Bench_Leg_Pull-In",
-    "nombre": "Encogimiento de piernas sentado en banco",
-    "nombreOriginal": "Seated Flat Bench Leg Pull-In",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Flat_Bench_Leg_Pull-In/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Pull-In/0.jpg",
+    "descripcion": "Tumbado con las piernas estiradas y las manos junto a la cadera, lleva las rodillas hacia el abdomen y vuelve a estirar."
   },
   {
     "id": "Seated_Leg_Tucks",
@@ -528,7 +393,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Tucks/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Tucks/0.jpg",
+    "descripcion": "Sentado en un banco con el torso inclinado hacia atrás, acerca las rodillas y el pecho a la vez, y vuelve a estirarte."
   },
   {
     "id": "propio-enterradoras-triceps",
@@ -538,37 +404,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": null
-  },
-  {
-    "id": "Lying_Crossover",
-    "nombre": "Estiramiento cruzado tumbado",
-    "nombreOriginal": "Lying Crossover",
-    "nivel": "avanzado",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Crossover/0.jpg"
-  },
-  {
-    "id": "Seated_Biceps",
-    "nombre": "Estiramiento de bíceps sentado",
-    "nombreOriginal": "Seated Biceps",
-    "nivel": "avanzado",
-    "categoria": "estiramiento",
-    "grupo": "brazo",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Biceps/0.jpg"
-  },
-  {
-    "id": "Lying_Prone_Quadriceps",
-    "nombre": "Estiramiento de cuádriceps boca abajo",
-    "nombreOriginal": "Lying Prone Quadriceps",
-    "nivel": "avanzado",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Prone_Quadriceps/0.jpg"
+    "imagen": null,
+    "descripcion": "Con las manos apoyadas y el cuerpo recto, dobla los codos para bajar y empuja con el tríceps hasta estirar los brazos."
   },
   {
     "id": "All_Fours_Quad_Stretch",
@@ -578,7 +415,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/All_Fours_Quad_Stretch/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/All_Fours_Quad_Stretch/0.jpg",
+    "descripcion": "A cuatro apoyos, agárrate un pie por detrás y empuja la cadera hacia el suelo. Mantén de 10 a 20 segundos y cambia de lado."
   },
   {
     "id": "Lower_Back_Curl",
@@ -588,7 +426,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lower_Back_Curl/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lower_Back_Curl/0.jpg",
+    "descripcion": "Tumbado boca abajo con los brazos abiertos, levanta el pecho del suelo usando la espalda baja, sin empujar con los brazos."
   },
   {
     "id": "90_90_Hamstring",
@@ -598,7 +437,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/90_90_Hamstring/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/90_90_Hamstring/0.jpg",
+    "descripcion": "Boca arriba, con una cadera y su rodilla a 90°, estira esa pierna hacia el techo, haz una pausa y vuelve. Cambia de pierna."
   },
   {
     "id": "Seated_Glute",
@@ -608,7 +448,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Glute/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Glute/0.jpg",
+    "descripcion": "Sentado con un tobillo sobre la rodilla contraria, inclínate hacia delante. Un compañero sujeta tus hombros mientras empujas hacia atrás."
   },
   {
     "id": "Lying_Glute",
@@ -618,7 +459,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Glute/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Glute/0.jpg",
+    "descripcion": "Boca arriba, un compañero lleva tu pierna doblada hacia el lado contrario del cuerpo mientras tú empujas suavemente en contra."
   },
   {
     "id": "Seated_Front_Deltoid",
@@ -628,7 +470,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Front_Deltoid/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Front_Deltoid/0.jpg",
+    "descripcion": "Sentado con los brazos abiertos, un compañero te sujeta las muñecas por detrás mientras intentas llevarlos hacia delante."
   },
   {
     "id": "Overhead_Triceps",
@@ -638,7 +481,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Overhead_Triceps/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Overhead_Triceps/0.jpg",
+    "descripcion": "Sentado con un brazo arriba y el codo doblado tras la cabeza, intenta estirarlo mientras un compañero lo sujeta."
   },
   {
     "id": "Standing_Towel_Triceps_Extension",
@@ -648,7 +492,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Towel_Triceps_Extension/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Towel_Triceps_Extension/0.jpg",
+    "descripcion": "De pie, sujeta una toalla por encima de la cabeza y estira los codos mientras un compañero tira de ella hacia abajo."
   },
   {
     "id": "Push_Up_to_Side_Plank",
@@ -658,7 +503,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push_Up_to_Side_Plank/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push_Up_to_Side_Plank/0.jpg",
+    "descripcion": "Haz una flexión y, al subir, gira el cuerpo con un brazo hacia el techo hasta quedar de lado. Alterna los lados."
   },
   {
     "id": "Single-Arm_Push-Up",
@@ -668,7 +514,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single-Arm_Push-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single-Arm_Push-Up/0.jpg",
+    "descripcion": "Flexión con una sola mano bajo el hombro y los pies separados para no perder el equilibrio. Cambia de brazo."
   },
   {
     "id": "Pushups",
@@ -678,7 +525,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg",
+    "descripcion": "Con las manos algo más abiertas que los hombros y el cuerpo recto, baja el pecho casi hasta el suelo y empuja para subir."
   },
   {
     "id": "Pushups_Close_and_Wide_Hand_Positions",
@@ -688,7 +536,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups_Close_and_Wide_Hand_Positions/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups_Close_and_Wide_Hand_Positions/0.jpg",
+    "descripcion": "Flexiones en las que cambias la posición de las manos: cerradas para el tríceps y abiertas para el pecho."
   },
   {
     "id": "Push-Ups_-_Close_Triceps_Position",
@@ -698,7 +547,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_-_Close_Triceps_Position/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_-_Close_Triceps_Position/0.jpg",
+    "descripcion": "Flexión con las manos más juntas que los hombros y los codos cerca del cuerpo, para cargar más el tríceps."
   },
   {
     "id": "Push-Up_Wide",
@@ -708,7 +558,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Up_Wide/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Up_Wide/0.jpg",
+    "descripcion": "Flexión con las manos bien separadas, para dar más trabajo al pecho. No dejes caer la cadera."
   },
   {
     "id": "Push-Ups_With_Feet_Elevated",
@@ -718,7 +569,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/0.jpg",
+    "descripcion": "Flexión con los pies sobre un banco y las manos en el suelo. Cuanto más alto el banco, más difícil."
   },
   {
     "id": "Handstand_Push-Ups",
@@ -728,7 +580,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Handstand_Push-Ups/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Handstand_Push-Ups/0.jpg",
+    "descripcion": "Boca abajo en parada de manos contra la pared, dobla los codos para bajar la cabeza hacia el suelo y empuja hacia arriba."
   },
   {
     "id": "propio-flexiones-pika",
@@ -738,7 +591,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "ninguno",
-    "imagen": null
+    "imagen": null,
+    "descripcion": "Con la cadera en alto, formando una V invertida, baja la cabeza hacia el suelo y empuja. Trabaja sobre todo los hombros."
   },
   {
     "id": "Clock_Push-Up",
@@ -748,7 +602,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Clock_Push-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Clock_Push-Up/0.jpg",
+    "descripcion": "Haz flexiones explosivas y, en cada una, gira un poco el cuerpo, como las agujas de un reloj."
   },
   {
     "id": "Incline_Push-Up",
@@ -758,7 +613,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/0.jpg",
+    "descripcion": "Flexión con las manos sobre un banco y los pies en el suelo. Es más fácil que la flexión normal."
   },
   {
     "id": "Incline_Push-Up_Wide",
@@ -768,7 +624,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Wide/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Wide/0.jpg",
+    "descripcion": "Flexión con las manos en una superficie elevada y muy separadas, para centrar el trabajo en el pecho."
   },
   {
     "id": "Incline_Push-Up_Close-Grip",
@@ -778,7 +635,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Close-Grip/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Close-Grip/0.jpg",
+    "descripcion": "Flexión con las manos juntas sobre una superficie elevada, para cargar más el tríceps."
   },
   {
     "id": "Incline_Push-Up_Reverse_Grip",
@@ -788,7 +646,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Reverse_Grip/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Reverse_Grip/0.jpg",
+    "descripcion": "Flexión agarrando una barra elevada y fija con las palmas hacia arriba, a la anchura de los hombros."
   },
   {
     "id": "Incline_Push-Up_Medium",
@@ -798,17 +657,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Medium/0.jpg"
-  },
-  {
-    "id": "Plyo_Push-up",
-    "nombre": "Flexiones pliométricas",
-    "nombreOriginal": "Plyo Push-up",
-    "nivel": "principiante",
-    "categoria": "pliometria",
-    "grupo": "pecho",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plyo_Push-up/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up_Medium/0.jpg",
+    "descripcion": "Flexión con las manos en una superficie elevada, a la anchura de los hombros."
   },
   {
     "id": "propio-fondos",
@@ -818,7 +668,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "paralelas",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/0.jpg",
+    "descripcion": "Sostenido en las paralelas con los brazos estirados, dobla los codos para bajar y empuja hasta volver arriba."
   },
   {
     "id": "Bench_Dips",
@@ -828,7 +679,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg",
+    "descripcion": "De espaldas a un banco y con las manos en el borde, dobla los codos para bajar la cadera y empuja para subir."
   },
   {
     "id": "Dips_-_Triceps_Version",
@@ -838,7 +690,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "paralelas",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Triceps_Version/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Triceps_Version/0.jpg",
+    "descripcion": "En las paralelas, baja con el torso recto y los codos pegados al cuerpo hasta 90°, y sube con el tríceps."
   },
   {
     "id": "Spider_Crawl",
@@ -848,7 +701,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Spider_Crawl/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Spider_Crawl/0.jpg",
+    "descripcion": "En posición baja de flexión, avanza llevando cada rodilla por fuera hacia el codo, como una araña."
   },
   {
     "id": "Russian_Twist",
@@ -858,7 +712,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Russian_Twist/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Russian_Twist/0.jpg",
+    "descripcion": "Sentado con las rodillas dobladas y el torso inclinado hacia atrás, gira los brazos de un lado a otro."
   },
   {
     "id": "Groiners",
@@ -868,17 +723,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Groiners/0.jpg"
-  },
-  {
-    "id": "Inchworm",
-    "nombre": "Gusano (inchworm)",
-    "nombreOriginal": "Inchworm",
-    "nivel": "principiante",
-    "categoria": "estiramiento",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inchworm/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Groiners/0.jpg",
+    "descripcion": "Desde la posición de flexión, salta para llevar los dos pies junto a las manos y vuelve atrás de otro salto."
   },
   {
     "id": "Hyperextensions_With_No_Hyperextension_Bench",
@@ -888,7 +734,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg",
+    "descripcion": "Boca abajo con la cadera al borde del banco y las piernas sujetas, baja el torso y súbelo hasta alinearlo con las piernas."
   },
   {
     "id": "propio-isometria-toque-talon",
@@ -898,7 +745,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg",
+    "descripcion": "Boca arriba con las rodillas dobladas y los hombros elevados, inclínate a los lados para tocar cada talón sin bajar."
   },
   {
     "id": "propio-isometria-toque-talon-plancha-lateral",
@@ -908,7 +756,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg",
+    "descripcion": "Toca los talones con los hombros elevados y, al terminar, mantén la plancha lateral por cada lado."
   },
   {
     "id": "Isometric_Wipers",
@@ -918,7 +767,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pecho",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Wipers/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Isometric_Wipers/0.jpg",
+    "descripcion": "En posición de flexión, desplaza el peso del cuerpo hacia un brazo doblándolo y pasa al otro lado sin subir."
   },
   {
     "id": "propio-lunges",
@@ -928,7 +778,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Walking_Lunge/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Walking_Lunge/0.jpg",
+    "descripcion": "Da un paso largo, baja hasta doblar las dos rodillas a unos 90° y empuja para volver. Alterna las piernas."
   },
   {
     "id": "Side_Jackknife",
@@ -938,7 +789,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Jackknife/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Jackknife/0.jpg",
+    "descripcion": "Tumbado de lado, acerca a la vez la pierna de arriba y el torso, apretando el costado. Cambia de lado."
   },
   {
     "id": "Glute_Kickback",
@@ -948,7 +800,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Kickback/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Kickback/0.jpg",
+    "descripcion": "A cuatro apoyos, sube una pierna doblada hacia atrás hasta alinear el muslo con la espalda, apretando el glúteo."
   },
   {
     "id": "Scissor_Kick",
@@ -958,7 +811,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Scissor_Kick/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Scissor_Kick/0.jpg",
+    "descripcion": "Tumbado boca arriba con las piernas en el aire, sube una mientras bajas la otra, como unas tijeras."
   },
   {
     "id": "propio-patada-lateral",
@@ -968,17 +822,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "maquina",
-    "imagen": null
-  },
-  {
-    "id": "Flutter_Kicks",
-    "nombre": "Patadas alternas (flutter kicks)",
-    "nombreOriginal": "Flutter Kicks",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flutter_Kicks/0.jpg"
+    "imagen": null,
+    "descripcion": "De pie, separa una pierna estirada hacia el lado contra la resistencia de la máquina o del disco y vuelve despacio."
   },
   {
     "id": "propio-patadas-polea",
@@ -988,27 +833,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "polea",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Legged_Cable_Kickback/0.jpg"
-  },
-  {
-    "id": "Hanging_Pike",
-    "nombre": "Pike colgado",
-    "nombreOriginal": "Hanging Pike",
-    "nivel": "avanzado",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Pike/0.jpg"
-  },
-  {
-    "id": "Plank",
-    "nombre": "Plancha",
-    "nombreOriginal": "Plank",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Legged_Cable_Kickback/0.jpg",
+    "descripcion": "Con la polea baja en el tobillo, lleva la pierna hacia atrás apretando el glúteo, sin arquear la espalda."
   },
   {
     "id": "propio-plancha-escalando-rodilla",
@@ -1018,7 +844,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Mountain_Climbers/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Mountain_Climbers/0.jpg",
+    "descripcion": "En plancha con los brazos estirados, lleva las rodillas al pecho de forma alterna, sin levantar la cadera."
   },
   {
     "id": "Side_Bridge",
@@ -1028,7 +855,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Bridge/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Bridge/0.jpg",
+    "descripcion": "De lado sobre un antebrazo y los pies, levanta la cadera y mantén el cuerpo recto. Cambia de lado."
   },
   {
     "id": "Body_Tricep_Press",
@@ -1038,47 +866,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "brazo",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Body_Tricep_Press/0.jpg"
-  },
-  {
-    "id": "Single_Leg_Glute_Bridge",
-    "nombre": "Puente de glúteo a una pierna",
-    "nombreOriginal": "Single Leg Glute Bridge",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/0.jpg"
-  },
-  {
-    "id": "Butt_Lift_Bridge",
-    "nombre": "Puente de glúteos",
-    "nombreOriginal": "Butt Lift (Bridge)",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt_Lift_Bridge/0.jpg"
-  },
-  {
-    "id": "propio-pull-ups-abiertas",
-    "nombre": "Pull ups abiertas",
-    "nombreOriginal": "Wide-grip pull-up",
-    "nivel": "intermedio",
-    "categoria": "fuerza",
-    "grupo": "espalda",
-    "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg"
-  },
-  {
-    "id": "propio-ranitas-gluteos",
-    "nombre": "Ranitas para glúteos",
-    "nombreOriginal": "Frog pumps",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": null
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Body_Tricep_Press/0.jpg",
+    "descripcion": "Inclinado con las manos en una barra o banco fijo, dobla los codos para acercarte y empuja con el tríceps."
   },
   {
     "id": "propio-remo-australian-supino",
@@ -1088,7 +877,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "espalda",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inverted_Row/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inverted_Row/0.jpg",
+    "descripcion": "Colgado bajo una barra baja con las palmas hacia ti y el cuerpo recto, tira hasta acercar el pecho a la barra."
   },
   {
     "id": "Wind_Sprints",
@@ -1098,7 +888,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "barra",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wind_Sprints/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wind_Sprints/0.jpg",
+    "descripcion": "Colgado de la barra, sube las rodillas de forma alterna y rápida, como si corrieras, sin balancearte."
   },
   {
     "id": "propio-rotacion-tronco-polea",
@@ -1108,17 +899,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "abdomen",
     "equipo": "polea",
-    "imagen": null
-  },
-  {
-    "id": "Rocket_Jump",
-    "nombre": "Salto cohete",
-    "nombreOriginal": "Rocket Jump",
-    "nivel": "principiante",
-    "categoria": "pliometria",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rocket_Jump/0.jpg"
+    "imagen": null,
+    "descripcion": "De pie, de lado a la polea y con los brazos estirados, gira el torso hacia el lado contrario y vuelve con control."
   },
   {
     "id": "Knee_Tuck_Jump",
@@ -1128,7 +910,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Tuck_Jump/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Tuck_Jump/0.jpg",
+    "descripcion": "Salta lo más alto que puedas llevando las rodillas al pecho y cae suave, con las rodillas dobladas."
   },
   {
     "id": "Single_Leg_Butt_Kick",
@@ -1138,7 +921,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Butt_Kick/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Butt_Kick/0.jpg",
+    "descripcion": "Salta con una sola pierna y, en el aire, toca el glúteo con el talón de esa misma pierna. Cambia de lado."
   },
   {
     "id": "Double_Leg_Butt_Kick",
@@ -1148,7 +932,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Double_Leg_Butt_Kick/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Double_Leg_Butt_Kick/0.jpg",
+    "descripcion": "Salta hacia arriba y, en el aire, dobla las rodillas para acercar los dos talones a los glúteos."
   },
   {
     "id": "Star_Jump",
@@ -1158,7 +943,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Star_Jump/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Star_Jump/0.jpg",
+    "descripcion": "Agáchate un poco y salta abriendo brazos y piernas en forma de estrella. Recógelos al caer."
   },
   {
     "id": "Scissors_Jump",
@@ -1168,47 +954,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Scissors_Jump/0.jpg"
-  },
-  {
-    "id": "Standing_Long_Jump",
-    "nombre": "Salto largo sin impulso",
-    "nombreOriginal": "Standing Long Jump",
-    "nivel": "principiante",
-    "categoria": "pliometria",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Long_Jump/0.jpg"
-  },
-  {
-    "id": "Bench_Jump",
-    "nombre": "Saltos al banco",
-    "nombreOriginal": "Bench Jump",
-    "nivel": "intermedio",
-    "categoria": "pliometria",
-    "grupo": "pierna",
-    "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Jump/0.jpg"
-  },
-  {
-    "id": "Jumping_Jacks",
-    "nombre": "Saltos de tijera (jumping jacks)",
-    "nombreOriginal": "Jumping Jacks",
-    "nivel": "principiante",
-    "categoria": "cardio",
-    "grupo": "cardio_core",
-    "equipo": "ninguno",
-    "imagen": null
-  },
-  {
-    "id": "Lateral_Bound",
-    "nombre": "Saltos laterales",
-    "nombreOriginal": "Lateral Bound",
-    "nivel": "principiante",
-    "categoria": "pliometria",
-    "grupo": "pierna",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Bound/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Scissors_Jump/0.jpg",
+    "descripcion": "Desde una zancada, salta y cambia de pierna en el aire para caer con la otra delante."
   },
   {
     "id": "propio-sentadilla",
@@ -1218,7 +965,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg",
+    "descripcion": "Con los pies a la anchura de los hombros, baja la cadera como si te sentaras y sube empujando con los talones."
   },
   {
     "id": "Bodyweight_Squat",
@@ -1228,7 +976,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg",
+    "descripcion": "Sin peso y con las manos tras la cabeza, baja la cadera tanto como puedas con la espalda recta y sube."
   },
   {
     "id": "Freehand_Jump_Squat",
@@ -1238,7 +987,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Freehand_Jump_Squat/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Freehand_Jump_Squat/0.jpg",
+    "descripcion": "Con los brazos cruzados en el pecho, baja en sentadilla y sube con un salto explosivo. Cae suave."
   },
   {
     "id": "propio-sentadilla-goblet",
@@ -1248,7 +998,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "mancuernas",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/0.jpg",
+    "descripcion": "Sentadilla sujetando una mancuerna en vertical contra el pecho, con el torso erguido."
   },
   {
     "id": "propio-sentadilla-sumo",
@@ -1258,7 +1009,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plie_Dumbbell_Squat/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plie_Dumbbell_Squat/0.jpg",
+    "descripcion": "Sentadilla con los pies muy separados y las puntas hacia fuera. Trabaja más glúteos y aductores."
   },
   {
     "id": "Fast_Skipping",
@@ -1268,7 +1020,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Fast_Skipping/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Fast_Skipping/0.jpg",
+    "descripcion": "Avanza dando pequeños saltos alternando las piernas, lo más rápido posible y sin separarte mucho del suelo."
   },
   {
     "id": "Step-up_with_Knee_Raise",
@@ -1278,7 +1031,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "banco",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Step-up_with_Knee_Raise/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Step-up_with_Knee_Raise/0.jpg",
+    "descripcion": "Sube a un banco con una pierna y eleva la otra rodilla hacia el pecho. Baja y cambia de lado."
   },
   {
     "id": "Superman",
@@ -1288,7 +1042,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "espalda",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Superman/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Superman/0.jpg",
+    "descripcion": "Tumbado boca abajo, levanta a la vez brazos, pecho y piernas, mantén 2 segundos y baja."
   },
   {
     "id": "propio-tijera-isometria",
@@ -1298,7 +1053,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "fuerza",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squats/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squats/0.jpg",
+    "descripcion": "Con un pie delante y otro detrás, baja y sube en el sitio; al terminar, aguanta la posición baja unos segundos."
   },
   {
     "id": "Toe_Touchers",
@@ -1308,17 +1064,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Toe_Touchers/0.jpg"
-  },
-  {
-    "id": "Alternate_Heel_Touchers",
-    "nombre": "Toques de talón alternos",
-    "nombreOriginal": "Alternate Heel Touchers",
-    "nivel": "principiante",
-    "categoria": "fuerza",
-    "grupo": "abdomen",
-    "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Heel_Touchers/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Toe_Touchers/0.jpg",
+    "descripcion": "Boca arriba con las piernas en vertical, sube el torso para tocarte las puntas de los pies."
   },
   {
     "id": "propio-trote",
@@ -1328,7 +1075,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "cardio",
     "grupo": "cardio_core",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trail_Running_Walking/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trail_Running_Walking/0.jpg",
+    "descripcion": "Corre a un ritmo suave y constante, en el que todavía puedas hablar."
   },
   {
     "id": "Stomach_Vacuum",
@@ -1338,7 +1086,8 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "estiramiento",
     "grupo": "abdomen",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stomach_Vacuum/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stomach_Vacuum/0.jpg",
+    "descripcion": "De pie, suelta todo el aire y mete el abdomen como si llevaras el ombligo a la espalda. Mantén la posición."
   },
   {
     "id": "Split_Jump",
@@ -1348,6 +1097,7 @@ export const CATALOGO_EJERCICIOS: readonly EjercicioCatalogo[] = [
     "categoria": "pliometria",
     "grupo": "pierna",
     "equipo": "ninguno",
-    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Jump/0.jpg"
+    "imagen": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Jump/0.jpg",
+    "descripcion": "Desde una zancada, salta, junta los pies en el aire y cae de nuevo con la misma pierna delante."
   }
 ];

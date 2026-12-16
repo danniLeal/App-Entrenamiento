@@ -15,6 +15,7 @@ import {
   esCompletadaValida,
   esMovimientoValido,
   esRutinaValida,
+  leerEjercicios,
   limpiarAjustes,
   type Almacen,
 } from './almacen';
@@ -23,6 +24,15 @@ import {
 function comprobar<T>({ data, error }: { data: T; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
   return data;
+}
+
+/**
+ * ¿Falta la columna "ejercicios" de rutinas_completadas? Pasa si aún no se ha
+ * vuelto a ejecutar supabase/esquema.sql (Parte 58). En ese caso se guarda sin
+ * ella: solo falta el avance de repeticiones, no la XP ni la racha.
+ */
+function faltaColumna(error: { code?: string } | null): boolean {
+  return error?.code === '42703' || error?.code === 'PGRST204';
 }
 
 export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): Almacen {
@@ -48,6 +58,18 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
       );
     },
 
+    async actualizarRutina({ id, titulo, grupos, ejercicios }) {
+      // select(): si no devuelve la fila, no se cambió ninguna.
+      const filas = comprobar(
+        await supabase
+          .from('rutinas_propias')
+          .update({ titulo, grupos, ejercicios })
+          .eq('id', id)
+          .select('id'),
+      );
+      if (!filas?.length) throw new Error('La rutina ya no existe en la cuenta.');
+    },
+
     async eliminarRutina(id) {
       comprobar(await supabase.from('rutinas_propias').delete().eq('id', id));
     },
@@ -65,10 +87,8 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
           .order('otorgado_en'),
       );
       const completadas = comprobar(
-        await supabase
-          .from('rutinas_completadas')
-          .select('rutina_id, sesion_id, fecha, completada_en')
-          .order('completada_en'),
+        // "*" y no la lista de columnas: así funciona tenga o no la de ejercicios.
+        await supabase.from('rutinas_completadas').select('*').order('completada_en'),
       );
       return {
         movimientos: (movimientos ?? [])
@@ -90,6 +110,7 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
               sesionId: f.sesion_id,
               fecha: f.fecha,
               completadaEn: f.completada_en,
+              ejercicios: leerEjercicios(f.ejercicios),
             }),
           )
           .filter(esCompletadaValida),
@@ -106,13 +127,14 @@ export function crearAlmacenNube(supabase: SupabaseClient, usuarioId: string): A
       );
     },
 
-    async guardarCompletada({ rutinaId, sesionId, fecha, completadaEn }) {
-      comprobar(
-        await supabase.from('rutinas_completadas').upsert(
-          { rutina_id: rutinaId, sesion_id: sesionId, fecha, completada_en: completadaEn },
-          { onConflict: 'usuario_id,sesion_id', ignoreDuplicates: true },
-        ),
-      );
+    async guardarCompletada({ rutinaId, sesionId, fecha, completadaEn, ejercicios }) {
+      const fila = { rutina_id: rutinaId, sesion_id: sesionId, fecha, completada_en: completadaEn };
+      const guardar = (datos: object) =>
+        supabase
+          .from('rutinas_completadas')
+          .upsert(datos, { onConflict: 'usuario_id,sesion_id', ignoreDuplicates: true });
+      const respuesta = await guardar({ ...fila, ejercicios });
+      comprobar(faltaColumna(respuesta.error) ? await guardar(fila) : respuesta);
     },
 
     // Una sola fila por usuario; maybeSingle() devuelve null si aún no tiene ajustes.

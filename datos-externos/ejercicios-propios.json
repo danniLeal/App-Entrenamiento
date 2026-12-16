@@ -2,21 +2,12 @@
   "_explicacion": "Ejercicios de tu rutina del PDF (src/data/rutina-basica.ts) que entran al catálogo con su nombre exacto. No vienen de Free Exercise DB. nombreOriginal = nombre en inglés, para poder buscarlos también así. fotoDe = id de Free Exercise DB del ejercicio equivalente cuya foto se usa, o null si no hay uno claramente igual. Nivel y equipo son estimaciones; cámbialos si no te cuadran y ejecuta npm run ejercicios:generar.",
   "_noIncluidos": {
     "Calentamiento dinámico, Cardio, Estiramiento": "genéricos, no son un ejercicio concreto",
-    "Flexiones, Flexiones inclinadas, Plancha": "ya existen en el catálogo con ese mismo nombre",
+    "Flexiones, Flexiones inclinadas": "ya existen en el catálogo con ese mismo nombre",
+    "Plancha, Pull ups abiertas, Ranitas para glúteos": "retirados del catálogo a petición del usuario",
     "Sumo": "es el mismo ejercicio que Sentadilla sumo",
     "Elevaciones": "no es un ejercicio: es elegir entre Elevación de piernas, tijeras o Elevación de pierna y brazo"
   },
   "ejercicios": [
-    {
-      "id": "propio-pull-ups-abiertas",
-      "nombre": "Pull ups abiertas",
-      "nombreOriginal": "Wide-grip pull-up",
-      "nivel": "intermedio",
-      "categoria": "fuerza",
-      "grupo": "espalda",
-      "equipo": "barra",
-      "fotoDe": "Pullups"
-    },
     {
       "id": "propio-dominadas-cerrado-prono",
       "nombre": "Dominadas agarre cerrado prono",
@@ -216,16 +207,6 @@
       "grupo": "pierna",
       "equipo": "maquina",
       "fotoDe": "Thigh_Abductor"
-    },
-    {
-      "id": "propio-ranitas-gluteos",
-      "nombre": "Ranitas para glúteos",
-      "nombreOriginal": "Frog pumps",
-      "nivel": "principiante",
-      "categoria": "fuerza",
-      "grupo": "pierna",
-      "equipo": "ninguno",
-      "fotoDe": null
     },
     {
       "id": "propio-patada-lateral",

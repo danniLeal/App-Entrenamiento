@@ -9,6 +9,8 @@
  * Una rutina con días asignados solo se puede empezar esos días: los demás,
  * su botón sale bloqueado ("Disponible el jueves"). Sin días, cualquier día.
  * El botón de arriba abre "Crear rutina" (también está en el menú lateral).
+ * "Editar rutina" abre el mismo formulario con sus datos, para cambiar series,
+ * repeticiones, descansos, días o ejercicios (rutinas/editar/[rutinaId].tsx).
  * El lápiz junto al nombre permite cambiarlo (components/rutinas/editar-nombre-rutina.tsx).
  */
 import { router } from 'expo-router';
@@ -30,6 +32,7 @@ import { useRutinasUsuario } from '@/context/rutinas-usuario';
 import { useTheme } from '@/hooks/use-theme';
 import type { DiaSemana } from '@/types/rutina';
 import {
+  describirDescansos,
   describirObjetivo,
   diaDeLaSemana,
   diasHastaPermitido,
@@ -138,6 +141,11 @@ export default function MiRutinaScreen() {
                       ? '1 ejercicio'
                       : `${rutina.ejercicios.length} ejercicios`}
                   </ThemedText>
+                  {describirDescansos(rutina).map((texto) => (
+                    <ThemedText key={texto} type="small" themeColor="textSecondary">
+                      {texto}
+                    </ThemedText>
+                  ))}
                 </View>
 
                 <View style={styles.lista}>
@@ -170,6 +178,17 @@ export default function MiRutinaScreen() {
                     deshabilitado
                   />
                 )}
+                <Boton
+                  titulo="Editar rutina"
+                  icono="lapiz"
+                  variante="secundario"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/rutinas/editar/[rutinaId]',
+                      params: { rutinaId: rutina.id },
+                    })
+                  }
+                />
                 <Boton
                   titulo="Eliminar"
                   icono="papelera"

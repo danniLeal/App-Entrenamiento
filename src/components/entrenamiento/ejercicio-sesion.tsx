@@ -2,9 +2,10 @@
  * Un ejercicio dentro de la sesión. Cambia según su fase:
  * - pendiente:  botón "Comenzar"
  * - serie:      "Serie 2 de 4 · 10–12 reps" y botón "Descanso"
+ *               ("Terminar serie" si se eligió no descansar)
  *               (o "Terminar ejercicio" en la última serie).
  *               Si el ejercicio es POR TIEMPO: temporizador con botón "Iniciar".
- * - descanso:   temporizador (duración en constants/entrenamiento.ts)
+ * - descanso:   temporizador (con el tiempo elegido al crear la rutina)
  * - completado: marca de hecho
  *
  * No decide nada por sí mismo: avisa a la pantalla con onComenzar,
@@ -44,6 +45,7 @@ type EjercicioSesionProps = {
   totalSeries: number;
   /** Segundos de descanso que faltan; solo se usa en la fase de descanso. */
   descansoRestante: number;
+  /** Descanso entre series de este ejercicio, en segundos (0 = sin descanso). */
   descansoDuracion: number;
   /** Segundos que faltan del temporizador de un ejercicio por tiempo ya iniciado. */
   tiempoRestante: number;
@@ -77,6 +79,7 @@ export function EjercicioSesion({
   const enCurso = estado.fase === 'serie' || estado.fase === 'descanso';
   const completado = estado.fase === 'completado';
   const resumen = describirObjetivo(ejercicio.objetivo);
+  const tituloSiguiente = descansoDuracion > 0 ? 'Descanso' : 'Terminar serie';
   const porSerie = describirSerie(ejercicio.objetivo);
 
   // ✕ a la derecha del nombre, solo mientras el ejercicio está en curso.
@@ -174,8 +177,8 @@ export function EjercicioSesion({
                 {porSerie ?? 'A tu ritmo'}
               </ThemedText>
               <Boton
-                titulo={estado.serie < totalSeries ? 'Descanso' : 'Terminar ejercicio'}
-                icono={estado.serie < totalSeries ? 'reloj' : 'check'}
+                titulo={estado.serie < totalSeries ? tituloSiguiente : 'Terminar ejercicio'}
+                icono={estado.serie < totalSeries && descansoDuracion > 0 ? 'reloj' : 'check'}
                 onPress={onTerminarSerie}
               />
             </View>

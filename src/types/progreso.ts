@@ -3,6 +3,8 @@
  * BORRADOR: se revisará cuando diseñemos la base de datos.
  */
 
+import type { EjercicioRutina } from './rutina';
+
 export type MotivoXP =
   | 'rutina_completada'
   | 'desafio_completado'
@@ -39,6 +41,12 @@ export interface RutinaCompletada {
   fecha: string;
   /** Momento exacto, en formato ISO 8601 (UTC). */
   completadaEn: string;
+  /**
+   * Qué se hizo: copia de los ejercicios de la rutina en ese momento, para
+   * medir el avance aunque luego se edite o se elimine (utils/avances.ts).
+   * Puede faltar en entrenamientos anteriores a la Parte 58.
+   */
+  ejercicios?: EjercicioRutina[];
 }
 
 export type RangoId = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';

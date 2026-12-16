@@ -3,9 +3,10 @@
  *
  * Muestra cada ejercicio de la rutina con su botón "Comenzar". Durante un
  * ejercicio: al terminar las repeticiones de una serie se pulsa "Descanso",
- * corre el temporizador de descanso (2 min 30 s) y luego se pasa a la siguiente serie.
- * Al terminar TODAS las series de un ejercicio hay un descanso de 3 min antes
- * del siguiente ejercicio (se muestra debajo del ejercicio terminado).
+ * corre el temporizador de descanso y luego se pasa a la siguiente serie.
+ * Al terminar TODAS las series de un ejercicio hay otro descanso antes del
+ * siguiente ejercicio (se muestra debajo del ejercicio terminado).
+ * Los dos tiempos se eligen al crear la rutina; con 0 no hay descanso.
  * Los ejercicios POR TIEMPO (calentamiento, cardio) tienen su propio
  * temporizador, que arranca al pulsar "Iniciar".
  * Al terminar el descanso o el temporizador de un ejercicio suena una alarma,
@@ -32,7 +33,6 @@ import { Boton } from '@/components/ui/boton';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { ThemedText } from '@/components/ui/themed-text';
-import { DESCANSO_EJERCICIO_SEG, DESCANSO_SEG } from '@/constants/entrenamiento';
 import { MULTIPLICADOR_CASTIGO } from '@/constants/xp';
 import { useProgreso, type Premio } from '@/context/progreso';
 import { useRutinasUsuario } from '@/context/rutinas-usuario';
@@ -43,7 +43,7 @@ import { NOMBRE_DIA } from '@/constants/dias';
 import type { DiaSemana } from '@/types/rutina';
 import { aplicarCastigo, hayCastigo } from '@/utils/racha';
 import {
-  describirDuracion,
+  describirDescansos,
   diaDeLaSemana,
   diasPermitidos,
   puedeEmpezarseEl,
@@ -119,8 +119,9 @@ function Sesion() {
   const enviar = (accion: AccionSesion) => {
     const siguiente = reducirSesion(estado, accion);
     if (!sesionCompletada(estado) && sesionCompletada(siguiente)) {
-      if (rutina) {
-        const ganado = completarRutina(rutina.id, sesionId, plan);
+      if (original) {
+        // La original, sin el ×2 del castigo: si no, parecería un avance.
+        const ganado = completarRutina(original, sesionId, plan);
         if (ganado) setPremio(ganado);
       }
     }
@@ -145,6 +146,10 @@ function Sesion() {
   // Descanso entre ejercicios (tras completar todas las series de uno) y
   // el ejercicio que toca después.
   const descansoEjercicio = estado.descansoEjercicio;
+  const duracionDescansoEjercicio =
+    descansoEjercicio !== null ? estado.descansos[descansoEjercicio.tras].despues : 0;
+  // Descanso entre series del ejercicio en curso.
+  const duracionDescanso = estado.activo !== null ? estado.descansos[estado.activo].series : 0;
   const indiceSiguiente =
     descansoEjercicio !== null ? siguientePendiente(estado, descansoEjercicio.tras) : null;
   const nombreSiguiente =
@@ -160,13 +165,13 @@ function Sesion() {
   let alarma: { fin: number; titulo: string; cuerpo: string } | null = null;
   if (ejercicioActivo?.fase === 'descanso') {
     alarma = {
-      fin: ejercicioActivo.desde + DESCANSO_SEG * 1000,
+      fin: ejercicioActivo.desde + duracionDescanso * 1000,
       titulo: '¡Descanso terminado!',
       cuerpo: `A por la serie ${ejercicioActivo.serieSiguiente}.`,
     };
   } else if (descansoEjercicio) {
     alarma = {
-      fin: descansoEjercicio.desde + DESCANSO_EJERCICIO_SEG * 1000,
+      fin: descansoEjercicio.desde + duracionDescansoEjercicio * 1000,
       titulo: '¡Descanso terminado!',
       cuerpo: nombreSiguiente
         ? `A por el siguiente ejercicio: ${nombreSiguiente}.`
@@ -225,12 +230,12 @@ function Sesion() {
   // Segundos de descanso que faltan (nunca menos de 0).
   const descansoRestante =
     ejercicioActivo?.fase === 'descanso'
-      ? Math.max(0, DESCANSO_SEG - Math.floor((ahora - ejercicioActivo.desde) / 1000))
-      : DESCANSO_SEG;
+      ? Math.max(0, duracionDescanso - Math.floor((ahora - ejercicioActivo.desde) / 1000))
+      : duracionDescanso;
 
   // Segundos que faltan del descanso entre ejercicios (nunca menos de 0).
   const descansoEjercicioRestante = descansoEjercicio
-    ? Math.max(0, DESCANSO_EJERCICIO_SEG - Math.floor((ahora - descansoEjercicio.desde) / 1000))
+    ? Math.max(0, duracionDescansoEjercicio - Math.floor((ahora - descansoEjercicio.desde) / 1000))
     : 0;
 
   /** Al acabar el descanso entre ejercicios, el botón empieza directamente el siguiente. */
@@ -248,6 +253,7 @@ function Sesion() {
 
   const completados = ejerciciosCompletados(estado);
   const total = rutina.ejercicios.length;
+  const textosDescanso = describirDescansos(rutina);
 
   return (
     <Pantalla>
@@ -267,17 +273,18 @@ function Sesion() {
               </ThemedText>
             </View>
           </View>
-          <View style={styles.descanso}>
-            <ThemedText type="small" themeColor="textSecondary">
-              Descanso
-            </ThemedText>
-            <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
-              {describirDuracion(DESCANSO_SEG)} entre series
-            </ThemedText>
-            <ThemedText type="smallBold" style={{ color: '#FFFFFF' }}>
-              {describirDuracion(DESCANSO_EJERCICIO_SEG)} entre ejercicios
-            </ThemedText>
-          </View>
+          {textosDescanso.length > 0 && (
+            <View style={styles.descanso}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Descanso
+              </ThemedText>
+              {textosDescanso.map((texto) => (
+                <ThemedText key={texto} type="smallBold" style={{ color: '#FFFFFF' }}>
+                  {texto}
+                </ThemedText>
+              ))}
+            </View>
+          )}
         </View>
         <BarraProgreso
           fraccion={total > 0 ? completados / total : 0}
@@ -306,7 +313,7 @@ function Sesion() {
             estado={estado.ejercicios[indice]}
             totalSeries={estado.totales[indice]}
             descansoRestante={descansoRestante}
-            descansoDuracion={DESCANSO_SEG}
+            descansoDuracion={estado.descansos[indice].series}
             tiempoRestante={tiempoRestante}
             bloqueado={estado.activo !== null || descansoEjercicio !== null}
             onComenzar={() => enviar({ tipo: 'comenzar', indice })}
@@ -323,7 +330,7 @@ function Sesion() {
             <Tarjeta variante="destacada">
               <TemporizadorDescanso
                 restante={descansoEjercicioRestante}
-                duracion={DESCANSO_EJERCICIO_SEG}
+                duracion={duracionDescansoEjercicio}
                 siguiente={nombreSiguiente ?? 'otro ejercicio'}
                 tituloComenzar={nombreSiguiente ? `Comenzar ${nombreSiguiente}` : 'Continuar'}
                 onTerminar={terminarDescansoEjercicio}

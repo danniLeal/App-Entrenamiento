@@ -3,13 +3,15 @@
  *  - datos-externos/free-exercise-db/exercises.json (descargado con `npm run ejercicios:descargar`)
  *  - datos-externos/traducciones-es.json (nombres en español y equipo de cada ejercicio)
  *  - datos-externos/ejercicios-propios.json (los de tu rutina del PDF, con su nombre exacto)
+ *  - datos-externos/descripciones-es.json (descripción corta de cada ejercicio)
  *
  * De Free Exercise DB solo entran los ejercicios que aparecen en
  * traducciones-es.json. Así el catálogo nunca muestra un ejercicio sin traducir.
  * Los propios no vienen de esa base: solo toman prestada la foto de un
  * ejercicio equivalente (campo fotoDe).
  *
- * Falla si dos ejercicios tienen el mismo nombre, para no duplicarlos.
+ * Falla si dos ejercicios tienen el mismo nombre, para no duplicarlos, o si a
+ * alguno le falta la descripción.
  *
  * Uso: npm run ejercicios:generar
  */
@@ -19,6 +21,7 @@ const RAIZ = new URL('../', import.meta.url);
 const ORIGEN = new URL('datos-externos/free-exercise-db/exercises.json', RAIZ);
 const TRADUCCIONES = new URL('datos-externos/traducciones-es.json', RAIZ);
 const PROPIOS = new URL('datos-externos/ejercicios-propios.json', RAIZ);
+const DESCRIPCIONES = new URL('datos-externos/descripciones-es.json', RAIZ);
 const DESTINO = new URL('src/data/catalogo-ejercicios.ts', RAIZ);
 const BASE_IMAGENES = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
@@ -62,6 +65,8 @@ const ejercicios = JSON.parse(await readFile(ORIGEN, 'utf8').catch(() =>
 ));
 const { ejercicios: traducciones } = JSON.parse(await readFile(TRADUCCIONES, 'utf8'));
 const { ejercicios: propios } = JSON.parse(await readFile(PROPIOS, 'utf8'));
+
+const { descripciones } = JSON.parse(await readFile(DESCRIPCIONES, 'utf8'));
 
 const porId = new Map(ejercicios.map((e) => [e.id, e]));
 const catalogo = [];
@@ -118,15 +123,26 @@ for (const e of catalogo) {
   }
 }
 
+// Cada ejercicio lleva su descripción, y no sobra ninguna (ids mal escritos o retirados).
+for (const e of catalogo) {
+  const descripcion = descripciones[e.id]?.trim();
+  if (!descripcion) fallar(`"${e.id}" (${e.nombre}): falta su descripción en descripciones-es.json.`);
+  e.descripcion = descripcion;
+}
+for (const id of Object.keys(descripciones)) {
+  if (!vistos.has(`id:${id}`)) fallar(`"${id}" está en descripciones-es.json pero no en el catálogo.`);
+}
+
 catalogo.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
 const contenido = `/**
  * ARCHIVO GENERADO por scripts/generar-catalogo.mjs. No editar a mano:
- * cambia datos-externos/traducciones-es.json y ejecuta \`npm run ejercicios:generar\`.
+ * cambia los JSON de datos-externos/ y ejecuta \`npm run ejercicios:generar\`.
  *
  * Ejercicios de peso corporal de Free Exercise DB (dominio público),
  * traducidos al español, más los de tu rutina del PDF (id "propio-…",
- * desde datos-externos/ejercicios-propios.json).
+ * desde datos-externos/ejercicios-propios.json). Las descripciones salen de
+ * datos-externos/descripciones-es.json.
  * Las imágenes se cargan desde GitHub (necesitan internet).
  */
 import type { EjercicioCatalogo } from '@/types/ejercicio';

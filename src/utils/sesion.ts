@@ -14,12 +14,16 @@
  * ENTRE EJERCICIOS (`descansoEjercicio`). Mientras dura no se puede comenzar
  * otro ejercicio; termina con "terminar_descanso_ejercicio" (Saltar o Comenzar).
  *
+ * Si el descanso elegido es 0, se salta: se pasa directamente a lo siguiente.
+ *
  * Ejercicios POR TIEMPO (calentamiento 5 min, cardio 10 min): tienen una sola
  * "serie" y su temporizador NO arranca solo. Al pulsar "Iniciar" se guarda la
  * hora de inicio en `desde`; la cuenta atrás se calcula con ella, igual que el
  * descanso.
  */
-import type { EjercicioRutina, Objetivo } from '@/types/rutina';
+import type { EjercicioRutina } from '@/types/rutina';
+
+import { descansosDe, totalSeries, type Descansos } from './rutina';
 
 export type EstadoEjercicio =
   | { fase: 'pendiente' }
@@ -37,6 +41,8 @@ export interface EstadoSesion {
   ejercicios: EstadoEjercicio[];
   /** Series totales de cada ejercicio, en el mismo orden. */
   totales: number[];
+  /** Descansos de cada ejercicio, en el mismo orden. */
+  descansos: Descansos[];
   /** Índice del ejercicio en curso; null si ninguno. Solo puede haber uno a la vez. */
   activo: number | null;
   /**
@@ -57,16 +63,12 @@ export type AccionSesion =
   | { tipo: 'terminar_descanso_ejercicio' }
   | { tipo: 'cancelar' };
 
-/** Cuántas series tiene un ejercicio. Los de tiempo o sin series cuentan como 1. */
-export function totalSeries(objetivo: Objetivo): number {
-  return objetivo.tipo === 'repeticiones' || objetivo.tipo === 'maximas' ? objetivo.series : 1;
-}
-
 /** Estado inicial: todos los ejercicios pendientes. */
 export function crearSesion(ejercicios: readonly EjercicioRutina[]): EstadoSesion {
   return {
     ejercicios: ejercicios.map(() => ({ fase: 'pendiente' })),
     totales: ejercicios.map((e) => totalSeries(e.objetivo)),
+    descansos: ejercicios.map(descansosDe),
     activo: null,
     descansoEjercicio: null,
   };
@@ -113,12 +115,21 @@ export function reducirSesion(estado: EstadoSesion, accion: AccionSesion): Estad
       // el descanso antes del siguiente; si era el último, no hace falta.
       if (actual.serie >= estado.totales[estado.activo]) {
         const ejercicios = conEjercicio(estado, estado.activo, { fase: 'completado' });
-        const quedanPendientes = ejercicios.some((e) => e.fase === 'pendiente');
+        const hayDescanso =
+          estado.descansos[estado.activo].despues > 0 &&
+          ejercicios.some((e) => e.fase === 'pendiente');
         return {
           ...estado,
           activo: null,
           ejercicios,
-          descansoEjercicio: quedanPendientes ? { tras: estado.activo, desde: accion.ahora } : null,
+          descansoEjercicio: hayDescanso ? { tras: estado.activo, desde: accion.ahora } : null,
+        };
+      }
+      // Sin descanso entre series: directamente la siguiente.
+      if (estado.descansos[estado.activo].series === 0) {
+        return {
+          ...estado,
+          ejercicios: conEjercicio(estado, estado.activo, { fase: 'serie', serie: actual.serie + 1 }),
         };
       }
       return {

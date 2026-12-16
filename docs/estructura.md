@@ -147,7 +147,7 @@ scripts/generar-catalogo.mjs            ← npm run ejercicios:generar
 src/
   types/ejercicio.ts                    ← forma de un ejercicio del catálogo (nivel, equipo, grupo...)
   constants/ejercicios.ts               ← textos de niveles, equipos y categorías
-  data/catalogo-ejercicios.ts           ← GENERADO: 109 ejercicios de peso corporal en español
+  data/catalogo-ejercicios.ts           ← GENERADO: ejercicios (99 desde la Parte 55) en español
   utils/ejercicios.ts                   ← buscar y filtrar (sin tildes, también en inglés)
   context/rutinas-usuario.tsx           ← rutinas propias ("Mi rutina"), en memoria; buscarRutina() une PDF + propias
   components/ui/campo-texto.tsx         ← campo de texto con los colores del tema
@@ -537,3 +537,44 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - **`planSemanal(propias, asignaciones)`** (`utils/rutina.ts`) usa solo tus rutinas. Sin días asignados, el plan está vacío: no hay castigo ni se resta XP. `planPropio` pasa a llamarse `hayPlan`.
 - **Inicio**, en lugar de la rutina de hoy, muestra: "Arma tu rutina" si no hay ninguna creada; "Organiza tu semana" (abre Mi rutina) si hay rutinas sin días; o un aviso si no se pudieron leer.
 - Los ejercicios del PDF siguen en el catálogo, para armar rutinas con ellos.
+
+## Parte 55: 35 ejercicios retirados del catálogo ✅
+
+- Se quitaron 33 de `datos-externos/traducciones-es.json` (sus id quedan anotados en `_excluidos`) y 2 de `datos-externos/ejercicios-propios.json` (Pull ups abiertas y Ranitas para glúteos).
+- `src/data/catalogo-ejercicios.ts` se regeneró con `npm run ejercicios:generar`: pasa de 134 a 99 ejercicios.
+- Para recuperar uno, se vuelve a escribir en `ejercicios` (y se quita de `_excluidos`), se añade su descripción (Parte 56) y se regenera.
+
+## Parte 56: ficha de cada ejercicio ✅
+
+- **`components/ejercicios/detalle-ejercicio.tsx`** (nuevo): ventana con la foto en grande, el nivel, el equipo y una descripción muy corta. Se cierra con la X, tocando fuera o con el botón atrás. Si no hay foto, o no se puede cargar, lo dice.
+- **Explorar ejercicios:** tocar cualquier parte de la fila abre la ficha.
+- **Crear rutina:** tocar la **foto** abre la ficha; tocar el resto de la fila sigue eligiendo el ejercicio. `fila-ejercicio.tsx` recibe ahora `onVer` y `onElegir`.
+- **`datos-externos/descripciones-es.json`** (nuevo): las 99 descripciones, por id. `npm run ejercicios:generar` las copia al catálogo (campo `descripcion`) y falla si falta o sobra alguna.
+
+## Parte 57: descansos elegidos al crear la rutina ✅
+
+- **Crear rutina** (`rutinas/nueva.tsx`): cada ejercicio lleva sus descansos junto a Series y Repeticiones: **entre series** (si tiene más de una) y **al terminar** (menos el último). Se eligen con desplegables de minutos y segundos (**`components/rutinas/campo-descanso.tsx`**, nuevo). Empiezan en "--" y son obligatorios; 00:00 = sin descanso.
+- "Usar estos descansos en todos", en el primer ejercicio, los copia a los demás.
+- Se guardan en cada ejercicio (`descansoSeriesSeg` y `descansoDespuesSeg` en `types/rutina.ts`), dentro de la columna `ejercicios`: **no hay que cambiar Supabase**. El último guarda el "al terminar" del anterior, por si en la sesión se hace antes que otros.
+- **Sesión:** usa esos tiempos en los temporizadores y la alarma. Con 0 pasa directamente a lo siguiente (`utils/sesion.ts`).
+- **Mi rutina** muestra los descansos de cada rutina.
+- Las rutinas creadas antes no los tienen: siguen con 2:30 y 3 min (`constants/entrenamiento.ts`, leídos con `descansosDe()`).
+- Los descansos van separados de Series y Repeticiones por una línea: a la derecha en pantallas anchas (desde 768) y debajo en el teléfono.
+- **Nombres en pantalla:** la pausa tras cada serie (`descansoSeriesSeg`) se muestra como "Descanso entre repeticiones", y la de al terminar el ejercicio (`descansoDespuesSeg`), como "Descanso entre series". En el código no cambian.
+
+## Parte 58: avance semanal de repeticiones y editar rutinas
+
+⚠ **Hay que volver a ejecutar `supabase/esquema.sql`** en el SQL Editor. Añade la columna `rutinas_completadas.ejercicios`, la rellena en los entrenamientos anteriores y da permiso para cambiar `grupos` y `ejercicios`. Hasta entonces la app funciona, pero con sesión iniciada editar da error y no hay avance de repeticiones.
+
+- **Editar rutina** (`rutinas/editar/[rutinaId].tsx`, nuevo): botón en cada rutina de Mi rutina. Permite cambiar series, repeticiones, descansos, días, nombre y ejercicios.
+- **`components/rutinas/formulario-rutina.tsx`** (nuevo): el formulario que antes estaba en `rutinas/nueva.tsx`; lo usan Crear y Editar.
+- `actualizarRutina` en `context/rutinas-usuario.tsx` y en los dos almacenes. Si no se puede guardar, la rutina vuelve a como estaba y se avisa.
+- **Cada entrenamiento guarda qué ejercicios se hicieron** (`RutinaCompletada.ejercicios`), sin el ×2 del castigo.
+- **`utils/avances.ts`** (nuevo): por semana (lunes a domingo) y ejercicio, el mejor entrenamiento (series × repeticiones) frente a la última semana en que se hizo. El cardio no cuenta.
+- **`components/progreso/avance-semanal.tsx`** (nuevo), en Progreso: tabla de esta semana y "Registro de avances" con las subidas de todas las semanas.
+
+## Parte 59: lo de hoy y el registro al terminar la semana ✅
+
+- **Progreso → "Hoy":** cada rutina completada hoy, con las series, las repeticiones y el total de cada ejercicio.
+- **"Registro semanal"** (sustituye las dos tablas de la Parte 58): una tarjeta por cada semana **terminada** (de lunes a domingo). Si alguna repetición subió queda como **Progreso**; si no, como **Monitoreo**. La semana en curso no aparece hasta que acaba.
+- No hace falta que la app esté abierta al acabar la semana: el registro se calcula con los entrenamientos guardados.

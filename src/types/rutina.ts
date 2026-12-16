@@ -33,6 +33,14 @@ export interface EjercicioRutina {
   objetivo: Objetivo;
   /** Indicaciones extra: variantes, cómo hacerlo más fácil, etc. */
   nota?: string;
+  /**
+   * Descansos elegidos al crear la rutina, en segundos (0 = sin descanso).
+   * Faltan en las rutinas antiguas: se leen siempre con descansosDe() (utils/rutina.ts).
+   */
+  /** Entre una serie y la siguiente de este ejercicio. */
+  descansoSeriesSeg?: number;
+  /** Al terminar este ejercicio, antes del siguiente. */
+  descansoDespuesSeg?: number;
 }
 
 export interface Rutina {

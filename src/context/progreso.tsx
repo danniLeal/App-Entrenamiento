@@ -59,7 +59,7 @@ interface ValorProgreso {
    * Marca la rutina como hecha hoy y suma su XP con la bonificación por racha
    * (una sola vez por sesión). Devuelve el desglose, o null si ya se premió.
    */
-  completarRutina: (rutinaId: string, sesionId: string, plan: readonly Rutina[]) => Premio | null;
+  completarRutina: (rutina: Rutina, sesionId: string, plan: readonly Rutina[]) => Premio | null;
   /** ¿Se completó esta rutina en ese día? */
   rutinaCompletadaEl: (rutinaId: string, fecha: Date) => boolean;
   /** XP total que dio esta rutina ese día (con bonificación), o null si no se completó. */
@@ -122,7 +122,7 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
 
   /** `plan`: el plan semanal con el que se calcula la racha. */
   const completarRutina = (
-    rutinaId: string,
+    rutina: Rutina,
     sesionId: string,
     plan: readonly Rutina[],
   ): Premio | null => {
@@ -138,10 +138,11 @@ export function ProveedorProgreso({ children }: { children: ReactNode }) {
       racha,
     };
     const completada: RutinaCompletada = {
-      rutinaId,
+      rutinaId: rutina.id,
       sesionId,
       fecha: hoy,
       completadaEn: ahora.toISOString(),
+      ejercicios: rutina.ejercicios,
     };
     cambiarRutinasCompletadas((anteriores) =>
       anteriores.some((r) => r.sesionId === sesionId) ? anteriores : [...anteriores, completada],

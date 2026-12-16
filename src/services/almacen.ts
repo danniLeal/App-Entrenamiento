@@ -10,7 +10,7 @@
  */
 import type { Ajustes } from '@/types/ajustes';
 import type { MovimientoXP, RutinaCompletada } from '@/types/progreso';
-import type { DiaSemana, Rutina } from '@/types/rutina';
+import type { DiaSemana, EjercicioRutina, Rutina } from '@/types/rutina';
 import { ORDEN_DIAS } from '@/constants/dias';
 
 export interface DatosProgreso {
@@ -25,6 +25,8 @@ export interface Almacen {
   usuarioId: string;
   cargarRutinas(): Promise<Rutina[]>;
   guardarRutina(rutina: Rutina): Promise<void>;
+  /** Cambia el nombre, los grupos y los ejercicios de una rutina que ya existe. */
+  actualizarRutina(rutina: Rutina): Promise<void>;
   eliminarRutina(id: string): Promise<void>;
   /** Cambia el nombre de una rutina propia. */
   renombrarRutina(id: string, titulo: string): Promise<void>;
@@ -39,6 +41,20 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null;
 }
 
+function esEjercicioValido(e: unknown): e is EjercicioRutina {
+  return (
+    esObjeto(e) &&
+    typeof e.nombre === 'string' &&
+    esObjeto(e.objetivo) &&
+    typeof e.objetivo.tipo === 'string'
+  );
+}
+
+/** Ejercicios guardados con un entrenamiento; undefined si no hay o están dañados. */
+export function leerEjercicios(valor: unknown): EjercicioRutina[] | undefined {
+  return Array.isArray(valor) && valor.every(esEjercicioValido) ? valor : undefined;
+}
+
 /** ¿Tiene este valor la forma mínima de una rutina propia? */
 export function esRutinaValida(valor: unknown): valor is Rutina {
   if (!esObjeto(valor)) return false;
@@ -48,13 +64,7 @@ export function esRutinaValida(valor: unknown): valor is Rutina {
     valor.dia === null &&
     Array.isArray(valor.grupos) &&
     Array.isArray(valor.ejercicios) &&
-    valor.ejercicios.every(
-      (e: unknown) =>
-        esObjeto(e) &&
-        typeof e.nombre === 'string' &&
-        esObjeto(e.objetivo) &&
-        typeof e.objetivo.tipo === 'string',
-    )
+    valor.ejercicios.every(esEjercicioValido)
   );
 }
 

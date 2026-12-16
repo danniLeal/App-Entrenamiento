@@ -8,6 +8,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { crearDemo } from '@/data/demo-progreso'; // TEMPORAL
 import type { Ajustes } from '@/types/ajustes';
 
 import {
@@ -71,8 +72,24 @@ function agregar<T>(
  * Se hace una sola vez por apertura, antes de la primera lectura.
  */
 let reinicio: Promise<void> | null = null;
+
+/** TEMPORAL: rutina y progreso de ejemplo, solo al desarrollar (data/demo-progreso.ts). */
+async function ponerDemo(): Promise<void> {
+  if (!__DEV__) return;
+  const { rutinas, completadas, movimientos, planSemanal } = crearDemo(new Date());
+  await enCola(async () => {
+    const ajustes = limpiarAjustes(JSON.parse((await AsyncStorage.getItem(CLAVE_AJUSTES)) ?? '{}'));
+    await AsyncStorage.setItem(CLAVES.rutinas, JSON.stringify(rutinas));
+    await AsyncStorage.setItem(CLAVES.completadas, JSON.stringify(completadas));
+    await AsyncStorage.setItem(CLAVES.movimientos, JSON.stringify(movimientos));
+    await AsyncStorage.setItem(CLAVE_AJUSTES, JSON.stringify({ ...ajustes, planSemanal }));
+  });
+}
+
 function reiniciarAlAbrir(): Promise<void> {
-  reinicio ??= vaciarAlmacenLocal().catch((error: unknown) =>
+  reinicio ??= vaciarAlmacenLocal()
+    .then(ponerDemo) // TEMPORAL
+    .catch((error: unknown) =>
     console.warn('No se pudieron borrar los datos de prueba', error),
   );
   return reinicio;
@@ -89,6 +106,15 @@ export const almacenLocal: Almacen = {
 
   guardarRutina: (rutina) =>
     agregar(CLAVES.rutinas, esRutinaValida, rutina, (a, b) => a.id === b.id),
+
+  actualizarRutina: (rutina) =>
+    enCola(async () => {
+      const lista = await leer(CLAVES.rutinas, esRutinaValida);
+      await AsyncStorage.setItem(
+        CLAVES.rutinas,
+        JSON.stringify(lista.map((r) => (r.id === rutina.id ? rutina : r))),
+      );
+    }),
 
   eliminarRutina: (id) =>
     enCola(async () => {

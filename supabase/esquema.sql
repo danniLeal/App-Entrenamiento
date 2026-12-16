@@ -6,7 +6,7 @@
 --
 -- Seguridad: cada tabla tiene RLS (Row Level Security) activado. Sus
 -- reglas ("policies") solo dejan a cada usuario leer, crear y borrar SUS
--- filas (y cambiar el nombre de sus rutinas). usuario_id se rellena solo con el usuario de la sesión.
+-- filas (y cambiar sus rutinas). usuario_id se rellena solo con el usuario de la sesión.
 -- =====================================================================
 
 -- Rutinas creadas por el usuario ("Mi rutina").
@@ -57,6 +57,16 @@ create table if not exists public.rutinas_completadas (
   primary key (usuario_id, sesion_id)
 );
 
+-- Qué ejercicios se hicieron en cada entrenamiento (copia de la rutina en ese
+-- momento): de aquí sale el avance de repeticiones de la pantalla Progreso.
+alter table public.rutinas_completadas add column if not exists ejercicios jsonb;
+-- A los entrenamientos anteriores se les pone lo que tiene hoy su rutina: hasta
+-- ahora no se podían editar, así que es lo que se hizo. Solo rellena los vacíos.
+update public.rutinas_completadas c
+  set ejercicios = r.ejercicios
+  from public.rutinas_propias r
+  where r.usuario_id = c.usuario_id and r.id = c.rutina_id and c.ejercicios is null;
+
 alter table public.rutinas_propias enable row level security;
 alter table public.movimientos_xp enable row level security;
 alter table public.rutinas_completadas enable row level security;
@@ -73,8 +83,8 @@ create policy "rutinas: crear las mias" on public.rutinas_propias
   for insert to authenticated with check ((select auth.uid()) = usuario_id);
 create policy "rutinas: borrar las mias" on public.rutinas_propias
   for delete to authenticated using ((select auth.uid()) = usuario_id);
--- Para renombrar: solo sus filas. Qué columnas se pueden cambiar lo limita
--- el "grant update (titulo)" de abajo.
+-- Para editar: solo sus filas. Qué columnas se pueden cambiar lo limita
+-- el "grant update (...)" de abajo.
 create policy "rutinas: cambiar las mias" on public.rutinas_propias
   for update to authenticated
   using ((select auth.uid()) = usuario_id)
@@ -134,8 +144,8 @@ create policy "ajustes: cambiar los mios" on public.ajustes_usuario
 -- la XP y las rutinas completadas solo se leen y se crean, nunca se cambian.
 -- ─────────────────────────────────────────────────────────────────────────
 grant select, insert, delete on public.rutinas_propias to authenticated;
--- De las rutinas solo se puede cambiar el nombre (ni ejercicios ni dueño).
-grant update (titulo) on public.rutinas_propias to authenticated;
+-- De las rutinas se puede cambiar el nombre y los ejercicios, pero no el dueño.
+grant update (titulo, grupos, ejercicios) on public.rutinas_propias to authenticated;
 grant select, insert on public.movimientos_xp to authenticated;
 grant select, insert on public.rutinas_completadas to authenticated;
 grant select, insert, update on public.ajustes_usuario to authenticated;

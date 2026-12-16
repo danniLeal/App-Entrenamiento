@@ -36,4 +36,6 @@ export interface EjercicioCatalogo {
   equipo: Equipo;
   /** Dirección de una foto del ejercicio, o null si la fuente no tiene. */
   imagen: string | null;
+  /** En qué consiste, en una o dos frases. */
+  descripcion: string;
 }

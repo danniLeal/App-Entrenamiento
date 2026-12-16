@@ -1,8 +1,9 @@
 /**
  * El catálogo completo: buscador, filtros por nivel y por grupo, y la lista.
  * Lo usan dos pantallas:
- * - Explorar ejercicios: solo para mirar.
- * - Crear rutina: con `onElegir`, cada fila se puede marcar o desmarcar.
+ * - Explorar ejercicios: tocar una fila abre la ficha del ejercicio.
+ * - Crear rutina: con `onElegir`, tocar la fila la marca o desmarca, y tocar
+ *   su foto abre la ficha.
  *
  * Los filtros viven aquí dentro (useState): cada pantalla que lo use
  * empieza con el buscador vacío y sin filtros.
@@ -20,10 +21,11 @@ import { CATALOGO_EJERCICIOS } from '@/data/catalogo-ejercicios';
 import type { EjercicioCatalogo, Nivel } from '@/types/ejercicio';
 import { filtrarEjercicios } from '@/utils/ejercicios';
 
+import { DetalleEjercicio } from './detalle-ejercicio';
 import { FilaEjercicio } from './fila-ejercicio';
 
 type CatalogoEjerciciosProps = {
-  /** Si se pasa, las filas se pueden tocar para elegir o quitar un ejercicio. */
+  /** Si se pasa, las filas se tocan para elegir o quitar un ejercicio. */
   onElegir?: (ejercicio: EjercicioCatalogo) => void;
   /** Ids de los ejercicios ya elegidos (se muestran marcados). */
   elegidos?: ReadonlySet<string>;
@@ -33,6 +35,8 @@ export function CatalogoEjercicios({ onElegir, elegidos }: CatalogoEjerciciosPro
   const [texto, setTexto] = useState('');
   const [nivel, setNivel] = useState<Nivel | null>(null);
   const [grupo, setGrupo] = useState<GrupoId | null>(null);
+  /** Ejercicio cuya ficha está abierta, o null. */
+  const [abierto, setAbierto] = useState<EjercicioCatalogo | null>(null);
 
   const lista = filtrarEjercicios(CATALOGO_EJERCICIOS, { texto, nivel, grupo });
 
@@ -71,6 +75,9 @@ export function CatalogoEjercicios({ onElegir, elegidos }: CatalogoEjerciciosPro
 
       <ThemedText type="small" themeColor="textSecondary">
         {lista.length === 1 ? '1 ejercicio' : `${lista.length} ejercicios`}
+        {onElegir
+          ? ' · Toca la foto para ver en qué consiste'
+          : ' · Toca uno para ver en qué consiste'}
       </ThemedText>
 
       {lista.length === 0 ? (
@@ -83,10 +90,13 @@ export function CatalogoEjercicios({ onElegir, elegidos }: CatalogoEjerciciosPro
             key={ejercicio.id}
             ejercicio={ejercicio}
             elegido={elegidos?.has(ejercicio.id) ?? false}
-            onPress={onElegir ? () => onElegir(ejercicio) : undefined}
+            onVer={() => setAbierto(ejercicio)}
+            onElegir={onElegir ? () => onElegir(ejercicio) : undefined}
           />
         ))
       )}
+
+      <DetalleEjercicio ejercicio={abierto} onCerrar={() => setAbierto(null)} />
     </View>
   );
 }

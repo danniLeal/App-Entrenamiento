@@ -15,6 +15,10 @@ Datos descargados de fuentes externas. **La app todavía no los usa**: nada en `
 
 Los ejercicios de tu rutina del PDF, escritos a mano con su nombre exacto. `npm run ejercicios:generar` los añade al catálogo junto a los traducidos. `fotoDe` es el `id` de un ejercicio de Free Exercise DB del que se toma la foto, o `null`.
 
+## descripciones-es.json
+
+Descripción muy corta de cada ejercicio del catálogo (traducido o propio), por `id`. Al añadir o retirar un ejercicio hay que añadir o quitar también la suya: si falta o sobra alguna, `npm run ejercicios:generar` falla y dice cuál.
+
 ## Campos de Free Exercise DB
 
 Campos de cada ejercicio: `id`, `name`, `level` (beginner, intermediate o expert), `equipment` (por ejemplo "body only" = solo peso corporal), `category`, `force`, `mechanic`, `primaryMuscles`, `secondaryMuscles`, `instructions` e `images`.

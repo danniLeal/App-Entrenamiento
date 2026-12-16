@@ -14,6 +14,7 @@ const ICONOS = {
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   play: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
   flecha: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  flechaAbajo: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
   reloj: { ios: 'timer', android: 'timer', web: 'timer' },
   mas: { ios: 'plus', android: 'add', web: 'add' },
   menos: { ios: 'minus', android: 'remove', web: 'remove' },

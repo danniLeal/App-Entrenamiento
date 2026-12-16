@@ -5,6 +5,8 @@
  *   (la misma cabecera que la pantalla Rangos).
  * - Tres cifras: días entrenados (días distintos con alguna rutina
  *   completada), racha actual y rutinas completadas.
+ * - Lo que hiciste hoy (series y repeticiones) y el registro de cada semana
+ *   terminada, con progreso o como monitoreo (components/progreso/avance-semanal.tsx).
  * - El siguiente rango: su insignia (bloqueada hasta llegar), desde cuánta XP
  *   empieza y cuánta te falta. En el rango S, un mensaje de rango máximo.
  * - Un enlace a la pantalla Rangos para ver el camino completo.
@@ -12,6 +14,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { AvanceSemanal } from '@/components/progreso/avance-semanal';
 import { CabeceraRangos } from '@/components/progreso/cabecera-rangos';
 import { InsigniaRango } from '@/components/progreso/insignia-rango';
 import { Boton } from '@/components/ui/boton';
@@ -58,6 +61,8 @@ export default function ProgresoScreen() {
         <Cifra icono="rayo" valor={racha} etiqueta="Días de racha" />
         <Cifra icono="estrella" valor={miles(Math.floor(xp))} etiqueta="XP total" />
       </View>
+
+      <AvanceSemanal completadas={rutinasCompletadas} />
 
       <ThemedText type="smallBold" themeColor="textSecondary">
         Siguiente rango

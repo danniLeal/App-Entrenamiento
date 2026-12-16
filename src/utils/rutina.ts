@@ -2,7 +2,8 @@
  * Funciones puras para trabajar con rutinas: saber qué día es hoy
  * y convertir los datos de un ejercicio en texto legible.
  */
-import type { DiaSemana, Intervalo, Objetivo, Rutina } from '@/types/rutina';
+import { DESCANSO_EJERCICIO_SEG, DESCANSO_SEG } from '@/constants/entrenamiento';
+import type { DiaSemana, EjercicioRutina, Intervalo, Objetivo, Rutina } from '@/types/rutina';
 
 /** Rutina que toca un día concreto, o undefined si ese día es de descanso. */
 export function rutinaDelDia(rutinas: readonly Rutina[], dia: DiaSemana): Rutina | undefined {
@@ -172,4 +173,55 @@ export function describirSerie(objetivo: Objetivo): string | null {
 export function describirDuracion(segundos: number): string {
   if (segundos < 60) return `${segundos} s`;
   return segundos % 60 === 0 ? `${segundos / 60} min` : `${formatearMinutos(segundos)} min`;
+}
+
+/** Cuántas series tiene un ejercicio. Los de tiempo o sin series cuentan como 1. */
+export function totalSeries(objetivo: Objetivo): number {
+  return objetivo.tipo === 'repeticiones' || objetivo.tipo === 'maximas' ? objetivo.series : 1;
+}
+
+/** Descansos de un ejercicio, en segundos (0 = sin descanso). */
+export interface Descansos {
+  /** Entre sus series. */
+  series: number;
+  /** Al terminarlo, antes del siguiente ejercicio. */
+  despues: number;
+}
+
+/** Los descansos elegidos o, en una rutina antigua que no los tiene, los de antes. */
+export function descansosDe(ejercicio: EjercicioRutina): Descansos {
+  const valido = (valor: unknown, antiguo: number) =>
+    typeof valor === 'number' && Number.isFinite(valor) && valor >= 0 ? valor : antiguo;
+  return {
+    series: valido(ejercicio.descansoSeriesSeg, DESCANSO_SEG),
+    despues: valido(ejercicio.descansoDespuesSeg, DESCANSO_EJERCICIO_SEG),
+  };
+}
+
+/** [60, 60] → "1 min" · [45, 90] → "45 s a 1:30 min" · [0] → "Sin descanso" */
+function describirIntervaloDescanso(segundos: number[]): string {
+  const min = Math.min(...segundos);
+  const max = Math.max(...segundos);
+  if (max === 0) return 'Sin descanso';
+  return min === max
+    ? describirDuracion(min)
+    : `${describirDuracion(min)} a ${describirDuracion(max)}`;
+}
+
+/**
+ * Resumen de los descansos de una rutina: ["45 s a 1:30 min entre repeticiones",
+ * "2 min entre series"]. Solo los que se usan: los de los ejercicios con
+ * varias series, y los de al terminar cada ejercicio menos el último.
+ * Usa los mismos nombres que Crear rutina: "entre repeticiones" es la pausa tras
+ * cada serie, y "entre series", la pausa al terminar el ejercicio.
+ */
+export function describirDescansos({ ejercicios }: Rutina): string[] {
+  const series = ejercicios
+    .filter((e) => totalSeries(e.objetivo) > 1)
+    .map((e) => descansosDe(e).series);
+  const despues = ejercicios.slice(0, -1).map((e) => descansosDe(e).despues);
+  const textos: string[] = [];
+  if (series.length > 0) textos.push(`${describirIntervaloDescanso(series)} entre repeticiones`);
+  if (despues.length > 0) textos.push(`${describirIntervaloDescanso(despues)} entre series`);
+  return textos;
 }

@@ -26,6 +26,7 @@ export default function PrincipalLayout() {
       {/* Rutinas propias y catálogo de ejercicios. */}
       <Stack.Screen name="rutinas/index" options={{ title: 'Mi rutina' }} />
       <Stack.Screen name="rutinas/nueva" options={{ title: 'Crear rutina' }} />
+      <Stack.Screen name="rutinas/editar/[rutinaId]" options={{ title: 'Editar rutina' }} />
       <Stack.Screen name="ejercicios/index" options={{ title: 'Explorar ejercicios' }} />
       <Stack.Screen name="cuenta" options={{ title: 'Mi cuenta' }} />
       <Stack.Screen name="rangos" options={{ title: 'Rangos' }} />
