@@ -578,3 +578,11 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - **Progreso → "Hoy":** cada rutina completada hoy, con las series, las repeticiones y el total de cada ejercicio.
 - **"Registro semanal"** (sustituye las dos tablas de la Parte 58): una tarjeta por cada semana **terminada** (de lunes a domingo). Si alguna repetición subió queda como **Progreso**; si no, como **Monitoreo**. La semana en curso no aparece hasta que acaba.
 - No hace falta que la app esté abierta al acabar la semana: el registro se calcula con los entrenamientos guardados.
+
+## Parte 60: confirmar el correo con un código
+
+⚠ **Hay que configurarlo en Supabase** (pasos en `docs/supabase.md`, sección 4). Hasta entonces las cuentas se crean sin pedir código.
+
+- **`components/cuenta/verificar-correo.tsx`** (nuevo): pide las 6 cifras, con "Reenviar código" (uno por minuto) y "Volver". Sale al crear la cuenta y al entrar con una cuenta sin confirmar.
+- **`context/cuenta.tsx`**: `verificarCodigo` (abre la sesión si es correcto) y `reenviarCodigo`. `crearCuenta` avisa si el correo ya tiene cuenta.
+- **`supabase/correo-confirmacion.html`** (nuevo): el correo en español, para pegarlo en el panel de Supabase.

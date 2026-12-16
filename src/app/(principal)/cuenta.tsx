@@ -2,6 +2,8 @@
  * MI CUENTA (ruta "/cuenta").
  * - Sin sesión: una tarjeta para INICIAR SESIÓN o CREAR CUENTA (se cambia con
  *   el botón de abajo de la tarjeta).
+ * - Cuenta sin confirmar: pide el código de 6 cifras enviado al correo
+ *   (ver verificar-correo.tsx).
  * - Con sesión: nombre y correo, los datos que se pueden cambiar (nombre,
  *   correo, contraseña: ver editar-cuenta.tsx) y el botón para cerrar sesión.
  * - Al entrar o crear la cuenta, la app vuelve directamente a Inicio.
@@ -14,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EditarCuenta } from '@/components/cuenta/editar-cuenta';
+import { VerificarCorreo } from '@/components/cuenta/verificar-correo';
 import { Boton } from '@/components/ui/boton';
 import { CampoContrasena } from '@/components/ui/campo-contrasena';
 import { CampoTexto } from '@/components/ui/campo-texto';
@@ -81,8 +84,10 @@ function FormularioCuenta() {
   const [contrasena, setContrasena] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
   const [enviando, setEnviando] = useState(false);
-  // Mensaje de respuesta: error en gris, éxito resaltado en morado.
-  const [aviso, setAviso] = useState<{ texto: string; exito: boolean } | null>(null);
+  // Mensaje de error de Supabase (correo ya usado, contraseña incorrecta...).
+  const [aviso, setAviso] = useState<string | null>(null);
+  // Cuenta pendiente de confirmar: en vez del formulario se pide el código.
+  const [porConfirmar, setPorConfirmar] = useState<{ correo: string; nueva: boolean } | null>(null);
   // Los errores del formulario solo se muestran después del primer intento.
   const [intentado, setIntentado] = useState(false);
   // "Recordar mi correo": si hay uno guardado, se rellena y se pasa a "Iniciar sesión".
@@ -125,20 +130,26 @@ function FormularioCuenta() {
       return;
     }
     if (!resultado.ok) {
-      setAviso({ texto: resultado.mensaje, exito: false });
+      setAviso(resultado.mensaje);
     } else if (resultado.confirmarCorreo) {
-      // La cuenta existe, pero Supabase pide confirmar el correo antes de entrar.
-      setAviso({
-        texto: `Cuenta creada. Te enviamos un correo a ${correo.trim()}: abre el enlace para confirmarla y luego inicia sesión.`,
-        exito: true,
-      });
-      setModo('entrar');
-      setContrasena('');
-      setConfirmacion('');
-      setIntentado(false);
+      // La cuenta existe, pero falta el código que llegó al correo.
+      setPorConfirmar({ correo: correo.trim(), nueva: creando });
     }
-    // Si entró, la pantalla cambia sola a "Sesión iniciada".
   };
+
+  if (porConfirmar) {
+    return (
+      <Pantalla>
+        <VerificarCorreo
+          correo={porConfirmar.correo}
+          contrasenaNueva={porConfirmar.nueva ? contrasena : undefined}
+          recienEnviado={porConfirmar.nueva}
+          onConfirmado={() => router.dismissTo('/')}
+          onVolver={() => setPorConfirmar(null)}
+        />
+      </Pantalla>
+    );
+  }
 
   return (
     <Pantalla>
@@ -240,13 +251,8 @@ function FormularioCuenta() {
           <ThemedText
             type="small"
             accessibilityLiveRegion="polite"
-            style={[
-              styles.aviso,
-              aviso.exito
-                ? { backgroundColor: theme.accentSoft, color: theme.accent }
-                : { backgroundColor: theme.backgroundSelected, color: theme.text },
-            ]}>
-            {aviso.texto}
+            style={[styles.aviso, { backgroundColor: theme.backgroundSelected }]}>
+            {aviso}
           </ThemedText>
         )}
 

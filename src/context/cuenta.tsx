@@ -27,7 +27,10 @@ export interface Usuario {
   nombre: string;
 }
 
-/** ok: true si salió bien. confirmarCorreo: la cuenta existe pero falta confirmar el correo. */
+/**
+ * ok: true si salió bien. confirmarCorreo: la cuenta existe, pero falta
+ * escribir el código de 6 cifras enviado al correo (todavía no hay sesión).
+ */
 export type ResultadoCuenta =
   | { ok: true; confirmarCorreo: boolean }
   | { ok: false; mensaje: string };
@@ -42,6 +45,17 @@ interface ValorCuenta {
   almacen: Almacen;
   crearCuenta: (datos: { nombre: string; correo: string; contrasena: string }) => Promise<ResultadoCuenta>;
   iniciarSesion: (datos: { correo: string; contrasena: string }) => Promise<ResultadoCuenta>;
+  /**
+   * Confirma el correo con el código recibido y abre la sesión.
+   * contrasenaNueva: la elegida al crear la cuenta (ver más abajo).
+   */
+  verificarCodigo: (datos: {
+    correo: string;
+    codigo: string;
+    contrasenaNueva?: string;
+  }) => Promise<ResultadoCuenta>;
+  /** Envía otro código al correo (Supabase permite uno por minuto). */
+  reenviarCodigo: (correo: string) => Promise<ResultadoCuenta>;
   cerrarSesion: () => Promise<void>;
   /** Cambia el nombre de usuario (se guarda con la cuenta). */
   cambiarNombre: (nombre: string) => Promise<ResultadoCambio>;
@@ -120,6 +134,11 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
       options: { data: { nombre: nombre.trim() } },
     });
     if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
+    // Si el correo ya tiene una cuenta confirmada, Supabase no da error ni envía
+    // nada: responde con un usuario sin identidades.
+    if (data.session === null && data.user?.identities?.length === 0) {
+      return { ok: false, mensaje: 'Ya existe una cuenta con ese correo. Inicia sesión.' };
+    }
     // Sin sesión = Supabase pide confirmar el correo antes de entrar.
     return { ok: true, confirmarCorreo: data.session === null };
   };
@@ -130,8 +149,42 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
       email: correo.trim(),
       password: contrasena,
     });
+    // Cuenta creada pero sin confirmar: la pantalla pedirá el código.
+    if (error?.code === 'email_not_confirmed') return { ok: true, confirmarCorreo: true };
     if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
     return { ok: true, confirmarCorreo: false };
+  };
+
+  const verificarCodigo: ValorCuenta['verificarCodigo'] = async ({
+    correo,
+    codigo,
+    contrasenaNueva,
+  }) => {
+    if (!supabase) return SIN_CONFIGURAR;
+    // Si el código es correcto, Supabase abre la sesión (onAuthStateChange).
+    const { error } = await supabase.auth.verifyOtp({
+      email: correo.trim(),
+      token: codigo,
+      type: 'email',
+    });
+    if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
+    // Si alguien había registrado antes este correo sin confirmarlo, la cuenta
+    // podría conservar la contraseña de entonces. Quien confirma es el dueño
+    // del correo: dejamos puesta la suya. "same_password" = ya era esa.
+    if (contrasenaNueva) {
+      const cambio = await supabase.auth.updateUser({ password: contrasenaNueva });
+      if (cambio.error && cambio.error.code !== 'same_password') {
+        console.warn('No se pudo fijar la contraseña elegida', cambio.error);
+      }
+    }
+    return { ok: true, confirmarCorreo: false };
+  };
+
+  const reenviarCodigo: ValorCuenta['reenviarCodigo'] = async (correo) => {
+    if (!supabase) return SIN_CONFIGURAR;
+    const { error } = await supabase.auth.resend({ type: 'signup', email: correo.trim() });
+    if (error) return { ok: false, mensaje: mensajeErrorCuenta(error) };
+    return { ok: true, confirmarCorreo: true };
   };
 
   const cerrarSesion = async () => {
@@ -207,6 +260,8 @@ export function ProveedorCuenta({ children }: { children: ReactNode }) {
         almacen,
         crearCuenta,
         iniciarSesion,
+        verificarCodigo,
+        reenviarCodigo,
         cerrarSesion,
         cambiarNombre,
         cambiarCorreo,

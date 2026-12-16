@@ -297,7 +297,7 @@ export function FormularioRutina({ rutina }: FormularioRutinaProps) {
               />
             </View>
             <View style={enFila ? styles.zonasEnFila : styles.zonas}>
-              <View style={styles.contadores}>
+              <View style={[styles.contadores, !enFila && styles.repartidos]}>
                 {elegido.porTiempo ? (
                   <Contador
                     separacion={separacionEtiqueta}
@@ -335,6 +335,7 @@ export function FormularioRutina({ rutina }: FormularioRutinaProps) {
                   style={[
                     styles.descansos,
                     enFila ? styles.lineaVertical : styles.lineaHorizontal,
+                    !enFila && styles.repartidos,
                     { borderColor: theme.backgroundSelected },
                   ]}>
                   {usaDescansoSeries(elegido) && (
@@ -413,8 +414,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
   },
+  // Teléfono: todo centrado en la tarjeta, sin separarse demasiado en una tableta.
   zonas: {
     gap: Spacing.four,
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
   },
   zonasEnFila: {
     flexDirection: 'row',
@@ -431,6 +436,12 @@ const styles = StyleSheet.create({
   lineaHorizontal: {
     paddingTop: Spacing.three,
     borderTopWidth: 1.5,
+  },
+  // Cada cosa, en el centro de su mitad: así los descansos quedan justo debajo
+  // de Series y Repeticiones. Las dos filas necesitan el mismo columnGap.
+  repartidos: {
+    justifyContent: 'space-around',
+    columnGap: Spacing.two,
   },
   contadores: {
     flexDirection: 'row',

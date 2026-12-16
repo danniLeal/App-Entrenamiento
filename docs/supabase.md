@@ -32,13 +32,24 @@ Estos pasos se hacen **una sola vez**.
    `.env.local` no se sube a git. La publishable key es pública por diseño: lo que protege los datos son las reglas RLS del paso 2.
 3. Reinicia el servidor de Expo (`Ctrl + C` y `npx expo start`): las variables solo se leen al arrancar. Al arrancar debe aparecer `env: load .env.local`.
 
-## 4. Confirmación de correo
+## 4. Confirmación del correo con un código de 6 cifras
 
-Por defecto, Supabase pide **confirmar el correo** antes de poder entrar: al crear la cuenta llega un correo con un enlace. RankUp ya avisa de esto en pantalla.
+Al crear una cuenta, Supabase envía un código al correo y la app lo pide antes de abrir la sesión. Todo se configura en el panel. Hazlo **en este orden** y deja el paso 4 para cuando la versión nueva de la app ya esté publicada:
 
-- El enlace lleva a la **Site URL** del proyecto (*Authentication → URL Configuration*). Pon ahí la dirección de tu app en Vercel (por ejemplo `https://app-entrenamiento.vercel.app`).
-- **Solo para probar**, puedes desactivarla en *Authentication → Sign In / Providers → Email → Confirm email*. Vuelve a activarla antes de que otras personas usen la app.
-- El servicio de correo incluido en Supabase envía pocos correos por hora. Para uso real hay que configurar uno propio (SMTP).
+1. **Servidor de correo propio (SMTP)**, en *Authentication → Emails → SMTP Settings*. Es obligatorio: el servicio incluido en Supabase solo envía a los miembros del equipo del proyecto, y 2 correos por hora. La opción más sencilla sin dominio propio es una cuenta de Gmail creada para la app:
+   - En esa cuenta de Google, activa la verificación en dos pasos y crea una **contraseña de aplicación** (https://myaccount.google.com/apppasswords).
+   - Host `smtp.gmail.com`, puerto `465`, usuario y remitente: el Gmail completo; contraseña: la de aplicación; nombre del remitente: `RankUp`.
+   - La contraseña se escribe **solo en Supabase**, nunca en el código ni en `.env.local`.
+   - Para muchos usuarios conviene un servicio de envío con dominio propio.
+2. **Plantilla**, en *Authentication → Emails → Templates → Confirm sign up*. Asunto: `Tu código de RankUp`. Como contenido, pega [supabase/correo-confirmacion.html](../supabase/correo-confirmacion.html). `{{ .Token }}` es lo que Supabase cambia por el código: sin él, llega un enlace y no un código.
+3. **Código de 6 cifras**, en *Authentication → Sign In / Providers → Email*: "Email OTP length" en **6** (la app no acepta otro largo) y "Email OTP expiration" en **3600** (1 hora, lo que dice el correo).
+4. En esa misma pantalla, activa **Confirm email** y guarda. Mientras esté apagado, las cuentas se crean sin pedir código.
+
+Las cuentas creadas con la confirmación apagada ya cuentan como confirmadas: siguen entrando igual, sin código.
+
+Con SMTP propio, Supabase empieza con un límite de 30 correos por hora (*Authentication → Rate Limits*).
+
+El **cambio de correo** en Mi cuenta sigue usando un enlace, que lleva a la **Site URL** (*Authentication → URL Configuration*): pon ahí la dirección de la app en Vercel.
 
 ## 5. Vercel
 

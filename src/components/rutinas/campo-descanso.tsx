@@ -98,7 +98,9 @@ function Desplegable({ unidad, descripcion, valor, onElegir }: DesplegableProps)
           style={styles.valor}>
           {valor === null ? '--' : dosCifras(valor)}
         </ThemedText>
-        <Icono nombre="flechaAbajo" color={theme.textSecondary} tamano={18} />
+        <View style={styles.flecha}>
+          <Icono nombre="flechaAbajo" color={theme.textSecondary} tamano={14} />
+        </View>
       </Pressable>
 
       <Modal
@@ -194,15 +196,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   casilla: {
-    // Con este ancho caben los dos descansos en una fila del teléfono.
-    width: 66,
+    // Con este ancho caben los dos descansos en una fila desde 360 de pantalla.
+    width: 62,
     height: 44,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one,
     borderRadius: 10,
     borderWidth: 1,
+  },
+  // Fuera de la fila: así el número queda en el centro exacto de la casilla.
+  flecha: {
+    position: 'absolute',
+    right: 3,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
   },
   valor: {
     fontSize: 18,
