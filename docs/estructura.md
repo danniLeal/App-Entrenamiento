@@ -13,6 +13,7 @@ RankUp/
 ├── tsconfig.json         Configuración de TypeScript y el alias "@/" → src/
 ├── eslint.config.js      Reglas del linter (revisa errores y estilo del código)
 ├── assets/images/        Ícono, splash y favicon de la app
+├── public/               Página base de la web, manifest.json y sus íconos
 ├── docs/estructura.md    Este archivo
 └── src/
     ├── app/
@@ -586,3 +587,11 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - **`components/cuenta/verificar-correo.tsx`** (nuevo): pide las 6 cifras, con "Reenviar código" (uno por minuto) y "Volver". Sale al crear la cuenta y al entrar con una cuenta sin confirmar.
 - **`context/cuenta.tsx`**: `verificarCodigo` (abre la sesión si es correcto) y `reenviarCodigo`. `crearCuenta` avisa si el correo ya tiene cuenta.
 - **`supabase/correo-confirmacion.html`** (nuevo): el correo en español, para pegarlo en el panel de Supabase.
+
+## Parte 61: logo de la app
+
+El logo se ve por fuera de la app (pestaña, pantalla de inicio y pantalla de carga), no en sus pantallas.
+
+- **`assets/images/`**: íconos de la app instalada (Android y iPhone) y pantalla de carga. `logo-original.jpg` es la imagen de partida.
+- **`public/`** (nuevo): `index.html` (página base de la web), los íconos de la pestaña y `manifest.json`, con el nombre y el logo al añadir la web a la pantalla de inicio.
+- En la app instalada, un cambio de ícono solo se ve al generar e instalar otra versión.
