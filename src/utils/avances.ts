@@ -37,7 +37,7 @@ export interface Avance {
 }
 
 /** "2026-12-16" → Date de ese día, según la hora del teléfono. */
-function aFecha(dia: string): Date {
+export function aFecha(dia: string): Date {
   const [anio, mes, numero] = dia.split('-').map(Number);
   return new Date(anio, mes - 1, numero);
 }
@@ -50,15 +50,30 @@ export function inicioSemana(dia: string): string {
   return fechaLocal(fecha);
 }
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** Domingo de esa semana: "2026-12-14" → "2026-12-20". */
+export function finSemana(semana: string): string {
+  const fecha = aFecha(semana);
+  fecha.setDate(fecha.getDate() + 6);
+  return fechaLocal(fecha);
+}
+
+export const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /** "2026-12-14" → "14 dic – 20 dic" */
 export function describirSemana(semana: string): string {
   const lunes = aFecha(semana);
-  const domingo = aFecha(semana);
-  domingo.setDate(domingo.getDate() + 6);
-  const texto = (f: Date) => `${f.getDate()} ${MESES[f.getMonth()]}`;
+  const domingo = aFecha(finSemana(semana));
+  const texto = (f: Date) => `${f.getDate()} ${MESES_CORTOS[f.getMonth()]}`;
   return `${texto(lunes)} – ${texto(domingo)}`;
+}
+
+/**
+ * ¿Es un avance? Más series o más repeticiones, sin hacer menos en total:
+ * de 3×12 a 4×9 sí (mismo total, una serie más); de 3×12 a 4×8, no.
+ */
+export function subio({ antes, ahora, cambio }: Avance): boolean {
+  if (!antes || cambio < 0) return false;
+  return ahora.series > antes.series || ahora.repeticiones > antes.repeticiones;
 }
 
 /** Todas las semanas de todos los ejercicios, de la más reciente a la más antigua. */

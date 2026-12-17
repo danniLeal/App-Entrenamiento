@@ -602,3 +602,14 @@ El logo se ve por fuera de la app (pestaña, pantalla de inicio y pantalla de ca
 - El título de Inicio pasa de 30 a 17 de tamaño: es más largo y se cortaba en el teléfono.
 - **Conservan el nombre antiguo a propósito:** las claves `rankup:...` de los datos guardados en el dispositivo (cambiarlas haría que la app no encontrara los datos), el `slug` y el `scheme` de `app.json`, `package.json` y la carpeta del proyecto.
 - El correo se cambia también en el panel de Supabase (`docs/supabase.md`, sección 4).
+
+## Parte 63: historial del mes
+
+- **Pantalla Historial** (`app/(principal)/historial.tsx`, nueva ruta `/historial`): solo los días del mes.
+- **Pantalla Comparación semanal** (`app/(principal)/comparacion.tsx`, nueva ruta `/comparacion`): las tablas de Progreso / Monitoreo, aparte del historial.
+- Las dos se abren desde su tarjeta en Progreso (`components/progreso/tarjeta-enlace.tsx`, nuevo), para no alargarlo.
+- **Días del mes** (`components/progreso/historial-mes.tsx`, nuevo): todos los días entrenados del mes en curso. Al tocar un día se ven sus series y repeticiones. El día 1 empieza vacío.
+- **Tablas por semana** (antes "Registro semanal"; `avance-semanal.tsx` pasa a ser `registro-semanal.tsx`): solo las semanas terminadas del mes. La columna "Cambio" separa series y repeticiones. Una semana entre dos meses pertenece al mes de su domingo.
+- **No se borra nada de la base de datos:** al cambiar de mes los entrenamientos anteriores dejan de mostrarse, pero siguen guardados. De ellos salen la racha, los días entrenados, los días fallados y la comparación de la primera semana del mes.
+- **`utils/historial.ts`** (nuevo): elige los días y las semanas del mes. **`hoy.tsx`** y **`tabla-ejercicios.tsx`** (nuevos) salen del antiguo `avance-semanal.tsx`.
+- **`data/demo-progreso.ts`** ⚠ TEMPORAL: sin cuenta y solo al desarrollar, 15 días entrenados con progreso.

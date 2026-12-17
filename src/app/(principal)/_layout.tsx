@@ -31,6 +31,8 @@ export default function PrincipalLayout() {
       <Stack.Screen name="cuenta" options={{ title: 'Mi cuenta' }} />
       <Stack.Screen name="rangos" options={{ title: 'Rangos' }} />
       <Stack.Screen name="progreso" options={{ title: 'Progreso' }} />
+      <Stack.Screen name="historial" options={{ title: 'Historial' }} />
+      <Stack.Screen name="comparacion" options={{ title: 'Comparación semanal' }} />
     </Stack>
   );
 }
