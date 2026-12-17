@@ -1,5 +1,5 @@
 {
-  "_explicacion": "Ejercicios de Free Exercise DB que entran al catálogo de RankUp. Clave = id original. nombre = nombre en español; equipo = ninguno | barra | banco | paralelas. Un ejercicio que no esté aquí NO entra al catálogo.",
+  "_explicacion": "Ejercicios de Free Exercise DB que entran al catálogo de Peak Ranking. Clave = id original. nombre = nombre en español; equipo = ninguno | barra | banco | paralelas. Un ejercicio que no esté aquí NO entra al catálogo.",
   "_excluidos": {
     "Crunch_-_Legs_On_Exercise_Ball": "necesita pelota de ejercicio",
     "Close-Grip_Push-Up_off_of_a_Dumbbell": "necesita mancuerna",

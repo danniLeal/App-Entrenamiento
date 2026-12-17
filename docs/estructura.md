@@ -1,4 +1,4 @@
-# Estructura del proyecto RankUp
+# Estructura del proyecto Peak Ranking
 
 App móvil hecha con **React Native + Expo (SDK 58) + TypeScript**, con navegación de **Expo Router**.
 
@@ -104,7 +104,7 @@ data/rutina-basica.ts → utils/rutina.ts → app/index.tsx y app/grupo/[id].tsx
 
 ## Parte 5: rediseño visual y modo oscuro ✅
 
-Estilo inspirado en un panel de fitness oscuro, con los colores de RankUp (morado y blanco):
+Estilo inspirado en un panel de fitness oscuro, con los colores de Peak Ranking (morado y blanco):
 
 - **Colores** en `constants/theme.ts`, en modo claro y oscuro: `accent` (morado para textos y barras), `accentFill` (relleno de botones), `onAccent` (texto sobre morado), `accentSoft`, `border`. También `Radius` para los bordes redondeados.
 - **Modo oscuro:** `context/preferencia-tema.tsx` guarda el modo elegido (Claro u Oscuro; al abrir la app empieza en el modo del teléfono). Se cambia desde el menú lateral, en *Apariencia*, o con el botón ☾/☀ de Inicio. Por ahora no se guarda al cerrar la app.
@@ -433,7 +433,7 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 
 ## Parte 39: nuevo diseño del inicio de sesión ✅
 
-- `Mi cuenta` (sin sesión) es ahora una tarjeta inspirada en un login clásico, con la estética de RankUp: título "Inicia sesión" / "Crea tu cuenta", campos con ícono (persona, correo, candado), ojo para la contraseña, casilla "Recordarme", botón principal y, bajo un separador, un botón secundario para cambiar entre entrar y crear cuenta (sustituye a los chips).
+- `Mi cuenta` (sin sesión) es ahora una tarjeta inspirada en un login clásico, con la estética de Peak Ranking: título "Inicia sesión" / "Crea tu cuenta", campos con ícono (persona, correo, candado), ojo para la contraseña, casilla "Recordarme", botón principal y, bajo un separador, un botón secundario para cambiar entre entrar y crear cuenta (sustituye a los chips).
 - `CampoTexto` pinta el borde con el color de acento mientras se escribe en él.
 - `Icono` suma `correo` y `persona`.
 - No se añadió "Olvidé mi contraseña": necesita el flujo de recuperación de Supabase (correo con enlace y pantalla para la contraseña nueva).
@@ -481,7 +481,7 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - `constants/entrenamiento.ts`: `DESCANSO_EJERCICIO_SEG = 180` (3 min).
 - **`utils/sesion.ts`:** al terminar la **última serie** de un ejercicio, si quedan ejercicios pendientes, empieza el descanso entre ejercicios (`descansoEjercicio: { tras, desde }`). Mientras dura, "Comenzar" está bloqueado en los demás ejercicios. Acción nueva `terminar_descanso_ejercicio`. `siguientePendiente()` dice qué ejercicio toca después. Tras el último ejercicio no hay descanso.
 - **`temporizador-descanso.tsx`:** ahora recibe `siguiente` ("serie 2 de 4" o el nombre del ejercicio) y `tituloComenzar`, así sirve para los dos descansos.
-- **`sesion/[rutinaId].tsx`:** muestra el temporizador **debajo del ejercicio terminado**, con la misma alarma que el descanso entre series. Antes de los 3 min: "Saltar descanso". Al terminar, "Comenzar <siguiente ejercicio>" lo empieza directamente. El resumen de arriba muestra "3 min entre ejercicios".
+- **`sesion/[rutinaId].tsx`:** muestra el temporizador **debajo del ejercicio terminado**, con la misma alarma que el descanso entre series. Antes de los 3 min: "Saltar descanso". Al terminar, "Comenzar <siguiente ejercicio>" lo empieza directamente.
 - También se aplica tras los ejercicios por tiempo (por ejemplo, después del calentamiento).
 
 ## Parte 47: tercera prueba de XP para la subida de rango ⚠ TEMPORAL
@@ -558,7 +558,7 @@ Sustituye a "Usar en Inicio" de la Parte 32.
 - "Descansos del ejercicio 1 en todos", debajo de la lista, los copia a los demás.
 - Se guardan en cada ejercicio (`descansoSeriesSeg` y `descansoDespuesSeg` en `types/rutina.ts`), dentro de la columna `ejercicios`: **no hay que cambiar Supabase**. El último guarda el "al terminar" del anterior, por si en la sesión se hace antes que otros.
 - **Sesión:** usa esos tiempos en los temporizadores y la alarma. Con 0 pasa directamente a lo siguiente (`utils/sesion.ts`).
-- **Mi rutina** muestra los descansos de cada rutina.
+- **Mi rutina** muestra los descansos de cada rutina. El resumen de arriba de la sesión no: el texto se salía de la tarjeta en el teléfono.
 - Las rutinas creadas antes no los tienen: siguen con 2:30 y 3 min (`constants/entrenamiento.ts`, leídos con `descansosDe()`).
 - Los descansos van separados de Series y Repeticiones por una línea: a la derecha en pantallas anchas (desde 768) y debajo en el teléfono.
 - **Nombres en pantalla:** la pausa tras cada serie (`descansoSeriesSeg`) se muestra como "Descanso entre repeticiones", y la de al terminar el ejercicio (`descansoDespuesSeg`), como "Descanso entre series". En el código no cambian.
@@ -595,3 +595,10 @@ El logo se ve por fuera de la app (pestaña, pantalla de inicio y pantalla de ca
 - **`assets/images/`**: íconos de la app instalada (Android y iPhone) y pantalla de carga. `logo-original.jpg` es la imagen de partida.
 - **`public/`** (nuevo): `index.html` (página base de la web), los íconos de la pestaña y `manifest.json`, con el nombre y el logo al añadir la web a la pantalla de inicio.
 - En la app instalada, un cambio de ícono solo se ve al generar e instalar otra versión.
+
+## Parte 62: la app se llama Peak Ranking
+
+- Antes se llamaba RankUp. El nombre nuevo está en Inicio, `app.json`, `public/` (web), el correo de confirmación y la documentación.
+- El título de Inicio pasa de 30 a 17 de tamaño: es más largo y se cortaba en el teléfono.
+- **Conservan el nombre antiguo a propósito:** las claves `rankup:...` de los datos guardados en el dispositivo (cambiarlas haría que la app no encontrara los datos), el `slug` y el `scheme` de `app.json`, `package.json` y la carpeta del proyecto.
+- El correo se cambia también en el panel de Supabase (`docs/supabase.md`, sección 4).

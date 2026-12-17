@@ -31,7 +31,7 @@ export interface EjercicioCatalogo {
   nombreOriginal: string;
   nivel: Nivel;
   categoria: CategoriaEjercicio;
-  /** Sección de RankUp a la que pertenece (Brazo, Pierna...). */
+  /** Sección de Peak Ranking a la que pertenece (Brazo, Pierna...). */
   grupo: GrupoId;
   equipo: Equipo;
   /** Dirección de una foto del ejercicio, o null si la fuente no tiene. */

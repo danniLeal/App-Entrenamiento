@@ -1,7 +1,7 @@
 /**
  * Modo de color de la app, compartido por toda la app.
  *
- * Por ahora RankUp usa SOLO el modo oscuro: no hay opción para cambiarlo,
+ * Por ahora Peak Ranking usa SOLO el modo oscuro: no hay opción para cambiarlo,
  * ni se guarda como ajuste. Los componentes siguen pidiendo el esquema con
  * usePreferenciaTema() (y los colores con useTheme()), así que si algún día
  * se vuelve a ofrecer el modo claro, solo hay que cambiar este archivo.

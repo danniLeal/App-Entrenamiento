@@ -1,6 +1,6 @@
-# Conectar RankUp con Supabase
+# Conectar Peak Ranking con Supabase
 
-Supabase es la base de datos en la nube de RankUp y también gestiona las cuentas (correo y contraseña). Sin conectarlo, la app funciona igual, pero sin cuentas: guarda todo solo en el dispositivo.
+Supabase es la base de datos en la nube de Peak Ranking y también gestiona las cuentas (correo y contraseña). Sin conectarlo, la app funciona igual, pero sin cuentas: guarda todo solo en el dispositivo.
 
 Estos pasos se hacen **una sola vez**.
 
@@ -20,8 +20,8 @@ Estos pasos se hacen **una sola vez**.
 ## 3. Conectar la app
 
 1. En el panel, pulsa **Connect** → **Framework** ("Use a client library") y elige **Expo React Native**. En la pestaña `.env.local` del paso 2 están la URL y la clave.
-   - **Solo copia esos dos valores.** No hagas el `npm install` (ya está instalado) ni copies `utils/supabase.ts` ni `App.tsx`: RankUp ya tiene su conexión en `src/services/supabase.ts`, y un `App.tsx` rompería Expo Router.
-   - **Ojo con el nombre:** Supabase llama a la clave `EXPO_PUBLIC_SUPABASE_KEY`, pero RankUp la busca como `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cambia el nombre de la izquierda del `=`.
+   - **Solo copia esos dos valores.** No hagas el `npm install` (ya está instalado) ni copies `utils/supabase.ts` ni `App.tsx`: Peak Ranking ya tiene su conexión en `src/services/supabase.ts`, y un `App.tsx` rompería Expo Router.
+   - **Ojo con el nombre:** Supabase llama a la clave `EXPO_PUBLIC_SUPABASE_KEY`, pero Peak Ranking la busca como `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Cambia el nombre de la izquierda del `=`.
 2. En la carpeta del proyecto, copia `.env.example` como **`.env.local`** y pon esos dos valores:
 
    ```
@@ -38,10 +38,10 @@ Al crear una cuenta, Supabase envía un código al correo y la app lo pide antes
 
 1. **Servidor de correo propio (SMTP)**, en *Authentication → Emails → SMTP Settings*. Es obligatorio: el servicio incluido en Supabase solo envía a los miembros del equipo del proyecto, y 2 correos por hora. La opción más sencilla sin dominio propio es una cuenta de Gmail creada para la app:
    - En esa cuenta de Google, activa la verificación en dos pasos y crea una **contraseña de aplicación** (https://myaccount.google.com/apppasswords).
-   - Host `smtp.gmail.com`, puerto `465`, usuario y remitente: el Gmail completo; contraseña: la de aplicación; nombre del remitente: `RankUp`.
+   - Host `smtp.gmail.com`, puerto `465`, usuario y remitente: el Gmail completo; contraseña: la de aplicación; nombre del remitente: `Peak Ranking`.
    - La contraseña se escribe **solo en Supabase**, nunca en el código ni en `.env.local`.
    - Para muchos usuarios conviene un servicio de envío con dominio propio.
-2. **Plantilla**, en *Authentication → Emails → Templates → Confirm sign up*. Asunto: `Tu código de RankUp`. Como contenido, pega [supabase/correo-confirmacion.html](../supabase/correo-confirmacion.html). `{{ .Token }}` es lo que Supabase cambia por el código: sin él, llega un enlace y no un código.
+2. **Plantilla**, en *Authentication → Emails → Templates → Confirm sign up*. Asunto: `Tu código de Peak Ranking`. Como contenido, pega [supabase/correo-confirmacion.html](../supabase/correo-confirmacion.html). `{{ .Token }}` es lo que Supabase cambia por el código: sin él, llega un enlace y no un código.
 3. **Código de 6 cifras**, en *Authentication → Sign In / Providers → Email*: "Email OTP length" en **6** (la app no acepta otro largo) y "Email OTP expiration" en **3600** (1 hora, lo que dice el correo).
 4. En esa misma pantalla, activa **Confirm email** y guarda. Mientras esté apagado, las cuentas se crean sin pedir código.
 

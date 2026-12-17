@@ -43,7 +43,6 @@ import { NOMBRE_DIA } from '@/constants/dias';
 import type { DiaSemana } from '@/types/rutina';
 import { aplicarCastigo, hayCastigo } from '@/utils/racha';
 import {
-  describirDescansos,
   diaDeLaSemana,
   diasPermitidos,
   puedeEmpezarseEl,
@@ -253,7 +252,6 @@ function Sesion() {
 
   const completados = ejerciciosCompletados(estado);
   const total = rutina.ejercicios.length;
-  const textosDescanso = describirDescansos(rutina);
 
   return (
     <Pantalla>
@@ -261,30 +259,16 @@ function Sesion() {
 
       {/* Resumen del avance, como las tarjetas de datos del diseño */}
       <Tarjeta>
-        <View style={styles.filaResumen}>
-          <View>
-            <ThemedText type="small" themeColor="textSecondary">
-              Ejercicios completados
+        <View>
+          <ThemedText type="small" themeColor="textSecondary">
+            Ejercicios completados
+          </ThemedText>
+          <View style={styles.filaNumero}>
+            <ThemedText style={styles.numero}>{completados}</ThemedText>
+            <ThemedText type="smallBold" themeColor="textSecondary">
+              / {total}
             </ThemedText>
-            <View style={styles.filaNumero}>
-              <ThemedText style={styles.numero}>{completados}</ThemedText>
-              <ThemedText type="smallBold" themeColor="textSecondary">
-                / {total}
-              </ThemedText>
-            </View>
           </View>
-          {textosDescanso.length > 0 && (
-            <View style={styles.descanso}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Descanso
-              </ThemedText>
-              {textosDescanso.map((texto) => (
-                <ThemedText key={texto} type="smallBold" style={{ color: '#FFFFFF' }}>
-                  {texto}
-                </ThemedText>
-              ))}
-            </View>
-          )}
         </View>
         <BarraProgreso
           fraccion={total > 0 ? completados / total : 0}
@@ -378,11 +362,6 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     fontWeight: 800,
   },
-  filaResumen: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-  },
   filaNumero: {
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -392,8 +371,5 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 38,
     fontWeight: 800,
-  },
-  descanso: {
-    alignItems: 'flex-end',
   },
 });

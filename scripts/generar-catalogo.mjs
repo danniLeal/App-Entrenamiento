@@ -37,7 +37,7 @@ const NIVELES = new Set(Object.values(NIVEL));
 const CATEGORIAS = new Set(Object.values(CATEGORIA));
 const GRUPOS = new Set(['brazo', 'espalda', 'pecho', 'pierna', 'abdomen', 'cardio_core']);
 
-/** Músculo principal (en inglés) → sección de RankUp. */
+/** Músculo principal (en inglés) → sección de Peak Ranking. */
 const GRUPO_POR_MUSCULO = {
   abdominals: 'abdomen',
   quadriceps: 'pierna',

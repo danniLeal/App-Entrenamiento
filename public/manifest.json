@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "RankUp",
-  "short_name": "RankUp",
+  "name": "Peak Ranking",
+  "short_name": "Peak Ranking",
   "description": "Entrena, gana XP y sube de rango.",
   "lang": "es",
   "start_url": "/",

@@ -1,5 +1,5 @@
 -- =====================================================================
--- RankUp: tablas de la base de datos en Supabase.
+-- Peak Ranking: tablas de la base de datos en Supabase.
 --
 -- Cómo usarlo: en el panel de Supabase, abre "SQL Editor", pega TODO este
 -- archivo y pulsa "Run". Se puede ejecutar más de una vez sin problema.

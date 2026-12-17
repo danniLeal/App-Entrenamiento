@@ -1,4 +1,4 @@
-# RankUp
+# Peak Ranking
 
 App móvil de entrenamiento con progresión de RPG: ejercicios, rutinas, sesiones guiadas, XP y rangos (de E a S).
 

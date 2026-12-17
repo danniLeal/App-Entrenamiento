@@ -101,7 +101,7 @@ export default function InicioScreen() {
             <View style={[styles.barraMarca, { backgroundColor: theme.accent }]} />
           </View>
           <ThemedText style={styles.tituloApp} numberOfLines={1}>
-            RankUp
+            Peak Ranking
           </ThemedText>
         </View>
         {/* Racha: días seguidos entrenando (ver utils/racha.ts) */}
@@ -245,8 +245,9 @@ const styles = StyleSheet.create({
   },
   tituloApp: {
     flexShrink: 1,
-    fontSize: 30,
-    lineHeight: 36,
+    // Con 17, "Peak Ranking" cabe entero junto a la racha en móviles de 360 px.
+    fontSize: 17,
+    lineHeight: 24,
     fontWeight: 800,
   },
   completada: {

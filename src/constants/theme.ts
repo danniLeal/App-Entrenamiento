@@ -1,5 +1,5 @@
 /**
- * Tema visual de RankUp: colores (modo claro y oscuro), bordes, fuentes y espaciados.
+ * Tema visual de Peak Ranking: colores (modo claro y oscuro), bordes, fuentes y espaciados.
  * Todos los componentes toman sus colores de aquí, nunca escriben un color "a mano".
  *
  * Los colores se eligieron para que el texto tenga buen contraste en ambos modos
@@ -27,7 +27,7 @@ export const Colors = {
     backgroundSelected: '#ECE8F5',
     /** Borde sutil de las tarjetas. */
     border: '#E6E1F0',
-    /** Azul petróleo de RankUp para textos, íconos y barras. */
+    /** Azul petróleo de Peak Ranking para textos, íconos y barras. */
     accent: '#0B3C49',
     /** Azul petróleo de relleno de botones y chips activos. */
     accentFill: '#0B3C49',

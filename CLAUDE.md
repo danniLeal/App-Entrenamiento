@@ -1,4 +1,4 @@
-# RankUp: instrucciones para Claude
+# Peak Ranking: instrucciones para Claude
 
 @AGENTS.md
 
